@@ -1,0 +1,18 @@
+id: mp-split
+version: 1
+status: PARTIALLY_FROZEN
+partition_key: target_session
+decision: D-015
+boundaries:
+  test:
+    start: "2022-01-03"
+    end: "2023-12-28"
+    status: ACCEPTED            # owner decision 2026-12-16
+  calibration: {start: null, end: null, status: UNFROZEN}
+  validation: {start: null, end: null, status: UNFROZEN}
+  train: {start: null, end: null, status: UNFROZEN}
+embargo_sessions: 1
+unassigned_label: unassigned_unfrozen
+rules:
+  - all securities for a target session share one partition
+  - label statistics must not be computed for test-partition sessions before the pre-registered unlock

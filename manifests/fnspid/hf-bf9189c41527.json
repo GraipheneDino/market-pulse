@@ -1,0 +1,27 @@
+{
+  "source_id": "fnspid",
+  "snapshot_id": "hf-bf9189c41527",
+  "repo": "https://huggingface.co/datasets/Zihan1004/FNSPID",
+  "revision": "bf9189c41527198897d1af3e17b1a0095279fc45",
+  "licence_ref": "HF card: CC BY-NC 4.0 (see reports/LICENSING_REVIEW_REGISTER.md)",
+  "files": [
+    {
+      "path": "Stock_price/full_history.zip",
+      "url": "https://huggingface.co/datasets/Zihan1004/FNSPID/resolve/bf9189c41527198897d1af3e17b1a0095279fc45/Stock_price/full_history.zip",
+      "bytes": 589525596,
+      "sha256": "03da4fce7ebea90d5715ba3501773d410ae663b617027b338ef000a9955dab91",
+      "sha256_matches_hf_lfs_oid": true,
+      "download_started_utc": "2026-12-16T03:47:23+00:00",
+      "verified_utc": "2026-12-16T03:48:45+00:00"
+    },
+    {
+      "path": "Stock_news/All_external.csv",
+      "url": "https://huggingface.co/datasets/Zihan1004/FNSPID/resolve/bf9189c41527198897d1af3e17b1a0095279fc45/Stock_news/All_external.csv",
+      "bytes": 5731397037,
+      "sha256": "5d4c018036bd82ca821da71b7a9c0c7db3289642e0fc6f897ea69f4a0c5135c3",
+      "sha256_matches_hf_lfs_oid": true,
+      "download_started_utc": "2026-12-16T03:48:45+00:00",
+      "verified_utc": "2026-12-16T04:02:11+00:00"
+    }
+  ]
+}

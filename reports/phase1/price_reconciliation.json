@@ -1,0 +1,131 @@
+{
+  "generated_utc": "2026-12-16T04:07:11+00:00",
+  "results": [
+    {
+      "pair": "FNSPID:IBM vs AlphaVantage(demo):IBM as-traded",
+      "overlap_start": "1999-11-01",
+      "overlap_end": "2023-12-28",
+      "sessions_fnspid": 6079,
+      "sessions_other": 6079,
+      "sessions_both": 6079,
+      "only_fnspid": 0,
+      "only_other": 0,
+      "fnspid_rows_invalid_open_or_low": 0,
+      "range_logratio_abs_diff": {
+        "le_0.0001": 0.997697,
+        "le_0.001": 0.998026,
+        "le_0.01": 0.999835,
+        "max": 0.013347839672175899,
+        "p99": 5.1349200247491344e-05
+      },
+      "gap_logratio_abs_diff": {
+        "le_0.0001": 0.960349,
+        "le_0.001": 0.969891,
+        "le_0.01": 0.997697,
+        "n": 6078,
+        "n_gt_0.01": 14
+      },
+      "level_factor_first": 1.0,
+      "level_factor_last": 1.0,
+      "level_factor_steps_gt_1pct": 4,
+      "gap_mismatch_days": [
+        {
+          "d": "2004-07-13",
+          "lg_fnspid": "0.02118",
+          "lg_other": "0.01112"
+        },
+        {
+          "d": "2006-01-30",
+          "lg_fnspid": "-0.01005",
+          "lg_other": "0.0"
+        },
+        {
+          "d": "2007-03-16",
+          "lg_fnspid": "0.01064",
+          "lg_other": "0.00043"
+        },
+        {
+          "d": "2007-04-24",
+          "lg_fnspid": "0.02099",
+          "lg_other": "0.04458"
+        },
+        {
+          "d": "2007-11-08",
+          "lg_fnspid": "-0.05012",
+          "lg_other": "-0.00886"
+        },
+        {
+          "d": "2007-11-27",
+          "lg_fnspid": "0.00713",
+          "lg_other": "-0.00462"
+        },
+        {
+          "d": "2008-03-05",
+          "lg_fnspid": "0.00603",
+          "lg_other": "-0.00485"
+        },
+        {
+          "d": "2008-04-21",
+          "lg_fnspid": "-0.00629",
+          "lg_other": "-0.01907"
+        },
+        {
+          "d": "2008-06-20",
+          "lg_fnspid": "-0.00168",
+          "lg_other": "-0.01515"
+        },
+        {
+          "d": "2008-07-14",
+          "lg_fnspid": "0.01132",
+          "lg_other": "-0.00262"
+        },
+        {
+          "d": "2017-12-06",
+          "lg_fnspid": "-0.00808",
+          "lg_other": "0.00219"
+        },
+        {
+          "d": "2017-12-12",
+          "lg_fnspid": "0.01209",
+          "lg_other": "-0.00135"
+        },
+        {
+          "d": "2020-04-02",
+          "lg_fnspid": "-0.04279",
+          "lg_other": "0.00219"
+        },
+        {
+          "d": "2021-11-04",
+          "lg_fnspid": "0.01235",
+          "lg_other": "-0.03262"
+        }
+      ],
+      "level_factor_step_days": [
+        {
+          "d": "2004-07-12",
+          "level_factor": "0.989994",
+          "step": "0.010056"
+        },
+        {
+          "d": "2004-07-13",
+          "level_factor": "1.0",
+          "step": "0.010056"
+        },
+        {
+          "d": "2020-04-02",
+          "level_factor": "0.956023",
+          "step": "0.044973"
+        },
+        {
+          "d": "2021-11-04",
+          "level_factor": "1.0",
+          "step": "0.044973"
+        }
+      ],
+      "volume_ratio_median": 1.0,
+      "other_source_sha256": "18a922d9946014d21af075dac8deca3b07ae367c48d113873e51c62dd6ae12f0",
+      "other_source_url": "https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=IBM&outputsize=full&apikey=demo"
+    }
+  ],
+  "massive_vs_fnspid": "BLOCKED: no Massive smoke-test run (no credentials)"
+}

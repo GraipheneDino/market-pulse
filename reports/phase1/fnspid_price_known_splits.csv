@@ -1,0 +1,8 @@
+ticker,ex_date,split,prev_session,open_over_prev_close,adj_ratio_change,verdict,reference
+AAPL,2014-06-09,7.0,2014-06-06,1.005158,1.0,split_adjusted,"Apple 7-for-1, ex 2014-06-09"
+AAPL,2020-08-31,4.0,2020-08-28,1.022214,1.0,split_adjusted,"Apple 4-for-1, ex 2020-08-31"
+TSLA,2020-08-31,5.0,2020-08-28,1.00436,1.0,split_adjusted,"Tesla 5-for-1, ex 2020-08-31"
+TSLA,2022-08-25,3.0,2022-08-24,1.017716,1.0,split_adjusted,"Tesla 3-for-1, ex 2022-08-25"
+NVDA,2021-07-20,4.0,,,,missing,"NVIDIA 4-for-1, ex 2021-07-20"
+AMZN,2022-06-06,20.0,2022-06-03,1.023703,1.0,split_adjusted,"Amazon 20-for-1, ex 2022-06-06"
+GOOGL,2022-07-18,20.0,,,,missing,"Alphabet 20-for-1, ex 2022-07-18"

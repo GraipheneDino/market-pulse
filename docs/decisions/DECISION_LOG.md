@@ -1,0 +1,233 @@
+# MarketPulse v2 decision log
+
+**Started:** 2026-12-16. The Phase 0 decision log (`docs/phase-0/DECISION_LOG.md`, 30 entries) is missing from the workspace. If it is recovered, its entries keep their original IDs and the cross-references below are updated.
+
+**Status values:** ACCEPTED · PROPOSED · PROVISIONAL · UNRESOLVED (see the [planning README](../planning/README.md)). **Owner** is the project owner unless stated. An entry becomes ACCEPTED only when the owner records the date and their acceptance here.
+
+**Entry format** (from [CONTEXT.md](../../CONTEXT.md)): ID · Topic · Status · Decision · Rationale · Evidence · Alternatives · Consequences · Validation test · Blocks.
+
+---
+
+### D-000 · Precedence between PRD v2.0 and the Phase 0 pilot
+- **Status:** UNRESOLVED (**blocks Phase 2**)
+- **Proposed decision:**
+  - PRD v2.0 governs.
+  - The Phase 0 pilot is preserved as **Track P**, a prospective CAT/KO forward test. Its contract is re-versioned to the v2 target, cutoff and threshold definitions **before its first data collection**. The existing `configs/forecast.yaml` and `configs/universe.yaml` stay byte-frozen as history.
+  - Track R (historical, FNSPID era) is the primary research track.
+- **Rationale:** The user designated the PRD as primary. The pilot has zero collected snapshots, so re-versioning costs no evidence. Its 2027 reserved dates are the only genuinely future test data the project has.
+- **Evidence:** [Audit §2](../planning/01_PRD_AUDIT.md). Phase 0 review: zero qualifying snapshots.
+- **Alternatives:**
+  - (a) Keep the pilot's 18:00 cutoff, `(H−L)/L` target and 60-session rule, and amend the PRD.
+  - (b) Run two contracts in parallel. Rejected: K-08.
+- **Consequences:** D-003, D-004 and D-007 apply to both tracks.
+- **Validation:** One contract file referenced by both tracks, with its hash in every run manifest.
+
+### D-001 · Initialise version control
+- **Status:** PROPOSED (urgent)
+- **Decision:** Run `git init`. The first commit holds the existing files plus this planning pack. Add a private remote.
+- **Rationale:** The Phase 0 docs were lost with no history (R-01, R-03).
+- **Validation:** `git log` shows the baseline commit. The existing `.gitignore` excludes data and secrets (verified by reading it).
+
+### D-002 · Recovery of the missing Phase 0 documents
+- **Status:** UNRESOLVED
+- **Decision needed:** Can the owner recover `docs/phase-0/*`, `docs/DATA_SOURCE_AUDIT.md`, `docs/forecast-output.schema.json`, `docs/SKILL_ROUTING_TESTS.md` and `MarketPulse_Phase_Checklist_and_Assurance_Plan.md`, for example from another machine, a backup or the Codex workspace?
+- **If they are not recoverable:** Mark the 29 Nov review's evidence as no longer reproducible. Update the README links and the two validators.
+- **Validation:** `python -B scripts/check_phase0.py` passes again, or is formally retired.
+
+### D-003 · Forecast cutoff
+- **Status:** PROVISIONAL
+- **Decision:**
+  - 20:00:00 America/New_York on each XNYS origin session, early closes included.
+  - Availability is inclusive at full timestamp precision (`available_at_utc ≤ cutoff_utc`).
+  - Inputs not final by the cutoff make the forecast Degraded or Unavailable per the status rules.
+  - If the bound target session is not held, the forecast is withdrawn (Phase 0 policy inherited).
+- **Rationale:** PRD §5.1. Inclusive boundary kept from Phase 0.
+- **Evidence still needed:** Provider delivery times (P-2). NYSE Daily TAQ is typically 20:30 ET, after this cutoff.
+- **Alternatives:** 18:00 ET (Phase 0); a pre-market refresh as a separate product (PRD §5.3).
+- **Validation:** DST and boundary tests (research plan §11).
+- **Revisit at:** Phase 1 exit.
+
+### D-004 · Range target
+- **Status:** PROPOSED (formula **REQ** PRD §4.1)
+- **Decision:**
+  - `R = ln(H/L)`, natural log, on regular-session H and L in USD.
+  - Metrics on the log scale. Display as `100(e^R − 1)` %.
+  - Null if H or L is missing or invalid.
+- **Open:** whether a given source's H and L are regular-session only (F-06).
+
+### D-005 · Gap target
+- **Status:** PROPOSED (formula **REQ** PRD §4.2)
+- **Decision:**
+  - `G = |ln(O_{t+1}/C_t)|`, where `C_t` is the close of the previous valid session.
+  - No normalisation by elapsed time. `hours_since_prev_close` is a feature and a reporting stratum.
+  - Null if the previous session is not the immediately preceding XNYS session for the issue (halt or suspension).
+
+### D-006 · Price adjustment basis
+- **Status:** PROPOSED
+- **Decision:**
+  - Range is computed on same-day raw H and L, so the ratio is invariant to any adjustment factor.
+  - Gap uses **split-adjusted, dividend-unadjusted** prices: the dividend drop is a real price move users experience.
+  - `is_ex_dividend_date` and `dividend_yield_on_ex` are features, because ex-dates are announced in advance. Verify the announcement timing per source.
+  - Sensitivity analysis with total-return adjustment.
+  - Price-level filters use **unadjusted as-of** prices only (F-07).
+- **Alternatives:** Fully adjusted (hides real gaps); fully raw (split artefacts).
+- **Validation:** Split fixtures; a known CAT dividend ex-date (cited in the Phase 0 review).
+
+### D-007 · Event threshold estimator
+- **Status:** PROPOSED (rule **REQ** PRD §4.4)
+- **Decision:**
+  - Q = the 227th smallest (k = ⌈0.9·252⌉) of the 252 most recent valid observations ≤ origin *t*.
+  - Event = strict exceedance. Ties → 0. Fewer than 252 valid observations → null label.
+  - The P95 threshold (k = 240) and the Phase 0 60-session rule (54th of 60) are pre-declared sensitivity analyses.
+- **Validation:** Python and SQL independent implementations agree on 100% of fixture and real rows.
+
+### D-008 · Valid session observation
+- **Status:** PROPOSED
+- **Decision:** A session is valid when:
+  - It is an XNYS session.
+  - O, H, L and C are all present and > 0.
+  - OHLC is consistent.
+  - Volume > 0.
+  - It is not a stale repeat.
+  - It is not quarantined by validation.
+- Early-close sessions are valid but carry `is_early_close`.
+- `H == L` with volume > 0 is valid, giving R = 0.
+
+### D-009 · Minimum history
+- **Status:** PROPOSED
+- **Decision:** 252 valid sessions before the first eligible origin, for all tasks (one shared sample). Feature min-periods = window length.
+- **Consequence:** Newly listed issues enter about one year after listing.
+
+### D-010 · Issue identity
+- **Status:** PROPOSED
+- **Decision:** `issue_id` primary key, with `issue_symbol_history` (valid_from, valid_to, known_at). Inherited from the Phase 0 roster convention.
+
+### D-011 · Trading calendar
+- **Status:** PROPOSED
+- **Decision:** Use `exchange_calendars` XNYS (a new dependency; purpose: session and early-close truth). Validate it against the fixtures in research plan §11.5 before use.
+- **Alternatives:** `pandas_market_calendars`; a hand-maintained table.
+
+### D-012 · Timestamp classification rules
+- **Status:** PROPOSED
+- **Decision:** Rules in [data plan §A.5](../planning/04_DATA_FEASIBILITY_PLAN.md). Values to fix: per-stratum sample size of 100, tolerance of 15 min, upper bound of 2%, buffer at the 99th percentile of lag.
+- **Validation:** Rules versioned in `configs/timestamp_rules/`. Class counts reproducible.
+
+### D-013 · Class B lag policy
+- **Status:** PROPOSED
+- **Decision:** `available_at = D 23:59:59.999999 America/New_York`, so the first use is at the next trading session's cutoff. Increase the lag if N11 shows date shifts.
+
+### D-014 · Research universe
+- **Status:** UNRESOLVED
+- **Proposed approach:** Issues with point-in-time S&P 500 membership at the origin date, if a dated membership source is obtainable. Otherwise, all FNSPID issues meeting a point-in-time liquidity rule (unadjusted as-of price ≥ $5 and 20-session median dollar volume ≥ X, both computed from past data), with a documented survivorship limitation. The universe is not selected on news availability.
+
+### D-015 · Partition dates
+- **Status:** UNRESOLVED (**blocks Phase 3 target statistics**)
+- **Procedure:** [Research plan §3](../planning/05_RESEARCH_IMPLEMENTATION_PLAN.md). PROPOSED test window: the final ~24 months of usable FNSPID coverage.
+
+### D-016 · Primary metrics, tests and power threshold
+- **Status:** PROPOSED
+- **Decision:**
+  - P1–P4 as defined in [research plan §7](../planning/05_RESEARCH_IMPLEMENTATION_PLAN.md).
+  - DM-HAC on per-date differentials, block bootstrap, Holm correction at α = 0.05.
+  - The minimum Class A (issue, origin) count per partition is set by a power calculation run before unlock.
+
+### D-017 · Equivalence margin δ
+- **Status:** UNRESOLVED
+- **Decision needed:** The smallest relative loss reduction that would matter to a user, e.g. 1%, 2% or 5%. Must be set before test unlock. Rationale: Takham et al. (2026).
+
+### D-018 · Modelling unit
+- **Status:** PROPOSED
+- **Decision:** Pooled panel models per task with issue-relative features. Per-issue models exploratory only.
+
+### D-019 · Data stack
+- **Status:** PROPOSED
+- **Decision:** pandas + DuckDB + Parquet (pyarrow). No Polars. No PostgreSQL until Mode B needs it.
+- **Rationale:** Compatibility with sklearn, statsmodels and pandera; DuckDB handles the 29.6 GB out of core.
+
+### D-020 · Experiment tracking and registry
+- **Status:** PROPOSED
+- **Decision:** JSON run manifests from Phase 2. MLflow (SQLite backend) from Phase 4.
+
+### D-021 · UI and API
+- **Status:** PROPOSED
+- **Decision:** Streamlit consumes a read-only FastAPI. The UI never touches storage directly.
+
+### D-022 · Operational providers
+- **Status:** UNRESOLVED (**blocks Mode B**)
+- **Procedure:** [Data plan Part B](../planning/04_DATA_FEASIBILITY_PLAN.md).
+
+### D-023 · Sentiment model
+- **Status:** PROVISIONAL
+- **Decision:** A FinBERT-family checkpoint pinned by revision hash. Headline-level scoring, deduplicated before inference.
+- **Open:** compute benchmark (K-16), training-corpus dates (U-10).
+
+### D-024 · Output coherence
+- **Status:** UNRESOLVED
+- **Options:**
+  - (a) Show both outputs as produced, with a documented disagreement note.
+  - (b) Repair crossing by row-wise sorting. Show the event probability unchanged.
+  - (c) Derive the event probability from the quantile model.
+- **PROPOSED:** (b), and log the crossing rate.
+
+### D-025 · FNSPID licence interpretation
+- **Status:** PROPOSED
+- **Decision:** CC BY-NC 4.0 (most restrictive stated). Non-commercial only. No article bodies displayed. Attribution.
+
+### D-026 · Benchmark and sector context sources
+- **Status:** UNRESOLVED
+
+### D-027 · Regime definition
+- **Status:** PROPOSED
+- **Decision:** Benchmark trailing-20 mean R terciles, with thresholds frozen on train.
+
+### D-028 · Calibration protocol
+- **Status:** PROPOSED
+- **Decision:** Static calibrators are fitted only on the calibration slice. Adaptive variants (H5) are strictly online, using outcomes of sessions earlier than each origin. Slice length is chosen so that expected events ≥ 200 per task (count from prevalence × rows, PROPOSED).
+
+### D-029 · Prediction record schema
+- **Status:** PROPOSED
+- **Decision:** Fields in [architecture §4.15](../planning/02_ARCHITECTURE.md). Starts at schema 1.0.0 (the lost Phase 0 schema 0.1.0 cannot be extended).
+
+### D-030 · Near-duplicate threshold
+- **Status:** UNRESOLVED
+- **Procedure:** Set on at least 300 hand-labelled pairs, reporting precision and recall.
+
+### D-031 · Lockfile tool
+- **Status:** PROPOSED
+- **Decision:** `uv`. Alternative: `pip-tools`.
+
+### D-032 · Data versioning tool
+- **Status:** PROPOSED
+- **Decision:** Content-addressed snapshots plus tracked JSON manifests. No DVC initially.
+
+---
+
+## Added by the Phase 1 data feasibility audit (2026-12-16)
+
+Evidence for these entries is in `reports/`. See [DATA_SOURCE_DECISION_LOG.md](../../reports/DATA_SOURCE_DECISION_LOG.md).
+
+### D-019 amendment · Query engine on the owner's workstation
+- **Status:** PROPOSED
+- **Finding:** DuckDB's native module is refused by Windows Application Control on this machine (`ImportError: DLL load failed … An Application Control policy has blocked this file`).
+- **Decision:** Use Polars plus pyarrow plus Parquet for staging and audit. Re-test DuckDB only if the policy changes.
+- **Evidence:** A full rebuild produced byte-identical Parquet (`reports/phase1/pipeline_determinism.json`).
+
+### D-033 · FNSPID price vintage seams
+- **Status:** PROPOSED
+- **Decision:** The gap target is not constructable on the first session after 2020-04-01, 2020-06-19 or 2020-07-02 for any ticker. The adjustment basis changes there. This voids 18,232 rows.
+- **Implementation:** `marketpulse.audit.corporate_actions.vintage_seam_expr` (tested).
+
+### D-034 · Open-price definition for the gap target
+- **Status:** UNRESOLVED
+- **Finding:** FNSPID and Alpha Vantage IBM opens disagree by more than 0.1% on 17–19% of 2006–2008 sessions.
+- **Decision needed:** Which open defines the target: the official primary-listing opening auction, or the consolidated first trade? Then document each source's convention.
+
+### D-035 · Massive as a model-training source
+- **Status:** UNRESOLVED (blocking)
+- **Finding:** Massive Market Data Terms §5(g) (last updated 2026-11-03) prohibit using Information to train ML models unless expressly permitted. Individual plans also bar display to anyone but the subscriber.
+- **Decision needed:** Obtain written permission or a business licence, or restrict Massive to private operational display.
+
+### D-036 · FNSPID price identity
+- **Status:** PROPOSED
+- **Finding:** Price files are keyed by ticker only. Reuse merges issuers (NET). Renames are not linked (FB, META absent). NVDA, UNH and BRK-B are absent.
+- **Decision:** Research-universe membership (D-014) must come from an external point-in-time listing source, mapped to `issue_id`. Tickers with internal calendar holes longer than 90 days are split into separate candidate issues pending review.

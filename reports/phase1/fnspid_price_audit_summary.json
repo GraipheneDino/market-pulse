@@ -1,0 +1,91 @@
+{
+  "generated_utc": "2026-12-16T04:15:02+00:00",
+  "started_utc": "2026-12-16T04:13:50+00:00",
+  "snapshot": "hf-bf9189c41527",
+  "source_zip": "data\\raw\\fnspid\\hf-bf9189c41527\\Stock_price\\full_history.zip",
+  "source_zip_sha256": "03da4fce7ebea90d5715ba3501773d410ae663b617027b338ef000a9955dab91",
+  "staging": {
+    "files_csv": 7693,
+    "macosx_entries_skipped": 7694,
+    "header_issues": [],
+    "header_variants": {
+      "date,volume,open,high,low,close,adj close": 5705,
+      "date,open,high,low,close,adj close,volume": 1988
+    },
+    "rows_in": 29677722,
+    "parts": [
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-000.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-001.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-002.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-003.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-004.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-005.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-006.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-007.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-008.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-009.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-010.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-011.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-012.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-013.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-014.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-015.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-016.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-017.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-018.parquet",
+      "data\\staged\\fnspid_prices\\hf-bf9189c41527\\part-019.parquet"
+    ]
+  },
+  "row_conservation": {
+    "rows_in": 29677722,
+    "rows_audited": 29677722,
+    "holds": true
+  },
+  "tickers": 7693,
+  "date_min": "1962-01-02",
+  "date_max": "2023-12-28",
+  "tickers_last_date_before_2023_12_01": 3244,
+  "tickers_first_date_after_2019": 296,
+  "tickers_with_lt_252_rows": 411,
+  "tickers_adj_close_always_equal_close": 2645,
+  "totals": {
+    "rows": 29677722,
+    "f_date_unparseable": 0,
+    "f_numeric_unparseable": 0,
+    "f_empty_field": 257,
+    "f_volume_non_integer": 0,
+    "f_on_calendar": 29677598,
+    "f_pre_calendar": 0,
+    "f_duplicate_date": 0,
+    "f_any_null": 257,
+    "f_nonpositive_price": 1081476,
+    "f_negative_volume": 0,
+    "f_zero_volume": 1161626,
+    "f_high_lt_max_oc_strict": 2071,
+    "f_low_gt_min_oc_strict": 1083000,
+    "f_high_lt_low_strict": 113,
+    "f_high_lt_max_oc_tol": 2071,
+    "f_low_gt_min_oc_tol": 1082998,
+    "f_high_lt_low_tol": 113,
+    "f_high_eq_low": 2005659,
+    "f_stale_repeat": 551795,
+    "f_split_like_jump": 58306,
+    "f_adj_ratio_step": 528975,
+    "f_adj_eq_close": 9333904,
+    "row_valid": 27423084,
+    "can_range": 27423084,
+    "can_gap": 26905865,
+    "gap_blocked_by_missing_prev_session": 107350,
+    "n_unique_on_calendar": 29677598,
+    "expected_sessions": 30129077,
+    "missing_sessions": 451479
+  },
+  "calendar": {
+    "library": "exchange_calendars XNYS",
+    "start": "1962-01-02"
+  },
+  "notes": [
+    "Target values are not computed (D-015). can_range/can_gap are constructability counts.",
+    "row_valid uses the PROPOSED D-008 rule with relative tolerance 1e-6 for OHLC ordering."
+  ]
+}

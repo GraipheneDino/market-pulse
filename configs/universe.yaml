@@ -1,0 +1,37 @@
+{
+  "id": "mp-watchlist-20261120-v1",
+  "parent": null,
+  "policy": "Fixed prospective research watchlist. No index, sector quota, liquidity or data-completeness screen. Never project membership backward. Keep missing, suspended and exited members in the appropriate historical denominators.",
+  "approved_by": "Project owner delegated selection to Codex on 2026-11-20",
+  "effective_date_ny": "2026-11-20",
+  "decision_known_by_utc": "2026-11-20T15:00:31Z",
+  "first_origin_date": "2026-11-20",
+  "entry_target_inclusive": "2026-11-23",
+  "exit_target_exclusive": null,
+  "listing_venue": "XNYS",
+  "quote_currency": "USD",
+  "instrument": "common stock",
+  "sector_taxonomy": "Unknown for both. Business descriptions below explain selection and are not sector classifications.",
+  "issues": [
+    {
+      "issue_id": "MP-US-0001",
+      "issuer_cik": "0000018230",
+      "ticker": "CAT",
+      "issuer": "Caterpillar Inc.",
+      "reason": "Monitor a machinery manufacturer in a two-name manual research workflow.",
+      "filing_period_end": "2026-09-30",
+      "identity_source": "https://www.sec.gov/Archives/edgar/data/18230/000001823026000057/R1.htm"
+    },
+    {
+      "issue_id": "MP-US-0002",
+      "issuer_cik": "0000021344",
+      "ticker": "KO",
+      "issuer": "The Coca-Cola Company",
+      "reason": "Monitor a beverage company alongside the machinery manufacturer under the same calendar.",
+      "filing_period_end": "2026-10-02",
+      "identity_source": "https://www.sec.gov/Archives/edgar/data/21344/000162828026067844/R1.htm"
+    }
+  ],
+  "identity_policy": "Issue IDs persist across confirmed renames. New instruments require new IDs. Never reuse a ticker as identity. Preserve earlier versions and append effective and knowledge times for exits and changes.",
+  "selection_limit": "Purposive sample of two currently listed issuers. Claims are restricted to this roster from inception. No historical analyst coverage, market representativeness or measured data availability is claimed."
+}

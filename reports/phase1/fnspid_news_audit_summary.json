@@ -1,0 +1,150 @@
+{
+  "generated_utc": "2026-12-16T04:03:55+00:00",
+  "snapshot": "hf-bf9189c41527",
+  "files": [
+    "All_external"
+  ],
+  "staging": {
+    "All_external": {
+      "file": "Stock_news/All_external.csv",
+      "header": [
+        "Date",
+        "Article_title",
+        "Stock_symbol",
+        "Url",
+        "Publisher",
+        "Author",
+        "Article",
+        "Lsa_summary",
+        "Luhn_summary",
+        "Textrank_summary",
+        "Lexrank_summary"
+      ],
+      "extra_columns": [],
+      "rows_parsed": 13057514,
+      "rows_rejected_by_parser": 0,
+      "parts": 86,
+      "seconds": 29.4,
+      "finished_utc": "2026-12-16T04:02:49+00:00"
+    }
+  },
+  "dst_signature_all_publishers": [
+    {
+      "publisher": "__ALL__",
+      "n_edt": 4822802,
+      "n_est": 2495442,
+      "best_shift_hours": 0,
+      "corr_best": 0.9833,
+      "corr_k0": 0.9833,
+      "corr_k1": 0.8544,
+      "interpretation": "consistent_with_fixed_offset_clock",
+      "edt_peak_hour_utc": 9,
+      "est_peak_hour_utc": 8
+    }
+  ],
+  "body_duplicates": {
+    "bodies": 1243362,
+    "dup_body_groups": 1295,
+    "body_groups_spanning_multiple_urls": 1161
+  },
+  "near_duplicate_sample": {
+    "stratum": "year==2020, every 97th titled row, first 30000",
+    "n_titles": 2078,
+    "threshold_jaccard_word_bigrams": 0.8,
+    "status": "PROPOSED threshold (D-030), not validated",
+    "pairs": 1084,
+    "pairs_exact_after_normalisation": 1056,
+    "titles_in_any_pair": 279,
+    "share_titles_in_any_pair": 0.1343
+  },
+  "prd_classification": [
+    {
+      "file": "All_external",
+      "prd_class": "A_candidate_unverified_convention",
+      "len": 35899
+    },
+    {
+      "file": "All_external",
+      "prd_class": "B_date_level",
+      "len": 2374840
+    },
+    {
+      "file": "All_external",
+      "prd_class": "C_unresolved",
+      "len": 10646775
+    }
+  ],
+  "ts_class_by_file": [
+    {
+      "file": "All_external",
+      "ts_class": "clock_time",
+      "len": 7318244
+    },
+    {
+      "file": "All_external",
+      "ts_class": "midnight_placeholder",
+      "len": 4455866
+    },
+    {
+      "file": "All_external",
+      "ts_class": "round_hour",
+      "len": 1283404
+    }
+  ],
+  "overview": [
+    {
+      "file": "All_external",
+      "rows": 13057514,
+      "raw_date_null": 0,
+      "title_null": 1,
+      "symbol_null": 9804627,
+      "url_null": 686,
+      "publisher_null": 9030871,
+      "author_null": 11871199,
+      "article_null": 11809202,
+      "lsa_summary_null": 13057514,
+      "luhn_summary_null": 13057514,
+      "textrank_summary_null": 13057514,
+      "lexrank_summary_null": 13057514,
+      "sdate_min": "1914-09-16",
+      "sdate_max": "2020-06-11"
+    }
+  ],
+  "time_of_day_structure": [
+    {
+      "file": "All_external",
+      "n": 8601648,
+      "second_zero": 8546644,
+      "minute_zero": 1284456,
+      "minute_and_second_zero": 1283404,
+      "distinct_times": 25423
+    }
+  ],
+  "date_anomalies": [
+    {
+      "file": "All_external",
+      "before_1999": 6,
+      "after_2023": 0,
+      "after_snapshot_date": 0,
+      "weekend_date": 777464,
+      "weekend_date_placeholder": 256025
+    }
+  ],
+  "ticker_mapping": [
+    {
+      "file": "All_external",
+      "rows": 13057514,
+      "symbol_null": 9804627,
+      "sym_format_ok": 3252887,
+      "symbol_has_price_file": 2410739,
+      "date_within_price_coverage": 2339105,
+      "date_after_price_last": 3574,
+      "date_before_price_first": 68060,
+      "multi_char_rows": 3226459,
+      "title_mentions_symbol_multichar": 352223,
+      "article_rows_multichar": 0,
+      "article_mentions_symbol_multichar": 0,
+      "distinct_symbols": 6620
+    }
+  ]
+}

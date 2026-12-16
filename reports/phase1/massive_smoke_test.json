@@ -1,0 +1,14 @@
+{
+  "run_id": "20261216T040604Z",
+  "status": "BLOCKED",
+  "reason": "MARKETPULSE_MASSIVE_API_KEY not set; no API calls made",
+  "pilot": [
+    "AAPL",
+    "NVDA",
+    "KO",
+    "CAT",
+    "JPM",
+    "SPY"
+  ],
+  "reachability": "see provider_reachability.json (401 'API Key was not provided')"
+}

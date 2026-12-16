@@ -1,0 +1,18 @@
+id: mp-market-features
+version: 1
+status: PROPOSED
+windows_sessions: [5, 20, 60, 252]     # rolling statistics; counted in VALID sessions ending at origin
+return_horizons: [1, 5, 20, 60]        # close_return_k = ln(C_t / C_{t-k}) over valid sessions
+rolling_statistics: [mean, median, std, max, p90]
+series: [range_log, gap_abs_log]
+volume:
+  zero_volume: null_with_flag          # log_volume undefined; flag vol_zero=true; never imputed
+  missing_volume: null_with_flag
+  windows_sessions: [20, 60]
+min_periods: equal_to_window           # shorter history -> null + <feature>_valid=false
+context_features:
+  benchmark: omitted                   # D-026 UNRESOLVED: no approved benchmark series
+  sector: omitted                      # no point-in-time sector mapping
+origin_bar_availability:
+  require_source_timestamp_for_verified: true
+  # FNSPID bars carry no source timestamp -> status unverified_no_source_timestamp

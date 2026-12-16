@@ -1,0 +1,226 @@
+{
+  "generated_utc": "2026-12-16T03:52:37+00:00",
+  "credentials_sent": false,
+  "note": "Run from the project owner's workstation network.",
+  "results": [
+    {
+      "probe": "massive_aggs_no_key",
+      "url": "https://api.massive.com/v2/aggs/ticker/AAPL/range/1/day/2024-01-02/2024-01-05",
+      "host": "api.massive.com",
+      "requested_utc": "2026-12-16T03:52:20+00:00",
+      "resolved_ips": [
+        "198.44.194.201"
+      ],
+      "tls_cert_sha256": "61eb8a75cffc23cb39e1a658de17d3667a1b06b8780059956dbc19c475c20db3",
+      "tls_verified": true,
+      "tls_san": [
+        "api.massive.com",
+        "api.ny5.massive.com"
+      ],
+      "http_status": 401,
+      "response_bytes": 101,
+      "response_sha256": "adf7afab0c0690b8043ecf9dcab86d8b129a2942498c62d174a052d562e48c78",
+      "json_top_level_keys": [
+        "error",
+        "request_id",
+        "status"
+      ],
+      "json_status": "ERROR",
+      "json_error": "API Key was not provided",
+      "completed_utc": "2026-12-16T03:52:22+00:00"
+    },
+    {
+      "probe": "massive_news_no_key",
+      "url": "https://api.massive.com/v2/reference/news?ticker=AAPL&limit=1",
+      "host": "api.massive.com",
+      "requested_utc": "2026-12-16T03:52:22+00:00",
+      "resolved_ips": [
+        "198.44.194.201"
+      ],
+      "tls_cert_sha256": "61eb8a75cffc23cb39e1a658de17d3667a1b06b8780059956dbc19c475c20db3",
+      "tls_verified": true,
+      "tls_san": [
+        "api.massive.com",
+        "api.ny5.massive.com"
+      ],
+      "http_status": 401,
+      "response_bytes": 101,
+      "response_sha256": "a6a085deb5bdaa7ccaabd6be184a77482ce6067fea53ca27e8140483704929cd",
+      "json_top_level_keys": [
+        "error",
+        "request_id",
+        "status"
+      ],
+      "json_status": "ERROR",
+      "json_error": "API Key was not provided",
+      "completed_utc": "2026-12-16T03:52:25+00:00"
+    },
+    {
+      "probe": "polygon_legacy_host_no_key",
+      "url": "https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2024-01-02/2024-01-05",
+      "host": "api.polygon.io",
+      "requested_utc": "2026-12-16T03:52:25+00:00",
+      "resolved_ips": [
+        "198.44.194.133"
+      ],
+      "tls_cert_sha256": "069663b132dbd7adec33c1c46e4c207ac92692bc1d0934ff791cb80ff36bd5c4",
+      "tls_verified": true,
+      "tls_san": [
+        "api.ny5.polygon.io",
+        "api.polygon.io"
+      ],
+      "http_status": 401,
+      "response_bytes": 101,
+      "response_sha256": "7a452557d16dc7d7471264069c9c4d62f32427b2a097fe74d21c8eb5b3647b02",
+      "json_top_level_keys": [
+        "error",
+        "request_id",
+        "status"
+      ],
+      "json_status": "ERROR",
+      "json_error": "API Key was not provided",
+      "completed_utc": "2026-12-16T03:52:28+00:00"
+    },
+    {
+      "probe": "tiingo_news_no_key",
+      "url": "https://api.tiingo.com/tiingo/news?tickers=aapl",
+      "host": "api.tiingo.com",
+      "requested_utc": "2026-12-16T03:52:28+00:00",
+      "resolved_ips": [
+        "104.25.70.35",
+        "104.25.71.35"
+      ],
+      "tls_cert_sha256": "4672b67b2612f87af235c11b427e194049d6df0607fb5e04dd0d6fbcfff8d2b2",
+      "tls_verified": true,
+      "tls_san": [
+        "tiingo.com",
+        "*.tiingo.com",
+        "api.tiingo.com"
+      ],
+      "http_status": 403,
+      "response_bytes": 34,
+      "response_sha256": "8a4251870d5d705866c1e4bf2feb58eea893b667c59824865a920ad32fb1ca52",
+      "json_top_level_keys": [
+        "detail"
+      ],
+      "json_detail": "Please supply a token",
+      "completed_utc": "2026-12-16T03:52:31+00:00"
+    },
+    {
+      "probe": "alpaca_data_news_no_key",
+      "url": "https://data.alpaca.markets/v1beta1/news?symbols=AAPL&limit=1",
+      "host": "data.alpaca.markets",
+      "requested_utc": "2026-12-16T03:52:31+00:00",
+      "resolved_ips": [
+        "103.123.248.32"
+      ],
+      "tls_cert_sha256": "7430d2a107d8c60b0941d1aefc86f7ae046120ae49eb9db4907761e841399288",
+      "tls_verified": false,
+      "tls_error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'data.alpaca.markets'. (_ssl.c:1006)",
+      "http_error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'data.alpaca.markets'. (_ssl.c:1006)>"
+    },
+    {
+      "probe": "alpaca_docs",
+      "url": "https://docs.alpaca.markets/us/docs/historical-news-data",
+      "host": "docs.alpaca.markets",
+      "requested_utc": "2026-12-16T03:52:32+00:00",
+      "resolved_ips": [
+        "103.123.248.32"
+      ],
+      "tls_cert_sha256": "7430d2a107d8c60b0941d1aefc86f7ae046120ae49eb9db4907761e841399288",
+      "tls_verified": false,
+      "tls_error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'docs.alpaca.markets'. (_ssl.c:1006)",
+      "http_error": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'docs.alpaca.markets'. (_ssl.c:1006)>"
+    },
+    {
+      "probe": "alphavantage_news_demo_key",
+      "url": "https://www.alphavantage.co/query?function=NEWS_SENTIMENT&tickers=AAPL&apikey=demo",
+      "host": "www.alphavantage.co",
+      "requested_utc": "2026-12-16T03:52:32+00:00",
+      "resolved_ips": [
+        "104.20.25.228",
+        "172.66.170.11"
+      ],
+      "tls_cert_sha256": "503a159732b22f3020a7c4f995db848cfaeae215e14e5d782a75f408289aa037",
+      "tls_verified": true,
+      "tls_san": [
+        "alphavantage.co",
+        "*.alphavantage.co"
+      ],
+      "http_status": 200,
+      "response_bytes": 111466,
+      "response_sha256": "b2ab07fef61eecf818eae7dce7893140f5f4187228033d8346811caea1ea0f74",
+      "json_top_level_keys": [
+        "feed",
+        "items",
+        "relevance_score_definition",
+        "sentiment_score_definition"
+      ],
+      "sample_item_keys": [
+        "authors",
+        "banner_image",
+        "category_within_source",
+        "description",
+        "overall_sentiment_label",
+        "overall_sentiment_score",
+        "source",
+        "source_domain",
+        "summary",
+        "ticker_sentiment",
+        "time_published",
+        "title",
+        "topics",
+        "url"
+      ],
+      "sample_time_published": "20261215T205300",
+      "completed_utc": "2026-12-16T03:52:35+00:00"
+    },
+    {
+      "probe": "sec_edgar_submissions",
+      "url": "https://data.sec.gov/submissions/CIK0000018230.json",
+      "host": "data.sec.gov",
+      "requested_utc": "2026-12-16T03:52:35+00:00",
+      "resolved_ips": [
+        "23.15.251.153"
+      ],
+      "tls_cert_sha256": "3608e7061392ac1b3a13b9f4f782f0412c8b047411791def96cd8b6213dd871f",
+      "tls_verified": true,
+      "tls_san": [
+        "www.sec.gov",
+        "acadia.sec.gov",
+        "acadiastg.sec.gov",
+        "adfs.sec.gov",
+        "askhr.sec.gov",
+        "data-test.sec.gov",
+        "data.sec.gov",
+        "dcmstg.sec.gov"
+      ],
+      "http_status": 200,
+      "response_bytes": 167371,
+      "response_sha256": "2608478608d861ee84282c7cb0e106d0ee6d00232738f49f70e2021d68c6a5d6",
+      "json_top_level_keys": [
+        "addresses",
+        "category",
+        "cik",
+        "description",
+        "ein",
+        "entityType",
+        "exchanges",
+        "filings",
+        "fiscalYearEnd",
+        "flags",
+        "formerNames",
+        "insiderTransactionForIssuerExists",
+        "insiderTransactionForOwnerExists",
+        "investorWebsite",
+        "lei",
+        "name",
+        "ownerOrg",
+        "phone",
+        "sic",
+        "sicDescription"
+      ],
+      "completed_utc": "2026-12-16T03:52:37+00:00"
+    }
+  ]
+}

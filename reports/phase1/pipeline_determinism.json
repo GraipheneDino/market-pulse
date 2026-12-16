@@ -1,0 +1,15 @@
+{
+  "checked_utc": "2026-12-16T04:15:37+00:00",
+  "results": {
+    "fnspid_prices": {
+      "parts": 20,
+      "identical": true,
+      "combined_sha256": "fa353ec8a7980ddc527b2361c11ca75332ed07e64ee2c8d8893aac7ca3411ce1"
+    },
+    "fnspid_news_All_external": {
+      "parts": 86,
+      "identical": true,
+      "combined_sha256": "daa1255b38fe321be1553bd9b8e4cede36e25b564e808dd144784979123a5c84"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+publisher,n_edt,n_est,best_shift_hours,corr_best,corr_k0,corr_k1,interpretation,edt_peak_hour_utc,est_peak_hour_utc
+,4781103,2481165,0,0.9839,0.9839,0.8525,consistent_with_fixed_offset_clock,9,8
+Benzinga Newsdesk,11145,3602,1,0.9508,0.4845,0.9508,consistent_with_true_utc,12,13
+Lisa Levin,7909,4497,1,0.6969,0.3352,0.6969,consistent_with_true_utc,8,7

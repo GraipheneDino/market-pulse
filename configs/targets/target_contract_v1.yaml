@@ -1,0 +1,46 @@
+# MarketPulse target contract. Changing ANY value requires a new version file + decision-log entry.
+id: mp-target-contract
+version: 1
+status: ACCEPTED_FOR_PHASE_3_CODE   # cutoff remains PROVISIONAL (D-003) pending provider finalization evidence
+decisions: [D-003, D-004, D-005, D-006, D-007, D-008, D-033]
+
+calendar:
+  exchange: XNYS
+  library: exchange_calendars
+  timezone: America/New_York
+
+cutoff:
+  local_time: "20:00:00"
+  timezone: America/New_York
+  boundary: inclusive          # available_at_utc <= cutoff_utc
+  status: PROVISIONAL          # D-003; latency/finalization not measured (Phase 1 Gate 4 BLOCKED)
+
+price_basis:
+  required: split_adjusted_not_dividend_adjusted
+  on_unverified_adjustment: block   # labels BLOCKED, never fall back to adjusted close
+  ohlc_relative_tolerance: 1.0e-6
+
+targets:
+  range:
+    id: intraday_range_next_session
+    formula: "ln(H_split / L_split) of target session"
+  gap:
+    id: overnight_gap_next_session
+    formula: "abs(ln(O_split(target) / C_split(previous eligible session)))"
+    requires_immediately_preceding_session: true
+    void_after_vintage_seam: true    # D-033
+
+events:
+  lookback_valid_observations: 252
+  window_ends_at: forecast_origin_session_inclusive
+  comparison: strict_greater
+  missing_history: null_label       # never a shorter lookback
+  primary:
+    name: p90_order_statistic
+    method: order_statistic
+    k: 227                          # ceil(0.9 * 252); D-007 ACCEPTED 2026-12-16
+  sensitivity:
+    - {name: p90_linear_type7, method: linear, q: 0.90}
+    - {name: p95_order_statistic, method: order_statistic, k: 240}   # ceil(0.95 * 252)
+
+valid_session_rule: D-008          # see marketpulse.audit.ohlc.row_valid_expr

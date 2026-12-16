@@ -1,0 +1,98 @@
+# Local credentials and environment overrides
+.env
+.env.*
+*.env
+!.env.example
+!.env.template
+.envrc
+.direnv/
+secrets/
+credentials/
+service-account*.json
+*credentials*.json
+!service-account.example.json
+!*credentials*.example.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python environments, bytecode, and tool caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyright/
+.hypothesis/
+.cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+build/
+dist/
+*.egg-info/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Downloaded or generated datasets
+/data/**
+!/data/.gitkeep
+!/data/README.md
+*.parquet
+*.feather
+*.arrow
+*.duckdb
+*.db
+*.sqlite
+*.sqlite3
+
+# Model and experiment artifacts
+/artifacts/
+/models/
+/mlruns/
+/wandb/
+/experiments/runs/
+*.model
+*.joblib
+*.pkl
+*.pickle
+*.onnx
+*.pt
+*.pth
+
+# Generated repository graph
+/graphify-out/
+
+# Runtime output
+/logs/
+*.log
+*.tmp
+*.temp
+
+# Optional dashboard dependencies and build output
+node_modules/
+.next/
+.nuxt/
+.vite/
+/out/
+
+# Local editor and operating-system files
+.idea/
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local project configuration containing secrets or machine-specific paths
+/configs/local.*
+/configs/secrets.*

@@ -1,0 +1,34 @@
+id: mp-news-availability
+version: 1
+status: PROPOSED
+decisions: [D-012, D-013]
+classes:
+  verified_observed_time:
+    description: trustworthy historical first-observed (vendor crawl or own poller) timestamp
+    available_at: max(first_observed_at, provider_published_at if reliable)
+    predictive: true
+  verified_publication_time_proxy:
+    description: precise, validated publication timestamp; no observed time
+    available_at: provider_published_at
+    predictive: true
+    label: publication_time_proxy        # never reported as vendor-observed availability
+  date_only_lagged:
+    description: date only, date semantics validated in Phase 1
+    available_at: cutoff(next_session(source_date))   # >=1 complete subsequent regular session
+    predictive: true
+    requires_phase1_semantics_pass: true
+  unverified_research_only:
+    description: timestamp semantics or provenance not established
+    predictive: false
+rules:
+  boundary: inclusive                     # available_at <= forecast_cutoff_at
+  never_substitute_ingested_at_for_first_observed: true
+aggregation:
+  windows_sessions: [1, 5, 20]            # window w covers (cutoff(t-w), cutoff(t)]
+  features: [article_count, dup_group_count, publisher_count, hours_since_last_article, activity_ratio_20]
+  sentiment: blocked                      # D-023 PROVISIONAL; no NLP model approved
+  embeddings: blocked
+coverage_status: [observed, zero_eligible, coverage_missing, ingestion_failure]
+dedup:
+  exact_key: [normalize_url(url)]         # fallback: normalize_title(title) + source_date + security_id
+  near_duplicate: not_applied             # D-030 threshold unresolved

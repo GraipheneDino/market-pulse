@@ -1,0 +1,21 @@
+id: mp-dataset-build
+version: 1
+status: CODE_READY_INPUTS_BLOCKED
+target_contract: configs/targets/target_contract_v1.yaml
+market_features: configs/features/market_v1.yaml
+news_availability: configs/news_availability/v1.yaml
+split: configs/splits/split_v1.yaml
+target_families: [range_continuous, gap_continuous, range_event, gap_event]
+views: [market_only, news_only, market_news]
+news_variants: [verified_observed_time, verified_publication_time_proxy, date_only_lagged]
+
+# Phase 2 deliverables this build consumes (none exist as of 2026-12-16 -> BLOCKED).
+phase2_inputs:
+  gate_decision: docs/PHASE_2_GATE_DECISION.md
+  canonical_bars: data/curated/market/bars_daily
+  security_master: data/curated/reference/security_ticker_history
+  canonical_news: data/curated/news/articles
+  news_coverage: data/curated/news/coverage_intervals
+phase1_inputs:
+  gate_decision: reports/DATA_SOURCE_DECISION_LOG.md
+output_root: data/processed

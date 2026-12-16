@@ -1,0 +1,27 @@
+{
+  "review_date_jakarta": "2026-11-29",
+  "environment": "MarketPulse Windows development workspace; public egress country unverified",
+  "market_data_records_retrieved": 0,
+  "requests": [
+    {
+      "description": "NYSE Daily TAQ public sample directory index",
+      "method": "GET",
+      "url": "https://ftp.nyse.com/Historical%20Data%20Samples/DAILY%20TAQ/",
+      "retrieved_utc": "2026-11-29T13:10:09.7144751Z",
+      "http_status": 200,
+      "response_bytes": 9736,
+      "response_sha256": "c10f81fe5c233bc2249daf3c55d0576204bafa042e5fb195d16bdcb5feba292e",
+      "consolidated_trade_filenames": ["EQY_US_ALL_TRADE_20260701.gz", "EQY_US_ALL_TRADE_20260702.gz"],
+      "filename_pattern": "^EQY_US_ALL_TRADE_[0-9]{8}\\.gz$",
+      "scope": "Directory metadata only. No listed data file was requested."
+    },
+    {
+      "description": "ICE investor-relations annual XNYS holiday and early-close notice",
+      "method": "GET",
+      "url": "https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx",
+      "http_status": 403,
+      "curl_error_code": 22,
+      "scope": "Direct workspace HTTPS request with curl --fail. The separate web reader retrieved the published notice."
+    }
+  ]
+}
