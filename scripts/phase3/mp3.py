@@ -54,10 +54,13 @@ def load_inputs(fixture: bool) -> Phase3Inputs | None:
     if pre["status"] != "READY":
         return None
     p = pre["items"]
-    return Phase3Inputs.checked(pl.read_parquet(ROOT / str(p["phase2_canonical_bars"])),  # type: ignore[index]
-                                pl.read_parquet(ROOT / str(p["phase2_security_master"])),  # type: ignore[index]
-                                pl.read_parquet(ROOT / str(p["phase2_canonical_news"])),  # type: ignore[index]
-                                pl.read_parquet(ROOT / str(p["phase2_news_coverage"])))  # type: ignore[index]
+
+    def rd(key: str) -> pl.DataFrame:
+        return pl.read_parquet(str(ROOT / str(p[key]) / "*.parquet"))  # type: ignore[index]
+
+    return Phase3Inputs.checked(rd("phase2_canonical_bars"), rd("phase2_security_master"),
+                                rd("phase2_canonical_news"), rd("phase2_news_coverage"),
+                                rd("phase2_universe_membership").select("security_id", "start_date", "end_date"))
 
 
 def cmd_build(a: argparse.Namespace) -> int:

@@ -1,6 +1,6 @@
 id: mp-split
 version: 1
-status: PARTIALLY_FROZEN
+status: FROZEN
 partition_key: target_session
 decision: D-015
 boundaries:
@@ -8,9 +8,10 @@ boundaries:
     start: "2022-01-03"
     end: "2023-12-28"
     status: ACCEPTED            # owner decision 2026-12-16
-  calibration: {start: null, end: null, status: UNFROZEN}
-  validation: {start: null, end: null, status: UNFROZEN}
-  train: {start: null, end: null, status: UNFROZEN}
+  calibration: {start: "2020-07-01", end: "2021-12-30", status: ACCEPTED}   # delegated decision 2026-12-16
+  validation: {start: "2019-01-02", end: "2020-06-29", status: ACCEPTED}    # delegated decision 2026-12-16
+  train: {start: "2010-01-04", end: "2018-12-28", status: ACCEPTED}         # delegated decision 2026-12-16
+# embargo sessions (unassigned): 2018-12-31, 2020-06-30, 2021-12-31
 embargo_sessions: 1
 unassigned_label: unassigned_unfrozen
 rules:

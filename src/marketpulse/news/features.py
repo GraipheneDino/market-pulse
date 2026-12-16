@@ -40,14 +40,18 @@ def news_features(samples: pl.DataFrame, news_assigned: pl.DataFrame, coverage: 
     p = SHORT[variant]
     elig = news_assigned.filter((pl.col("effective_class") == variant) & (pl.col("eligibility_status") == "eligible"))
     out = samples.select("sample_id", "security_id", "origin_idx", "forecast_origin_session", "forecast_cutoff_at")
+    # Collapse to one row per (security, eligible origin, duplicate group, publisher) before expanding
+    # windows: counts are summed and distinct counts are preserved, with far fewer exploded rows.
+    compact = elig.group_by("security_id", "eligible_origin_idx", "dup_group_id", "publisher").agg(
+        n=pl.len(), last=pl.col("available_at").max())
     for w in sorted(windows):
-        ex = elig.with_columns(origin_idx=pl.int_ranges(pl.col("eligible_origin_idx"),
-                                                        pl.col("eligible_origin_idx") + w)).explode("origin_idx")
+        ex = compact.with_columns(origin_idx=pl.int_ranges(pl.col("eligible_origin_idx"),
+                                                           pl.col("eligible_origin_idx") + w)).explode("origin_idx")
         agg = ex.group_by("security_id", "origin_idx").agg(
-            pl.len().alias(f"news_{p}_count_{w}"),
+            pl.col("n").sum().alias(f"news_{p}_count_{w}"),
             pl.col("dup_group_id").n_unique().alias(f"news_{p}_dupgroups_{w}"),
-            pl.col("publisher").n_unique().alias(f"news_{p}_publishers_{w}"),
-            pl.col("available_at").max().alias(f"_last_{w}"))
+            pl.col("publisher").drop_nulls().n_unique().alias(f"news_{p}_publishers_{w}"),
+            pl.col("last").max().alias(f"_last_{w}"))
         out = out.join(agg, on=["security_id", "origin_idx"], how="left")
         out = out.join(_coverage_status(samples, coverage, sessions, w), on="sample_id", how="left")
         cov = pl.col(f"_cov_{w}")

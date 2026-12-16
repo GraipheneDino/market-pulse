@@ -1,8 +1,8 @@
-# MarketPulse Phase 4 statistical baselines. Every research choice here is PROPOSED (D-040);
-# nothing below was selected using test-period data (no real data has ever been fitted).
+# MarketPulse Phase 4 statistical baselines. ACCEPTED 2026-12-16 by delegation (D-040, D-041, D-017);
+# every value was fixed before any real data was fitted and none was selected using test-period data.
 id: mp-baselines
 version: 1
-status: PROPOSED
+status: ACCEPTED
 decisions: [D-040, D-041, D-042]
 phase3_inputs:
   market_features: features/market.parquet               # relative to a Phase 3 build directory
@@ -66,7 +66,7 @@ events:
     scaling: training_mean_std
 
 schedule:                        # D-041
-  status: UNRESOLVED             # real-data runs refuse to start until ACCEPTED
+  status: ACCEPTED               # D-041 accepted 2026-12-16 (delegated): static, fit on train
   proposed: {type: static, fit_partitions: [train]}
   supported: [static, expanding]
 
@@ -79,4 +79,4 @@ evaluation:
   reliability_bins: 10           # equal-mass
   threshold_selection: {partition: validation, criterion: max_f1}
   bootstrap: {type: stationary_block_over_dates, mean_block_length: 20, draws: 1000, seed: 20261216}
-  equivalence_margin: null       # D-017 UNRESOLVED -> not applied
+  equivalence_margin: 0.02       # D-017 accepted 2026-12-16: 2% relative reduction of the primary loss

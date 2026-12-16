@@ -9,7 +9,7 @@
 ---
 
 ### D-000 · Precedence between PRD v2.0 and the Phase 0 pilot
-- **Status:** UNRESOLVED (**blocks Phase 2**)
+- **Status:** ACCEPTED 2026-12-16 (decided by Claude Code on the owner's explicit delegation: "Make the pending decisions"). The proposed decision below is adopted unchanged. Track P re-versioning is deferred until a current-data provider exists.
 - **Proposed decision:**
   - PRD v2.0 governs.
   - The Phase 0 pilot is preserved as **Track P**, a prospective CAT/KO forward test. Its contract is re-versioned to the v2 target, cutoff and threshold definitions **before its first data collection**. The existing `configs/forecast.yaml` and `configs/universe.yaml` stay byte-frozen as history.
@@ -117,13 +117,27 @@
 - **Decision:** `available_at = D 23:59:59.999999 America/New_York`, so the first use is at the next trading session's cutoff. Increase the lag if N11 shows date shifts.
 
 ### D-014 · Research universe
-- **Status:** UNRESOLVED
-- **Proposed approach:** Issues with point-in-time S&P 500 membership at the origin date, if a dated membership source is obtainable. Otherwise, all FNSPID issues meeting a point-in-time liquidity rule (unadjusted as-of price ≥ $5 and 20-session median dollar volume ≥ X, both computed from past data), with a documented survivorship limitation. The universe is not selected on news availability.
+- **Status:** ACCEPTED 2026-12-16 (by delegation). Universe `mp-universe-liquid200-v1`:
+  - **Rule:** For each calendar year Y from 2010 to 2023, membership = the **top 200** issues ranked by **median daily dollar volume (close × volume)** over the issue's last 252 valid sessions before the first XNYS session of Y.
+  - **History requirement:** at least 252 valid sessions by that date.
+  - **Membership period:** every origin in year Y.
+  - **Why dollar volume:** it is invariant to split back-adjustment (price/k × volume·k), so the ranking uses only data available at the ranking date (F-07).
+  - **Why 200:** a large-cap, liquid cross-section that fits the 3.5 GB of free RAM on the workstation. The size was chosen for compute reasons before any target statistic was seen.
+  - **Not selected on news availability.**
+  - **Limitations:** No point-in-time index-membership source exists. The candidate set is FNSPID's file list (survivorship not bounded). From 2021, candidates are only the 4,459 tickers whose files extend past 2020 (truncation, not delisting).
+- **Original proposed approach (superseded):** Issues with point-in-time S&P 500 membership at the origin date, if a dated membership source is obtainable. Otherwise, all FNSPID issues meeting a point-in-time liquidity rule (unadjusted as-of price ≥ $5 and 20-session median dollar volume ≥ X, both computed from past data), with a documented survivorship limitation. The universe is not selected on news availability.
 
 ### D-015 · Partition dates
-- **Status:** PARTIALLY ACCEPTED 2026-12-16 by the project owner.
-  - **Test window ACCEPTED:** target sessions 2022-01-03 to 2023-12-28 (`configs/splits/split_v1.yaml`).
-  - Train, validation and calibration boundaries remain **UNFROZEN**.
+- **Status:** ACCEPTED 2026-12-16. The test window was accepted by the owner. The remaining boundaries were decided by delegation. All are by **target session**:
+  - **train:** 2010-01-04 to 2018-12-28
+  - **validation:** 2019-01-02 to 2020-06-29
+  - **calibration:** 2020-07-01 to 2021-12-30
+  - **test:** 2022-01-03 to 2023-12-28
+  - Embargo: one unassigned session between consecutive partitions (2018-12-31, 2020-06-30, 2021-12-31).
+- **Notes:**
+  - Chosen without looking at any target statistic.
+  - The FNSPID price vintage seams (2020-04/06/07) fall inside validation and are voided by D-033.
+  - The news-source break (nasdaq.com only from 2020-06-11) falls at the validation/calibration boundary.
 - **Rule:** label statistics may be reported only for target sessions outside the test window until the pre-registered unlock.
 - **Procedure for the remaining boundaries:** [Research plan §3](../planning/05_RESEARCH_IMPLEMENTATION_PLAN.md).
 
@@ -135,7 +149,8 @@
   - The minimum Class A (issue, origin) count per partition is set by a power calculation run before unlock.
 
 ### D-017 · Equivalence margin δ
-- **Status:** UNRESOLVED
+- **Status:** ACCEPTED 2026-12-16 (by delegation): **δ = 2% relative reduction in the primary loss** (MAE for continuous targets, Brier for events), compared against the reference model on common rows.
+- **Rationale:** A smaller difference is not material for a next-session risk indicator. 5% would make "equivalent" too easy to declare. Fixed before any real result exists.
 - **Decision needed:** The smallest relative loss reduction that would matter to a user, e.g. 1%, 2% or 5%. Must be set before test unlock. Rationale: Takham et al. (2026).
 
 ### D-018 · Modelling unit
@@ -235,7 +250,7 @@ Evidence for these entries is in `reports/`. See [DATA_SOURCE_DECISION_LOG.md](.
 - **Residual risk:** dates earlier than true publication; post-publication content edits.
 
 ### D-040 · Phase 4 baseline configuration
-- **Status:** PROPOSED (2026-12-16)
+- **Status:** ACCEPTED 2026-12-16 (by delegation), unchanged from the proposal
 - **Decision:** `configs/baselines/baselines_v1.yaml`:
   - C1 windows {5, 20, 60}; C2 windows {20, 60}; C3 spans {5, 20}.
   - C4: ε = 0.5 × min positive training y; median retransform primary, smearing variant.
@@ -245,8 +260,10 @@ Evidence for these entries is in `reports/`. See [DATA_SOURCE_DECISION_LOG.md](.
 - **Rule:** Nothing was chosen using data. Must be ACCEPTED before any real run.
 
 ### D-041 · Phase 4 rolling-origin / refit schedule
-- **Status:** UNRESOLVED (**blocks real Phase 4 runs**, spec §6.2)
-- **Proposed:** static (fit C4 and E1 once on `train`).
+- **Status:** ACCEPTED 2026-12-16 (by delegation): **static**.
+  - C4 and E1 are fitted once on the `train` partition. The same fits produce the validation and test forecasts.
+  - Deterministic baselines (C0–C3, E0) update at each origin from their own past window.
+  - No refit uses validation, calibration or test labels.
 - **Supported alternative:** expanding refits every N sessions, using only target sessions before each block.
 
 ### D-042 · Logistic regression and metrics in NumPy
@@ -254,13 +271,35 @@ Evidence for these entries is in `reports/`. See [DATA_SOURCE_DECISION_LOG.md](.
 - **Decision:** No scikit-learn dependency. Phase 4 uses its own IRLS logistic and metric implementations, verified against hand-computed cases.
 - **Rationale:** scikit-learn is absent from `.venv`, and native DLLs can be blocked by Application Control on the workstation (as DuckDB was).
 
+### D-043 · GARCH disposition
+- **Status:** ACCEPTED 2026-12-16 (by delegation): **omitted** from Phase 4.
+- **Rationale:** No validated mapping exists from conditional return variance to `ln(H/L)` or `|ln(O/C_prev)|`.
+- **Revisit:** only with a specified, past-data-validated mapping, as an ancillary comparator.
+
+### D-044 · Phase 2 rules for FNSPID canonical bars (adjustment verification, flags, coverage)
+- **Status:** ACCEPTED 2026-12-16 (by delegation)
+- **`adjustment_verified`:** true unless the row has an **unexplained split-like overnight jump** (`O_t/C_{t−1}` within 4% of a common split factor, `|ln| ≥ ln 1.2`). Conservative: it also blocks real crash days. A jump on a seam row counts as explained by the seam, so it voids only the gap (through `basis_break_before`), not the same-day range.
+- **`basis_break_before`:** true on the first session after each D-033 seam date.
+- **`split_event`:** false (no corporate-action feed).
+- **`dividend_ex`:** inferred from steps in the `adj close / close` ratio, outside seams.
+- **`source_timestamp`:** null (finalisation unverifiable).
+- **News coverage for the `nasdaq_exteral_data.csv` source:** "covered" for every universe issue from 2009-04-08 to 2023-12-28. This **assumes** crawl completeness, which cannot be verified; marked PROVISIONAL in Phase 2 outputs.
+
+### D-045 · Phase 3 contract extension: universe membership
+- **Status:** ACCEPTED 2026-12-16 (engineering)
+- **Decision:** `Phase3Inputs` takes optional membership intervals `(security_id, start_date, end_date)`. Samples are created only for origins inside membership. Bars outside membership still feed history (features and thresholds).
+
 ### D-033 · FNSPID price vintage seams
 - **Status:** PROPOSED
 - **Decision:** The gap target is not constructable on the first session after 2020-04-01, 2020-06-19 or 2020-07-02 for any ticker. The adjustment basis changes there. This voids 18,232 rows.
 - **Implementation:** `marketpulse.audit.corporate_actions.vintage_seam_expr` (tested).
 
 ### D-034 · Open-price definition for the gap target
-- **Status:** UNRESOLVED
+- **Status:** ACCEPTED 2026-12-16 (by delegation).
+  - The gap target uses **the daily open delivered by the primary label source**: FNSPID/Yahoo-derived `open` for Track R.
+  - The source is recorded in the target-definition version.
+  - The exchange convention (opening auction vs first trade) is **unverified**.
+  - Any change of label source creates a new target-definition version. Sources are never mixed within one series.
 - **Finding:** FNSPID and Alpha Vantage IBM opens disagree by more than 0.1% on 17–19% of 2006–2008 sessions.
 - **Decision needed:** Which open defines the target: the official primary-listing opening auction, or the consolidated first trade? Then document each source's convention.
 
@@ -270,6 +309,10 @@ Evidence for these entries is in `reports/`. See [DATA_SOURCE_DECISION_LOG.md](.
 - **Decision needed:** Obtain written permission or a business licence, or restrict Massive to private operational display.
 
 ### D-036 · FNSPID price identity
-- **Status:** PROPOSED
+- **Status:** ACCEPTED 2026-12-16 (by delegation), **amended**.
+  - No external point-in-time listing source is obtainable, so `issue_id` = ticker + segment.
+  - A ticker's history is split into a new segment wherever consecutive bars are more than 90 calendar days apart (e.g. NET 2018-02-28 → 2019-09-13).
+  - The security master records each segment's ticker validity dates.
+  - Renames across different tickers (FB/META) cannot be linked; this is documented as a limitation.
 - **Finding:** Price files are keyed by ticker only. Reuse merges issuers (NET). Renames are not linked (FB, META absent). NVDA, UNH and BRK-B are absent.
 - **Decision:** Research-universe membership (D-014) must come from an external point-in-time listing source, mapped to `issue_id`. Tickers with internal calendar holes longer than 90 days are split into separate candidate issues pending review.

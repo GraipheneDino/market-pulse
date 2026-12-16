@@ -1,0 +1,36 @@
+{
+  "generated_utc": "2026-12-16T07:20:27+00:00",
+  "staged_price_rows": 29677722,
+  "price_rows_from_bars_start": 19345201,
+  "price_rows_before_bars_start_excluded": 10332521,
+  "tickers_from_bars_start": 7693,
+  "issue_segments_from_bars_start": 8218,
+  "segments_created_by_gap_rule": 525,
+  "universe_issues_union": 433,
+  "universe_tickers_union": 433,
+  "bars_rows": 1498184,
+  "bars_flags": {
+    "adjustment_unverified": 963,
+    "basis_break_before": 1141,
+    "dividend_ex": 16501,
+    "unexplained_split_like_jump": 963,
+    "source_timestamp_null": 1498184
+  },
+  "bars_date_range": [
+    "2008-01-02",
+    "2023-12-28"
+  ],
+  "news_rows": 1345502,
+  "news_by_class": {
+    "date_only_lagged": 1342181,
+    "unverified_research_only": 3321
+  },
+  "news_unmapped_security": 22806,
+  "news_date_range": [
+    "2009-04-08",
+    "2024-01-09"
+  ],
+  "coverage_rows": 433,
+  "contract_check": "PASS (Phase3Inputs.checked)",
+  "seconds": 21.7
+}

@@ -61,6 +61,12 @@ COVERAGE_SCHEMA: dict[str, pl.DataType] = {
     "status": pl.Utf8(),                     # covered | ingestion_failure
 }
 
+MEMBERSHIP_SCHEMA: dict[str, pl.DataType] = {   # D-045: research-universe membership intervals
+    "security_id": pl.Utf8(),
+    "start_date": pl.Date(),
+    "end_date": pl.Date(),
+}
+
 NEWS_CLASSES = ("verified_observed_time", "verified_publication_time_proxy", "date_only_lagged",
                 "unverified_research_only")
 
@@ -86,10 +92,11 @@ class Phase3Inputs:
     news: pl.DataFrame
     coverage: pl.DataFrame
     snapshot_ids: tuple[str, ...]
+    membership: pl.DataFrame | None = None
 
     @classmethod
     def checked(cls, bars: pl.DataFrame, security_master: pl.DataFrame, news: pl.DataFrame,
-                coverage: pl.DataFrame) -> "Phase3Inputs":
+                coverage: pl.DataFrame, membership: pl.DataFrame | None = None) -> "Phase3Inputs":
         b = validate(bars, BARS_SCHEMA, "bars")
         n = validate(news, NEWS_SCHEMA, "news")
         bad = n.filter(~pl.col("timestamp_class").is_in(list(NEWS_CLASSES)))
@@ -100,4 +107,7 @@ class Phase3Inputs:
             raise ContractError("coverage: status must be covered|ingestion_failure")
         snaps = tuple(sorted(set(b["source_snapshot_id"].unique().to_list())
                              | set(n["source_snapshot_id"].unique().to_list())))
-        return cls(b, validate(security_master, SECURITY_MASTER_SCHEMA, "security_master"), n, cov, snaps)
+        mem = validate(membership, MEMBERSHIP_SCHEMA, "membership") if membership is not None else None
+        if mem is not None and mem.filter(pl.col("end_date") < pl.col("start_date")).height:
+            raise ContractError("membership: end_date before start_date")
+        return cls(b, validate(security_master, SECURITY_MASTER_SCHEMA, "security_master"), n, cov, snaps, mem)

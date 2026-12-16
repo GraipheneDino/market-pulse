@@ -1,0 +1,41 @@
+id: mp-phase2-fnspid-canonical
+version: 1
+status: ACCEPTED            # decisions D-014, D-033, D-034, D-036, D-039, D-044 (2026-12-16)
+source_snapshot_id: hf-bf9189c41527
+staged:
+  prices: data/staged/fnspid_prices/hf-bf9189c41527
+  news: data/staged/fnspid_news/hf-bf9189c41527/nasdaq_exteral_data   # superset file only (D-039)
+bars_start: "2008-01-02"     # history needed before the first universe year (2010)
+identity:
+  segment_gap_calendar_days: 90          # D-036
+universe:                                # D-014
+  id: mp-universe-liquid200-v1
+  years: [2010, 2023]
+  top_n: 200
+  rank_metric: median_dollar_volume      # close * volume, split-adjustment invariant
+  lookback_valid_sessions: 252
+  min_valid_sessions: 252
+  max_staleness_calendar_days: 10        # must have traded within 10 days before the rank date
+  max_median_dollar_volume: 1.0e11       # > $100B/day median is not a single US stock (e.g. FNSPID 'FTAI' index-like series)
+  candidates_per_year_for_type_check: 600
+  equity_filter: sec_edgar_operating_company   # current EDGAR mapping; entityType == operating and SIC present
+  sec_entity_cache: data/raw/sec/entity_types.json
+vintage_seam_last_dates: ["2020-04-01", "2020-06-19", "2020-07-02"]   # D-033
+adjustment:                              # D-044
+  block_unexplained_split_like_jumps: true
+dividend:
+  adj_ratio_min_log_step: 1.0e-4
+news:
+  class_map:                             # D-039: date-only lagged family only
+    midnight_placeholder: date_only_lagged
+    round_hour: date_only_lagged
+    clock_time: unverified_research_only
+  date_semantics_validated: true         # CONDITIONAL (timezone-robust lag rule; date accuracy unverifiable)
+  coverage: {start: "2009-04-08", end: "2023-12-28", status: covered, note: "assumed crawl completeness (D-044, PROVISIONAL)"}
+outputs:
+  bars: data/curated/market/bars_daily
+  security_master: data/curated/reference/security_ticker_history
+  news: data/curated/news/articles
+  coverage: data/curated/news/coverage_intervals
+  membership: data/curated/reference/universe_membership
+  report_dir: reports/phase2

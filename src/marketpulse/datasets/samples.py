@@ -15,7 +15,22 @@ LOCAL_CUTOFF = "20:00:00 America/New_York"
 
 
 def build_samples(bars_prepared: pl.DataFrame, sessions: pl.DataFrame, security_master: pl.DataFrame,
-                  target_definition_version: str, dataset_version: str) -> pl.DataFrame:
+                  target_definition_version: str, dataset_version: str,
+                  membership: pl.DataFrame | None = None) -> pl.DataFrame:
+    """If `membership` (security_id, start_date, end_date) is given, only origins inside a membership
+    interval become samples (D-045). Bars outside membership still feed history elsewhere."""
+    out = _build_samples(bars_prepared, sessions, security_master, target_definition_version, dataset_version)
+    if membership is None:
+        return out
+    inside = (out.select("sample_id", "security_id", "forecast_origin_session")
+              .join(membership.select("security_id", "start_date", "end_date"), on="security_id", how="inner")
+              .filter(pl.col("forecast_origin_session").is_between(pl.col("start_date"), pl.col("end_date")))
+              .select("sample_id").unique())
+    return out.join(inside, on="sample_id", how="semi").sort("security_id", "forecast_origin_session")
+
+
+def _build_samples(bars_prepared: pl.DataFrame, sessions: pl.DataFrame, security_master: pl.DataFrame,
+                   target_definition_version: str, dataset_version: str) -> pl.DataFrame:
     s = sessions.select(
         pl.col("session_date").alias("forecast_origin_session"),
         pl.col("session_idx").alias("origin_idx"),

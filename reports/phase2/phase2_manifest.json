@@ -1,0 +1,70 @@
+{
+  "content": {
+    "config": {
+      "path": "configs/phase2/fnspid_canonical_v1.yaml",
+      "sha256": "35c27691501f9c3351f63e6c08fbcfb3c6c9aaa5768fc7a92a4eaeb97169425b"
+    },
+    "code_version": "ac137e1fb1c6c3f4fedacfe16e42131a1e5f820dc30b157d5d3fee2db5af13a0",
+    "source_snapshot_id": "hf-bf9189c41527",
+    "source_files": [
+      {
+        "path": "Stock_price/full_history.zip",
+        "url": "https://huggingface.co/datasets/Zihan1004/FNSPID/resolve/bf9189c41527198897d1af3e17b1a0095279fc45/Stock_price/full_history.zip",
+        "bytes": 589525596,
+        "sha256": "03da4fce7ebea90d5715ba3501773d410ae663b617027b338ef000a9955dab91",
+        "sha256_matches_hf_lfs_oid": true,
+        "download_started_utc": "2026-12-16T03:47:23+00:00",
+        "verified_utc": "2026-12-16T03:48:45+00:00"
+      },
+      {
+        "path": "Stock_news/All_external.csv",
+        "url": "https://huggingface.co/datasets/Zihan1004/FNSPID/resolve/bf9189c41527198897d1af3e17b1a0095279fc45/Stock_news/All_external.csv",
+        "bytes": 5731397037,
+        "sha256": "5d4c018036bd82ca821da71b7a9c0c7db3289642e0fc6f897ea69f4a0c5135c3",
+        "sha256_matches_hf_lfs_oid": true,
+        "download_started_utc": "2026-12-16T03:48:45+00:00",
+        "verified_utc": "2026-12-16T04:02:11+00:00"
+      },
+      {
+        "path": "Stock_news/nasdaq_exteral_data.csv",
+        "url": "https://huggingface.co/datasets/Zihan1004/FNSPID/resolve/bf9189c41527198897d1af3e17b1a0095279fc45/Stock_news/nasdaq_exteral_data.csv",
+        "bytes": 23232979597,
+        "sha256": "1a7a3eb8e6b97ec19f286f2cfca3371542bddb272ab1eb8f36e33ad98fa5c4da",
+        "sha256_matches_hf_lfs_oid": true,
+        "download_started_utc": "2026-12-16T04:02:11+00:00",
+        "verified_utc": "2026-12-16T04:54:55+00:00"
+      }
+    ],
+    "outputs": {
+      "bars": {
+        "path": "data/curated/market/bars_daily/part-0.parquet",
+        "rows": 1498184,
+        "logical_sha256": "173c5434f8268dffaf5ba2fd92b8d3e470914f11cfa43adf226143bc623d83cc"
+      },
+      "security_master": {
+        "path": "data/curated/reference/security_ticker_history/part-0.parquet",
+        "rows": 433,
+        "logical_sha256": "29ba1bf80c88681c047fd35d06bf0d6126f0c3712b15513cfd6e41757f5c0383"
+      },
+      "membership": {
+        "path": "data/curated/reference/universe_membership/part-0.parquet",
+        "rows": 2800,
+        "logical_sha256": "9d4665e22f4423990153f8b557726994479d1be0f39543ecc32a95d7b0b34cee"
+      },
+      "news": {
+        "path": "data/curated/news/articles/part-0.parquet",
+        "rows": 1345502,
+        "logical_sha256": "a7752b078640cdb4de7b074afc89983c9b2f8bda5129443e6f969f4df6ef4a16"
+      },
+      "coverage": {
+        "path": "data/curated/news/coverage_intervals/part-0.parquet",
+        "rows": 433,
+        "logical_sha256": "2c571d8564c10ce5089b9a4afc1cef2647ace0b3de76ba3e108be770222cd8a8"
+      }
+    }
+  },
+  "content_sha256": "1a1ebe1f8ddcbbbcff6fb772c06245d6de3282446860af25947ddbe19de5bc2e",
+  "run": {
+    "built_utc": "2026-12-16T07:20:27+00:00"
+  }
+}

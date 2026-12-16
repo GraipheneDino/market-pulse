@@ -16,6 +16,7 @@ phase2_inputs:
   security_master: data/curated/reference/security_ticker_history
   canonical_news: data/curated/news/articles
   news_coverage: data/curated/news/coverage_intervals
+  universe_membership: data/curated/reference/universe_membership   # D-045
 phase1_inputs:
   gate_decision: reports/DATA_SOURCE_DECISION_LOG.md
 output_root: data/processed

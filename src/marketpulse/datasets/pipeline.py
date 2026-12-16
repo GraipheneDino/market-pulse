@@ -68,7 +68,7 @@ def build_all(inputs: Phase3Inputs, out_dir: Path, dataset_version: str, input_l
           news=inputs.news.height)
 
     prepared, dups = prepare_bars(inputs.bars, sessions, float(tc["price_basis"]["ohlc_relative_tolerance"]))
-    samples = build_samples(prepared, sessions, inputs.security_master, tdv, dataset_version)
+    samples = build_samples(prepared, sessions, inputs.security_master, tdv, dataset_version, inputs.membership)
     labelled = attach_labels(samples, prepared)
     policies = policies_from_config(tc)
     primary = attach_events(labelled, prepared, policies[0])
@@ -127,7 +127,9 @@ def build_all(inputs: Phase3Inputs, out_dir: Path, dataset_version: str, input_l
         "configs": {k: {"path": v.path, "sha256": v.sha256} for k, v in cfg.items()},
         "source_snapshot_ids": list(inputs.snapshot_ids),
         "input_logical_hashes": {"bars": logical_hash(inputs.bars), "security_master": logical_hash(inputs.security_master),
-                                 "news": logical_hash(inputs.news), "coverage": logical_hash(inputs.coverage)},
+                                 "news": logical_hash(inputs.news), "coverage": logical_hash(inputs.coverage),
+                                 **({"membership": logical_hash(inputs.membership)}
+                                    if inputs.membership is not None else {})},
         "row_counts": {"samples": base.height, **{f"datasets/{k}": v.height for k, v in views.items()}},
         "output_logical_hashes": dict(sorted(hashes.items())),
         "reports_logical_hashes": {p.name: logical_hash(pl.read_csv(p)) for p in sorted(rep.glob("*.csv"))},
