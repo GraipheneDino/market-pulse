@@ -1,110 +1,124 @@
-# MarketPulse Agent Skills
+# MarketPulse
 
-A repository-local skill pack for building, researching, validating, documenting, and reviewing MarketPulse.
+A research platform that forecasts **next-session intraday range risk** and **overnight gap risk** for US equities, and tests whether financial news adds predictive value beyond market data alone.
 
-## Phase 0 specification
+MarketPulse is a risk-forecasting and research project. It does not predict stock direction, issue trading signals or give investment advice.
 
-The [canonical specification](docs/phase-0/PHASE_0_SPEC.md) defines the forecasting task and marks the working choices. The [decision log](docs/phase-0/DECISION_LOG.md) records their history, and the [audit](docs/phase-0/PHASE_0_AUDIT.md) tracks evidence and open gates.
+## Status (2026-12-16)
 
-As of 29 November 2026, 18 of 22 Phase 0 tasks are verified. The remaining four depend on a permitted point-in-time CAT or KO sample. [Phase 0 review](reports/audits/PHASE_0_REVIEW_2026-11-29.md) · [Source audit](docs/DATA_SOURCE_AUDIT.md) · [Phase 1 kickoff](docs/phase-0/PHASE_1_HANDOFF.md)
-
-## Install
-
-Copy the `.agents/` directory into the root of the MarketPulse repository. The resulting layout is:
-
-```text
-MarketPulse/
-└── .agents/
-    └── skills/
-        ├── build-skills/
-        ├── deep-research/
-        ├── delegate/
-        ├── please-no-more-slop/
-        ├── ponytail/
-        ├── problem-solving/
-        ├── readme-maestro/
-        └── science-review/
-```
-
-The skills use the common `SKILL.md` convention: YAML frontmatter with `name` and `description`, followed by operational instructions. Skill discovery and invocation depend on the agent host. These files provide instructions; they do not themselves grant tools, permissions, or autonomous execution.
-
-## Skill map
-
-| Skill | Purpose |
+| Phase | State |
 |---|---|
-| `ponytail` | Main MarketPulse routing and project operating rules |
-| `deep-research` | Evidence-led research on data, markets, methods, and feasibility |
-| `problem-solving` | Debugging, root-cause analysis, and technical decisions |
-| `delegate` | Safe decomposition into independent workstreams |
-| `science-review` | Statistical, ML, and empirical validity review |
-| `please-no-more-slop` | Anti-handwaving quality gate for claims, code, metrics, and reports |
-| `readme-maestro` | README, docs, and reproducibility documentation |
-| `build-skills` | Maintain and test this skill system |
+| 0 Specification | Pilot adopted; its supporting `docs/phase-0/` files are **missing** (D-002) |
+| 1 Data feasibility | **CONDITIONAL GO**, historical research only. See [DATA_SOURCE_DECISION_LOG.md](reports/DATA_SOURCE_DECISION_LOG.md) |
+| 2 Data engineering | **Not started** |
+| 3 Dataset construction | Code and tests complete; datasets **NO-GO** until Phase 2 exists. See [PHASE_3_GATE_DECISION.md](docs/PHASE_3_GATE_DECISION.md) |
+| 4+ Baselines, models, news value, dashboard | Not started |
 
-## Recommended routing
+No model has been trained and no performance result exists. The repository is not yet under Git (D-001).
 
-Start with `ponytail` for substantial MarketPulse work. It routes to one or more specialist skills. For a narrow task, invoke the specialist directly.
+## What it forecasts
 
-- Research a data provider, paper, model, or method: `deep-research`
-- Diagnose a failing pipeline or model: `problem-solving`
-- Review labels, validation, calibration, or claims: `science-review`
-- Break a large task into parallel tasks: `delegate`
-- Review work for unsupported claims or superficial completion: `please-no-more-slop`
-- Write project documentation: `readme-maestro`
-- Add or revise skills: `build-skills`
+For issue *i* and origin session *t* (cutoff 20:00 `America/New_York`, **provisional**):
 
-## Project invariants
+| Target | Definition |
+|---|---|
+| Range | `ln(H / L)` of the next regular session |
+| Gap | `abs(ln(O_next / C_t))` |
+| Range / gap event | Target exceeds the 227th smallest of the previous 252 valid observations (strict `>`) |
 
-1. MarketPulse is a news-driven US-equities risk-intelligence project.
-2. The prediction horizon is the next regular US equity session.
-3. The pilot estimates the next regular session’s relative high–low range and the probability of `vol_event_nextday`, conditional on observing a qualifying traded range.
-4. Use historical market data and financial news, with point-in-time availability respected.
-5. No look-ahead leakage. A feature is usable only if it would have been available at the prediction timestamp.
-6. Evaluate chronologically. Never use random row splits as the primary estimate of future performance.
-7. Compare against simple, relevant baselines before claiming model value.
-8. Report calibration and uncertainty for probabilities; do not treat a score as a calibrated probability without evidence.
-9. Measure robustness across time, volatility regimes, and distribution shifts.
-10. Preserve unknowns as unknowns. Never invent benchmark results, dataset coverage, API access, or implementation status.
+Prices are split-adjusted, not dividend-adjusted. Range and gap are modelled separately throughout. The research question is in [PRD.md](PRD.md); corrected formulas are in [docs/planning/01_PRD_AUDIT.md](docs/planning/01_PRD_AUDIT.md) §10.
 
-## Suggested repository additions
+## Setup
+
+Requires Python 3.11 on Windows (tested) or similar.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install polars pyarrow pandas exchange_calendars pyyaml pytest
+.venv\Scripts\python -m pytest          # 117 tests
+```
+
+DuckDB is **not** used: Windows Application Control blocked its DLL on the development machine, so Polars and Parquet are used instead (see the D-019 amendment).
+
+Credentials are read only from environment variables, for example `MARKETPULSE_MASSIVE_API_KEY`. Never put keys in files.
+
+## Usage
+
+### Phase 1 audit scripts (`scripts/phase1/`)
+
+| Script | Purpose |
+|---|---|
+| `download_fnspid.py` | Download FNSPID from a pinned Hugging Face revision; verify SHA-256 |
+| `audit_fnspid_prices.py`, `stage_fnspid_news.py`, `audit_fnspid_news.py` | Stage and audit FNSPID prices and news; write CSV/JSON to `reports/phase1/` |
+| `reconcile_prices.py` | Compare FNSPID against an independent source |
+| `provider_reachability.py` | Credential-free network probe of data providers |
+| `massive_smoke_test.py`, `news_latency_poller.py` | Need a Massive key; without one they report BLOCKED |
+| `check_determinism.py` | Rebuild and compare hashes |
+
+FNSPID is about 29.6 GB. It is downloaded to `data/raw/` (gitignored, read-only).
+
+### Phase 3 CLI (`scripts/phase3/mp3.py`)
+
+```powershell
+.venv\Scripts\python scripts/phase3/mp3.py inspect-sources            # lists missing Phase 2 inputs, exit 3
+.venv\Scripts\python scripts/phase3/mp3.py build --fixture            # synthetic fixture build (test evidence only)
+.venv\Scripts\python scripts/phase3/mp3.py quality-check --build data/processed/fixture_build
+.venv\Scripts\python scripts/phase3/mp3.py rebuild --manifest data/processed/fixture_build/lineage.json
+.venv\Scripts\python scripts/phase3/mp3.py leakage-test
+```
+
+Exit codes: 0 ok, 2 contract or config error, 3 BLOCKED, 4 check failed. All commands accept `--dry-run`. A real build (`build` without `--fixture`) requires Phase 2 outputs and currently exits 3.
+
+## Repository layout
 
 ```text
-docs/
-  project-specification.md
-  data-dictionary.md
-  experiment-protocol.md
-  model-card.md
-  risk-register.md
-  assurance-dashboard.md
-research/
-  source-notes/
-  literature/
-experiments/
-  configs/
-  reports/
+src/marketpulse/
+  core/       calendar (XNYS, cutoffs), config loading, JSON logging
+  audit/      timestamp classes, OHLC checks, corporate actions, dedup (Phase 1)
+  datasets/   input contract, samples, views, splits, pipeline, synthetic fixtures
+  labels/     range/gap targets, event thresholds
+  features/   market features
+  news/       availability classes, news features
+  providers/  Massive client, first-observed latency capture
+  lineage/    deterministic manifests
+configs/      versioned YAML (targets, features, news_availability, splits, dataset_build)
+scripts/      phase1/ audit scripts, phase3/ CLI
+tests/        unit/, integration/, leakage/
+reports/      Phase 1 audit reports; reports/phase1/ holds machine-readable outputs
+docs/         planning/, decisions/, Phase 3 dictionary, dataset card, leakage audit, gate decision
+data/         gitignored: raw/, staged/, processed/
+.claude/skills/  project skills for Claude Code; .agents/skills/ earlier Codex skill pack
 ```
 
-## Definition of done
+## Key findings so far
 
-A task is complete only when its requested artifact exists, its checks have actually run where applicable, results are recorded, known limitations are explicit, and the relevant specialist review has passed. A plan to run a test is not evidence that it passed.
+- FNSPID news is 98.6% date-only for ticker-tagged records, so it supports only a separately labelled, at-least-one-session-lagged research family, never strict same-session point-in-time use.
+- The FNSPID price files splice two download vintages; the gap target is voided at the joins (D-033).
+- Massive's terms restrict ML training and public display (D-035). No source currently permits a public dashboard.
+- The 20:00 ET cutoff is unvalidated; live news latency has not been measured.
 
-## Validate the skill pack
+Details: [FNSPID_AUDIT_REPORT.md](reports/FNSPID_AUDIT_REPORT.md), [FNSPID_PRICE_AUDIT.md](reports/FNSPID_PRICE_AUDIT.md), [NEWS_TIMESTAMP_AUDIT.md](reports/NEWS_TIMESTAMP_AUDIT.md), [LICENSING_REVIEW_REGISTER.md](reports/LICENSING_REVIEW_REGISTER.md).
 
-Run the repository validator after adding or changing a skill:
+## Documentation map
 
-```powershell
-python scripts/validate_skills.py
-```
+| Document | Contents |
+|---|---|
+| [PRD.md](PRD.md) | Product requirements v2.0 |
+| [docs/planning/README.md](docs/planning/README.md) | Audit, architecture, data and research plans, risks, checklist |
+| [docs/decisions/DECISION_LOG.md](docs/decisions/DECISION_LOG.md) | Every decision and its status (only ACCEPTED entries bind) |
+| [docs/PHASE_3_DATA_DICTIONARY.md](docs/PHASE_3_DATA_DICTIONARY.md) | Labels, features, reason codes |
+| [docs/PHASE_3_DATASET_CARD.md](docs/PHASE_3_DATASET_CARD.md) | Dataset design and limitations |
+| [docs/PHASE_3_LEAKAGE_AUDIT.md](docs/PHASE_3_LEAKAGE_AUDIT.md) | Leakage controls and test evidence |
+| [docs/AGENT_SKILLS_README.md](docs/AGENT_SKILLS_README.md) | The earlier Codex skill pack |
+| [CLAUDE.md](CLAUDE.md) | Project instructions for Claude Code |
 
-The validator checks skill discovery structure, YAML frontmatter, folder/name consistency, local Markdown links, README coverage, routing-test references, and the canonical target wording.
+## Licensing and data use
 
-## Graphify
+FNSPID is treated as CC BY-NC 4.0 (non-commercial; its sources conflict, D-025). Do not redistribute article text. Provider terms are summarised in [LICENSING_REVIEW_REGISTER.md](reports/LICENSING_REVIEW_REGISTER.md); that register records published terms and is not legal advice.
 
-Graphify is an optional repository-analysis skill. Verify its Python package and invoke its command through the repository launcher:
+## Next steps
 
-```powershell
-python -c "import graphify"
-scripts\graphify.cmd --help
-```
-
-Install or refresh the Codex skill with `python -m graphify install --platform codex`. The launcher uses `python -m graphify`, which also works on Windows systems that block Python-generated executable shims.
+1. Initialise Git (D-001).
+2. Decide D-000, D-014, D-034 and D-035.
+3. Run Phase 2 to produce the Phase 3 input contract (`src/marketpulse/datasets/contracts.py`).
+4. Rerun Phase 3 on real inputs.
