@@ -22,6 +22,15 @@
       "sha256_matches_hf_lfs_oid": true,
       "download_started_utc": "2026-12-16T03:48:45+00:00",
       "verified_utc": "2026-12-16T04:02:11+00:00"
+    },
+    {
+      "path": "Stock_news/nasdaq_exteral_data.csv",
+      "url": "https://huggingface.co/datasets/Zihan1004/FNSPID/resolve/bf9189c41527198897d1af3e17b1a0095279fc45/Stock_news/nasdaq_exteral_data.csv",
+      "bytes": 23232979597,
+      "sha256": "1a7a3eb8e6b97ec19f286f2cfca3371542bddb272ab1eb8f36e33ad98fa5c4da",
+      "sha256_matches_hf_lfs_oid": true,
+      "download_started_utc": "2026-12-16T04:02:11+00:00",
+      "verified_utc": "2026-12-16T04:54:55+00:00"
     }
   ]
 }

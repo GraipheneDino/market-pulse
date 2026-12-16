@@ -10,6 +10,7 @@ dependencies = [
   "pyarrow>=15",
   "pandas>=2.2",             # required by exchange_calendars
   "exchange_calendars>=4.5", # XNYS session truth (D-011)
+  "pyyaml>=6",               # versioned config parsing (D-037)
 ]
 
 [project.optional-dependencies]

@@ -54,15 +54,17 @@ def trailing_thresholds(bars_prepared: pl.DataFrame, series: str, policy: Thresh
         v_vals = valid[series].to_numpy().astype(float)
         n_valid_le = np.searchsorted(v_sessions, sessions, side="right")  # valid obs with session <= t
         thr = np.full(len(sessions), np.nan)
-        w_start = np.full(len(sessions), None, dtype=object)
-        w_end = np.full(len(sessions), None, dtype=object)
+        w_start: list[object] = [None] * len(sessions)
+        w_end: list[object] = [None] * len(sessions)
         if len(v_vals) >= policy.lookback:
-            stats = policy.window_stat(sliding_window_view(v_vals, policy.lookback))  # window ending at j+lookback-1
-            ok = n_valid_le >= policy.lookback
+            stats = policy.window_stat(sliding_window_view(v_vals, policy.lookback))  # row r = obs r..r+lookback-1
+            ok = np.flatnonzero(n_valid_le >= policy.lookback)
             end_idx = n_valid_le[ok] - 1
             thr[ok] = stats[end_idx - (policy.lookback - 1)]
-            w_end[ok] = v_sessions[end_idx]
-            w_start[ok] = v_sessions[end_idx - (policy.lookback - 1)]
+            v_dates = valid["session_date"].to_list()
+            for i, e in zip(ok.tolist(), end_idx.tolist()):
+                w_end[i] = v_dates[e]
+                w_start[i] = v_dates[e - (policy.lookback - 1)]
         out.append(pl.DataFrame({
             "security_id": [sec] * len(sessions), "session_date": sessions,
             f"{series}_thr": thr, f"{series}_thr_n_obs": np.minimum(n_valid_le, policy.lookback),

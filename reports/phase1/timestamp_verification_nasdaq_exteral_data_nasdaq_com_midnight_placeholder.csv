@@ -1,0 +1,13 @@
+url,symbol,fnspid_raw_date,page_time,page_time_source,http_status,error,offset_minutes_page_minus_fnspid_as_utc
+https://www.nasdaq.com/articles/sp-500-dow-hit-fresh-yearly-highs-ahead-of-inflation-data-fed-policy,YGYIP,2023-12-11 00:00:00 UTC,,,403,http_error,
+https://www.nasdaq.com/articles/correction-has-started-6-charts-explain-why-2018-08-15,BA,2018-08-15 00:00:00 UTC,,,403,http_error,
+https://www.nasdaq.com/articles/kansas-city-southern-ksu-ex-dividend-date-scheduled-march-05-2015-2015-03-04,CNI,2015-03-04 00:00:00 UTC,,,403,http_error,
+https://www.nasdaq.com/articles/2-health-tech-companies-set-to-beat-earnings-estimates-2020-01-12,EHTH,2020-01-12 00:00:00 UTC,,,403,http_error,
+https://www.nasdaq.com/articles/3-big-pharma-companies-driving-price-inflation-2019-10-10,GILD,2019-10-10 00:00:00 UTC,,,403,http_error,
+https://www.nasdaq.com/articles/why-precision-drilling-pds-stock-might-be-a-great-pick-2015-09-28,PDS,2015-09-28 00:00:00 UTC,,,403,http_error,
+https://www.nasdaq.com/articles/noteworthy-wednesday-option-activity%3A-gme-mtn-gms-2021-03-24,GME,2021-03-24 00:00:00 UTC,,,403,http_error,
+https://www.nasdaq.com/articles/noteworthy-etf-outflows%3A-usmv-vmw-rop-rsg,CEFD,2023-10-23 00:00:00 UTC,,,403,http_error,
+https://www.nasdaq.com/articles/4-stocks-with-increasing-cash-flows-for-this-earnings-season-2017-02-08,CVGW,2017-02-08 00:00:00 UTC,,,403,http_error,
+https://www.nasdaq.com/articles/check-out-these-3-oil-stocks-rising-earnings-estimates-analyst-blog-2015-01-30,PBF,2015-01-30 00:00:00 UTC,,,403,http_error,
+https://www.nasdaq.com/articles/airbus-ceo%3A-supply-problems-may-improve-from-mid-2023,AIRG,2022-06-23 00:00:00 UTC,,,403,http_error,
+https://www.nasdaq.com/articles/should-wisdomtree-u.s.-high-dividend-etf-dhs-be-on-your-investing-radar-9,PFFL,2023-09-20 00:00:00 UTC,,,403,http_error,

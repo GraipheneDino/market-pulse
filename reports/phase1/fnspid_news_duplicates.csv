@@ -1,6 +1,11 @@
 key,file,rows,groups,dup_groups,rows_in_dup_groups
 exact_record,All_external,13057514,13042093,11997,27418
+exact_record,nasdaq_exteral_data,15549299,15530672,15203,33830
 url_symbol,All_external,13057514,12872744,21326,206096
+url_symbol,nasdaq_exteral_data,15549299,15361319,24536,212516
 title_symbol_date,All_external,13057514,11656092,595104,1996526
+title_symbol_date,nasdaq_exteral_data,15549299,13984015,756418,2321702
 url_any_symbol,All_external,13057514,11406412,474525,2125627
+url_any_symbol,nasdaq_exteral_data,15549299,12586838,917866,3880327
 title_norm_any,All_external,13057514,8656488,1190536,5591562
+title_norm_any,nasdaq_exteral_data,15549299,9565331,1603085,7587053

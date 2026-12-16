@@ -74,7 +74,7 @@
 - **Validation:** Split fixtures; a known CAT dividend ex-date (cited in the Phase 0 review).
 
 ### D-007 · Event threshold estimator
-- **Status:** PROPOSED (rule **REQ** PRD §4.4)
+- **Status:** ACCEPTED 2026-12-16 by the project owner (order statistic primary; the Phase 3 spec's linear default is the sensitivity variant `p90_linear_type7`). Rule **REQ** PRD §4.4.
 - **Decision:**
   - Q = the 227th smallest (k = ⌈0.9·252⌉) of the 252 most recent valid observations ≤ origin *t*.
   - Event = strict exceedance. Ties → 0. Fewer than 252 valid observations → null label.
@@ -121,8 +121,11 @@
 - **Proposed approach:** Issues with point-in-time S&P 500 membership at the origin date, if a dated membership source is obtainable. Otherwise, all FNSPID issues meeting a point-in-time liquidity rule (unadjusted as-of price ≥ $5 and 20-session median dollar volume ≥ X, both computed from past data), with a documented survivorship limitation. The universe is not selected on news availability.
 
 ### D-015 · Partition dates
-- **Status:** UNRESOLVED (**blocks Phase 3 target statistics**)
-- **Procedure:** [Research plan §3](../planning/05_RESEARCH_IMPLEMENTATION_PLAN.md). PROPOSED test window: the final ~24 months of usable FNSPID coverage.
+- **Status:** PARTIALLY ACCEPTED 2026-12-16 by the project owner.
+  - **Test window ACCEPTED:** target sessions 2022-01-03 to 2023-12-28 (`configs/splits/split_v1.yaml`).
+  - Train, validation and calibration boundaries remain **UNFROZEN**.
+- **Rule:** label statistics may be reported only for target sessions outside the test window until the pre-registered unlock.
+- **Procedure for the remaining boundaries:** [Research plan §3](../planning/05_RESEARCH_IMPLEMENTATION_PLAN.md).
 
 ### D-016 · Primary metrics, tests and power threshold
 - **Status:** PROPOSED
@@ -211,6 +214,25 @@ Evidence for these entries is in `reports/`. See [DATA_SOURCE_DECISION_LOG.md](.
 - **Finding:** DuckDB's native module is refused by Windows Application Control on this machine (`ImportError: DLL load failed … An Application Control policy has blocked this file`).
 - **Decision:** Use Polars plus pyarrow plus Parquet for staging and audit. Re-test DuckDB only if the policy changes.
 - **Evidence:** A full rebuild produced byte-identical Parquet (`reports/phase1/pipeline_determinism.json`).
+
+### D-037 · PyYAML dependency
+- **Status:** ACCEPTED (engineering)
+- **Purpose:** Parse versioned YAML configs (`marketpulse.core.config`).
+- **Note:** The C loader is unavailable on this workstation; the pure-Python `safe_load` is used.
+
+### D-038 · Phase 3 executed as code + tests only
+- **Status:** ACCEPTED 2026-12-16 by the project owner.
+- **Decision:** Phase 3 modules are implemented and tested on synthetic fixtures. Real datasets stay BLOCKED until a Phase 2 gate exists.
+- **Rationale:** No Phase 2 canonical inputs exist.
+
+### D-039 · FNSPID news date semantics (Phase 1 verdict)
+- **Status:** CONDITIONAL (Phase 1 gate, 2026-12-16)
+- **Finding:** 98.56% of ticker-tagged records are date-only. The "UTC" label is mixed by stratum. Publisher verification is blocked (403).
+- **Decision:**
+  - Date-only records are eligible only at `cutoff(next XNYS session after D)`. This is provably safe for any timezone between −12 h and +14 h (`reports/NEWS_TIMESTAMP_AUDIT.md` §3).
+  - Usable only as the separately labelled `date_only_lagged` family. Clock-time records are not promoted to a precise class.
+  - Use `nasdaq_exteral_data.csv` only (it supersets `All_external.csv`).
+- **Residual risk:** dates earlier than true publication; post-publication content edits.
 
 ### D-033 · FNSPID price vintage seams
 - **Status:** PROPOSED

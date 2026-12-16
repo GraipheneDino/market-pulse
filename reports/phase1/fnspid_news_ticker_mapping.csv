@@ -1,2 +1,3 @@
 file,rows,symbol_null,sym_format_ok,symbol_has_price_file,date_within_price_coverage,date_after_price_last,date_before_price_first,multi_char_rows,title_mentions_symbol_multichar,article_rows_multichar,article_mentions_symbol_multichar,distinct_symbols
 All_external,13057514,9804627,3252887,2410739,2339105,3574,68060,3226459,352223,0,0,6620
+nasdaq_exteral_data,15549299,9804627,5744672,4699756,4532792,86856,80108,5678481,917578,2452015,1709618,8553

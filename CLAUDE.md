@@ -11,8 +11,13 @@ A research platform that forecasts next-session **intraday range risk** and **ov
 
 ## Current state (2026-12-16)
 
-- Planning only. No `src/` yet. The repository is **not under Git** (D-001).
-- `docs/phase-0/*` is missing, so `scripts/check_phase0.py` and `scripts/validate_skills.py` currently fail (D-002).
+- Phase 1 gate: **CONDITIONAL GO**, historical research only (`reports/DATA_SOURCE_DECISION_LOG.md`).
+- Phase 2: **not started**.
+- Phase 3: code and tests only. Gate **NO-GO** until Phase 2 exists (`docs/PHASE_3_GATE_DECISION.md`).
+- Environment: use `.venv` (Polars, pyarrow, exchange_calendars, PyYAML, pytest). DuckDB is blocked by Windows Application Control.
+- Tests: `.venv/Scripts/python -m pytest` (117 pass). CLI: `scripts/phase3/mp3.py`.
+- The repository is **not under Git** (D-001).
+- `docs/phase-0/*` is missing, so `scripts/check_phase0.py` and `scripts/validate_skills.py` fail (D-002).
 - D-000 (PRD vs Phase 0 pilot precedence) is UNRESOLVED and blocks Phase 2.
 
 ## Hard rules

@@ -1,8 +1,9 @@
 {
-  "generated_utc": "2026-12-16T04:03:55+00:00",
+  "generated_utc": "2026-12-16T04:56:32+00:00",
   "snapshot": "hf-bf9189c41527",
   "files": [
-    "All_external"
+    "All_external",
+    "nasdaq_exteral_data"
   ],
   "staging": {
     "All_external": {
@@ -24,38 +25,67 @@
       "rows_parsed": 13057514,
       "rows_rejected_by_parser": 0,
       "parts": 86,
-      "seconds": 29.4,
-      "finished_utc": "2026-12-16T04:02:49+00:00"
+      "seconds": 28.5,
+      "finished_utc": "2026-12-16T04:15:35+00:00"
+    },
+    "nasdaq_exteral_data": {
+      "file": "Stock_news/nasdaq_exteral_data.csv",
+      "header": [
+        "Unnamed: 0",
+        "Date",
+        "Article_title",
+        "Stock_symbol",
+        "Url",
+        "Publisher",
+        "Author",
+        "Article",
+        "Lsa_summary",
+        "Luhn_summary",
+        "Textrank_summary",
+        "Lexrank_summary"
+      ],
+      "extra_columns": [
+        "Unnamed: 0"
+      ],
+      "rows_parsed": 15549299,
+      "rows_rejected_by_parser": 0,
+      "parts": 347,
+      "seconds": 65.3,
+      "finished_utc": "2026-12-16T04:56:27+00:00"
     }
   },
   "dst_signature_all_publishers": [
     {
       "publisher": "__ALL__",
-      "n_edt": 4822802,
-      "n_est": 2495442,
+      "n_edt": 9645604,
+      "n_est": 4991528,
       "best_shift_hours": 0,
-      "corr_best": 0.9833,
-      "corr_k0": 0.9833,
-      "corr_k1": 0.8544,
+      "corr_best": 0.9832,
+      "corr_k0": 0.9832,
+      "corr_k1": 0.8543,
       "interpretation": "consistent_with_fixed_offset_clock",
       "edt_peak_hour_utc": 9,
       "est_peak_hour_utc": 8
     }
   ],
   "body_duplicates": {
-    "bodies": 1243362,
-    "dup_body_groups": 1295,
-    "body_groups_spanning_multiple_urls": 1161
+    "bodies": 2430438,
+    "dup_body_groups": 1684268,
+    "body_groups_spanning_multiple_urls": 7413
+  },
+  "cross_file_url_overlap": {
+    "urls": 12586838,
+    "urls_in_multiple_files": 11406412
   },
   "near_duplicate_sample": {
     "stratum": "year==2020, every 97th titled row, first 30000",
-    "n_titles": 2078,
+    "n_titles": 5706,
     "threshold_jaccard_word_bigrams": 0.8,
     "status": "PROPOSED threshold (D-030), not validated",
-    "pairs": 1084,
-    "pairs_exact_after_normalisation": 1056,
-    "titles_in_any_pair": 279,
-    "share_titles_in_any_pair": 0.1343
+    "pairs": 4737,
+    "pairs_exact_after_normalisation": 4617,
+    "titles_in_any_pair": 852,
+    "share_titles_in_any_pair": 0.1493
   },
   "prd_classification": [
     {
@@ -72,6 +102,21 @@
       "file": "All_external",
       "prd_class": "C_unresolved",
       "len": 10646775
+    },
+    {
+      "file": "nasdaq_exteral_data",
+      "prd_class": "A_candidate_unverified_convention",
+      "len": 36406
+    },
+    {
+      "file": "nasdaq_exteral_data",
+      "prd_class": "B_date_level",
+      "len": 4663350
+    },
+    {
+      "file": "nasdaq_exteral_data",
+      "prd_class": "C_unresolved",
+      "len": 10849543
     }
   ],
   "ts_class_by_file": [
@@ -89,6 +134,21 @@
       "file": "All_external",
       "ts_class": "round_hour",
       "len": 1283404
+    },
+    {
+      "file": "nasdaq_exteral_data",
+      "ts_class": "clock_time",
+      "len": 7318888
+    },
+    {
+      "file": "nasdaq_exteral_data",
+      "ts_class": "midnight_placeholder",
+      "len": 6921028
+    },
+    {
+      "file": "nasdaq_exteral_data",
+      "ts_class": "round_hour",
+      "len": 1309383
     }
   ],
   "overview": [
@@ -108,6 +168,23 @@
       "lexrank_summary_null": 13057514,
       "sdate_min": "1914-09-16",
       "sdate_max": "2020-06-11"
+    },
+    {
+      "file": "nasdaq_exteral_data",
+      "rows": 15549299,
+      "raw_date_null": 0,
+      "title_null": 1,
+      "symbol_null": 9804627,
+      "url_null": 686,
+      "publisher_null": 11522656,
+      "author_null": 14362984,
+      "article_null": 11809209,
+      "lsa_summary_null": 13057522,
+      "luhn_summary_null": 13057521,
+      "textrank_summary_null": 13057521,
+      "lexrank_summary_null": 13057521,
+      "sdate_min": "1914-09-16",
+      "sdate_max": "2024-01-09"
     }
   ],
   "time_of_day_structure": [
@@ -117,6 +194,14 @@
       "second_zero": 8546644,
       "minute_zero": 1284456,
       "minute_and_second_zero": 1283404,
+      "distinct_times": 25423
+    },
+    {
+      "file": "nasdaq_exteral_data",
+      "n": 8628271,
+      "second_zero": 8573267,
+      "minute_zero": 1310435,
+      "minute_and_second_zero": 1309383,
       "distinct_times": 25423
     }
   ],
@@ -128,6 +213,14 @@
       "after_snapshot_date": 0,
       "weekend_date": 777464,
       "weekend_date_placeholder": 256025
+    },
+    {
+      "file": "nasdaq_exteral_data",
+      "before_1999": 6,
+      "after_2023": 70,
+      "after_snapshot_date": 0,
+      "weekend_date": 931039,
+      "weekend_date_placeholder": 382977
     }
   ],
   "ticker_mapping": [
@@ -145,6 +238,21 @@
       "article_rows_multichar": 0,
       "article_mentions_symbol_multichar": 0,
       "distinct_symbols": 6620
+    },
+    {
+      "file": "nasdaq_exteral_data",
+      "rows": 15549299,
+      "symbol_null": 9804627,
+      "sym_format_ok": 5744672,
+      "symbol_has_price_file": 4699756,
+      "date_within_price_coverage": 4532792,
+      "date_after_price_last": 86856,
+      "date_before_price_first": 80108,
+      "multi_char_rows": 5678481,
+      "title_mentions_symbol_multichar": 917578,
+      "article_rows_multichar": 2452015,
+      "article_mentions_symbol_multichar": 1709618,
+      "distinct_symbols": 8553
     }
   ]
 }
