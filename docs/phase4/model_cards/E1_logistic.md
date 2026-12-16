@@ -1,0 +1,29 @@
+# E1 · L2 logistic regression (statistical GLM reference)
+
+- **Not Phase 5 ML.** A low-complexity GLM benchmark with a **predeclared** feature list. No feature search.
+- **Features (range event):**
+  - `intraday_log_range / range_thr`
+  - `range_log_mean_5 / range_thr`
+  - `range_log_mean_20 / range_thr`
+  - `volume_z_20`
+- **Features (gap event):** the same with `abs_overnight_gap`, `gap_abs_log_mean_*` and `gap_thr`.
+  - `*_thr` is the event threshold computed at the origin from sessions ≤ *t*. It is not a label.
+- **Preprocessing (training rows only):**
+  - Median imputation plus a missing indicator.
+  - Standardisation with the training mean and standard deviation.
+  - Constant columns dropped.
+- **Estimator:** IRLS (Newton) in NumPy, D-042.
+  - L2 penalty 1/(2C)·‖β‖² with C = 1, intercept not penalised.
+  - At most 100 iterations, tolerance 1e-8.
+- **Failure handling:**
+  - `one_class_training`, `all_missing`, `empty_training` raise reason codes.
+  - |β| > 30 sets `separation_suspected`.
+  - Convergence, iteration count and gradient norm are logged.
+- **Threshold-dependent metrics:** Secondary only. The threshold is chosen on **validation** rows (max F1), never 0.5 by default and never on test.
+- **Tests:**
+  - Recovers group event rates (0.2 and 0.6) in an unpenalised two-group case, with gradient norm < 1e-6.
+  - Evaluation-time shifts use the training scaler.
+  - Separation flagged.
+  - Truncation invariance of predictions.
+  - Mutation check: fitting on test rows was detected.
+- **Limitations:** A pooled model with a linear logit. Calibration is a descriptive reliability table only, not the Phase 7 calibration study.

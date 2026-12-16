@@ -1,0 +1,82 @@
+# MarketPulse Phase 4 statistical baselines. Every research choice here is PROPOSED (D-040);
+# nothing below was selected using test-period data (no real data has ever been fitted).
+id: mp-baselines
+version: 1
+status: PROPOSED
+decisions: [D-040, D-041, D-042]
+phase3_inputs:
+  market_features: features/market.parquet               # relative to a Phase 3 build directory
+  views:
+    RANGE_CONT: datasets/range_continuous/market_only.parquet
+    GAP_CONT: datasets/gap_continuous/market_only.parquet
+    RANGE_EVENT: datasets/range_event/market_only.parquet
+    GAP_EVENT: datasets/gap_event/market_only.parquet
+
+continuous:
+  series:                       # value of the target series at the ORIGIN session t (Phase 3 market features)
+    RANGE_CONT: {origin_value: intraday_log_range, stat_prefix: range_log, label: y_range_log}
+    GAP_CONT: {origin_value: abs_overnight_gap, stat_prefix: gap_abs_log, label: y_gap_abs_log}
+  C0: {name: persistence}                               # null when y_t invalid; no forward fill
+  C1: {name: trailing_mean, windows: [5, 20, 60]}       # reuses Phase 3 <prefix>_mean_<w> (min samples = w)
+  C2: {name: trailing_median, windows: [20, 60]}        # reuses Phase 3 <prefix>_median_<w>
+  C3:
+    name: ewma
+    spans: [5, 20]
+    alpha: "2 / (span + 1)"
+    recursion: "s_0 = x_0; s_k = (1 - alpha) * s_{k-1} + alpha * x_k over valid observations"
+    missing: skip               # invalid sessions are skipped, never zero-filled
+    warmup_valid_obs: span      # forecast null until `span` valid observations exist
+  C4:
+    name: har_inspired_range_gap_regression   # NOT HAR-RV
+    transform: "z = ln(y + eps)"
+    eps_rule: "0.5 * min positive y in training rows"
+    regressors: [z_t, z_mean_5, z_mean_22]     # means of z over the last 5 / 22 valid observations <= t
+    estimator: pooled_ols
+    retransform_primary: median                # yhat = exp(zhat) - eps (median-consistent; MAE is primary)
+    retransform_variants: [smearing]           # Duan smearing factor estimated on training residuals
+    clip_negative_to: 0.0
+    max_condition_number: 1.0e10
+
+events:
+  label: {RANGE_EVENT: y_range_event, GAP_EVENT: y_gap_event}
+  E0:
+    name: event_frequency
+    window_prior_labels: 252     # labels whose target session <= origin t
+    min_prior_labels: 252        # raw trailing frequency only
+    smoothed_min_prior_labels: 0 # smoothed estimate is defined from the prior alone when n = 0
+    smoothed: {alpha: 1.0, beta: 9.0}   # Beta prior mean 0.10 = nominal 90th-percentile event rate
+  E1:
+    name: logistic_l2_irls
+    l2_C: 1.0                    # penalty = 1 / (2C) * ||beta_excluding_intercept||^2
+    max_iter: 100
+    tol: 1.0e-8
+    separation_coef_abs_limit: 30.0
+    features:
+      RANGE_EVENT:
+        - {name: r_origin_rel, num: intraday_log_range, den: range_thr}
+        - {name: r_mean5_rel, num: range_log_mean_5, den: range_thr}
+        - {name: r_mean20_rel, num: range_log_mean_20, den: range_thr}
+        - {name: volume_z_20, num: volume_z_20, den: null}
+      GAP_EVENT:
+        - {name: g_origin_rel, num: abs_overnight_gap, den: gap_thr}
+        - {name: g_mean5_rel, num: gap_abs_log_mean_5, den: gap_thr}
+        - {name: g_mean20_rel, num: gap_abs_log_mean_20, den: gap_thr}
+        - {name: volume_z_20, num: volume_z_20, den: null}
+    missing: training_median_plus_indicator
+    scaling: training_mean_std
+
+schedule:                        # D-041
+  status: UNRESOLVED             # real-data runs refuse to start until ACCEPTED
+  proposed: {type: static, fit_partitions: [train]}
+  supported: [static, expanding]
+
+evaluation:
+  continuous_primary: mae
+  continuous_secondary: [rmse]
+  event_primary: [brier, log_loss, pr_auc]
+  event_secondary: [roc_auc]
+  log_loss_clip: 1.0e-15
+  reliability_bins: 10           # equal-mass
+  threshold_selection: {partition: validation, criterion: max_f1}
+  bootstrap: {type: stationary_block_over_dates, mean_block_length: 20, draws: 1000, seed: 20261216}
+  equivalence_margin: null       # D-017 UNRESOLVED -> not applied

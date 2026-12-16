@@ -1,0 +1,103 @@
+{
+ "status": "BLOCKED",
+ "checks": [
+  {
+   "id": "G01",
+   "requirement": "Phase 2 gate explicitly GO for the research track",
+   "status": "FAIL",
+   "evidence": "docs/PHASE_2_GATE_DECISION.md: absent",
+   "critical": true
+  },
+  {
+   "id": "G02",
+   "requirement": "Phase 2 canonical outputs satisfy the Phase 3 input contract",
+   "status": "BLOCKED",
+   "evidence": "missing: ['gate_decision', 'canonical_bars', 'security_master', 'canonical_news', 'news_coverage']",
+   "critical": true
+  },
+  {
+   "id": "G03",
+   "requirement": "Phase 3 rerun on real Phase 2 inputs (not --fixture)",
+   "status": "FAIL",
+   "evidence": "no data/processed/*/lineage.json with input == phase2",
+   "critical": true
+  },
+  {
+   "id": "G04",
+   "requirement": "Phase 3 gate approves real market_only views",
+   "status": "FAIL",
+   "evidence": "docs/PHASE_3_GATE_DECISION.md executive decision: NO-GO",
+   "critical": true
+  },
+  {
+   "id": "G05",
+   "requirement": "Real dataset manifests, counts, coverage, distributions, missingness, exclusions, leakage results",
+   "status": "BLOCKED",
+   "evidence": "requires G03",
+   "critical": true
+  },
+  {
+   "id": "G06:D-000",
+   "requirement": "D-000 ACCEPTED",
+   "status": "FAIL",
+   "evidence": "UNRESOLVED (**blocks Phase 2**)",
+   "critical": true
+  },
+  {
+   "id": "G06:D-014",
+   "requirement": "D-014 ACCEPTED",
+   "status": "FAIL",
+   "evidence": "UNRESOLVED",
+   "critical": true
+  },
+  {
+   "id": "G06:D-017",
+   "requirement": "D-017 ACCEPTED",
+   "status": "FAIL",
+   "evidence": "UNRESOLVED",
+   "critical": true
+  },
+  {
+   "id": "G06:D-034",
+   "requirement": "D-034 ACCEPTED",
+   "status": "FAIL",
+   "evidence": "UNRESOLVED",
+   "critical": true
+  },
+  {
+   "id": "G07",
+   "requirement": "Train / validation / calibration / test boundaries frozen",
+   "status": "FAIL",
+   "evidence": "{\"test\": \"ACCEPTED\", \"calibration\": \"UNFROZEN\", \"validation\": \"UNFROZEN\", \"train\": \"UNFROZEN\"}",
+   "critical": true
+  },
+  {
+   "id": "G08",
+   "requirement": "Rolling-origin / refit schedule ACCEPTED (D-041)",
+   "status": "BLOCKED",
+   "evidence": "configs/baselines/baselines_v1.yaml schedule.status = UNRESOLVED",
+   "critical": true
+  },
+  {
+   "id": "G09",
+   "requirement": "Baseline configuration ACCEPTED (D-040)",
+   "status": "NEEDS REVIEW",
+   "evidence": "status = PROPOSED",
+   "critical": false
+  },
+  {
+   "id": "G10",
+   "requirement": "Final test period untouched by model selection",
+   "status": "PASS",
+   "evidence": "no real Phase 4 run manifests exist; no model ever fitted on real data",
+   "critical": true
+  },
+  {
+   "id": "G11",
+   "requirement": "Git source revision recorded",
+   "status": "PASS",
+   "evidence": "HEAD db5ef133ecf419f946acedd3d7f3573b03ccc711 (working tree dirty)",
+   "critical": true
+  }
+ ]
+}

@@ -12,9 +12,10 @@ MarketPulse is a risk-forecasting and research project. It does not predict stoc
 | 1 Data feasibility | **CONDITIONAL GO**, historical research only. See [DATA_SOURCE_DECISION_LOG.md](reports/DATA_SOURCE_DECISION_LOG.md) |
 | 2 Data engineering | **Not started** |
 | 3 Dataset construction | Code and tests complete; datasets **NO-GO** until Phase 2 exists. See [PHASE_3_GATE_DECISION.md](docs/PHASE_3_GATE_DECISION.md) |
-| 4+ Baselines, models, news value, dashboard | Not started |
+| 4 Statistical baselines | Code and tests complete (C0–C4, E0–E1); real-data runs **NO-GO**, entry gates blocked. See [PHASE_4_GATE_DECISION.md](docs/PHASE_4_GATE_DECISION.md) |
+| 5+ ML models, news value, dashboard | Not started |
 
-No model has been trained and no performance result exists. The repository is not yet under Git (D-001).
+No model has been trained on real data and no performance result exists.
 
 ## What it forecasts
 
@@ -35,7 +36,7 @@ Requires Python 3.11 on Windows (tested) or similar.
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install polars pyarrow pandas exchange_calendars pyyaml pytest
-.venv\Scripts\python -m pytest          # 117 tests
+.venv\Scripts\python -m pytest          # 163 tests
 ```
 
 DuckDB is **not** used: Windows Application Control blocked its DLL on the development machine, so Polars and Parquet are used instead (see the D-019 amendment).
@@ -68,6 +69,14 @@ FNSPID is about 29.6 GB. It is downloaded to `data/raw/` (gitignored, read-only)
 ```
 
 Exit codes: 0 ok, 2 contract or config error, 3 BLOCKED, 4 check failed. All commands accept `--dry-run`. A real build (`build` without `--fixture`) requires Phase 2 outputs and currently exits 3.
+
+### Phase 4 CLI (`scripts/phase4/mp4.py`)
+
+```powershell
+.venv\Scripts\python scripts/phase4/mp4.py precheck     # every Phase 4 entry gate; exit 3 while blocked
+.venv\Scripts\python scripts/phase4/mp4.py run          # real-data baselines; refuses (exit 3) until gates pass
+.venv\Scripts\python scripts/phase4/mp4.py run --fixture   # synthetic fixture only; outputs stamped NOT performance evidence
+```
 
 ## Repository layout
 
@@ -118,7 +127,7 @@ FNSPID is treated as CC BY-NC 4.0 (non-commercial; its sources conflict, D-025).
 
 ## Next steps
 
-1. Initialise Git (D-001).
-2. Decide D-000, D-014, D-034 and D-035.
+1. Commit the outstanding work (Git exists; Phase 3/4 changes are uncommitted).
+2. Decide D-000, D-014, D-017, D-034, D-035, D-040, D-041, the remaining D-015 boundaries, and the GARCH disposition.
 3. Run Phase 2 to produce the Phase 3 input contract (`src/marketpulse/datasets/contracts.py`).
-4. Rerun Phase 3 on real inputs.
+4. Rerun Phase 3 on real inputs, then Phase 4 (`mp4.py run`).

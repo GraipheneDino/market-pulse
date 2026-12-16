@@ -234,6 +234,26 @@ Evidence for these entries is in `reports/`. See [DATA_SOURCE_DECISION_LOG.md](.
   - Use `nasdaq_exteral_data.csv` only (it supersets `All_external.csv`).
 - **Residual risk:** dates earlier than true publication; post-publication content edits.
 
+### D-040 · Phase 4 baseline configuration
+- **Status:** PROPOSED (2026-12-16)
+- **Decision:** `configs/baselines/baselines_v1.yaml`:
+  - C1 windows {5, 20, 60}; C2 windows {20, 60}; C3 spans {5, 20}.
+  - C4: ε = 0.5 × min positive training y; median retransform primary, smearing variant.
+  - E0: 252 prior labels, Beta(1, 9).
+  - E1: C = 1 with 4 predeclared features.
+  - Bootstrap: stationary block, mean 20, 1,000 draws.
+- **Rule:** Nothing was chosen using data. Must be ACCEPTED before any real run.
+
+### D-041 · Phase 4 rolling-origin / refit schedule
+- **Status:** UNRESOLVED (**blocks real Phase 4 runs**, spec §6.2)
+- **Proposed:** static (fit C4 and E1 once on `train`).
+- **Supported alternative:** expanding refits every N sessions, using only target sessions before each block.
+
+### D-042 · Logistic regression and metrics in NumPy
+- **Status:** ACCEPTED (engineering)
+- **Decision:** No scikit-learn dependency. Phase 4 uses its own IRLS logistic and metric implementations, verified against hand-computed cases.
+- **Rationale:** scikit-learn is absent from `.venv`, and native DLLs can be blocked by Application Control on the workstation (as DuckDB was).
+
 ### D-033 · FNSPID price vintage seams
 - **Status:** PROPOSED
 - **Decision:** The gap target is not constructable on the first session after 2020-04-01, 2020-06-19 or 2020-07-02 for any ticker. The adjustment basis changes there. This voids 18,232 rows.
