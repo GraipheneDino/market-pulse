@@ -175,8 +175,8 @@
 - **Decision:** JSON run manifests from Phase 2. MLflow (SQLite backend) from Phase 4.
 
 ### D-021 · UI and API
-- **Status:** PROPOSED
-- **Decision:** Streamlit consumes a read-only FastAPI. The UI never touches storage directly.
+- **Status:** ACCEPTED 2026-12-17 by the project owner ("FastAPI first").
+- **Decision:** Streamlit consumes a read-only FastAPI over HTTP. The UI never touches storage directly. Both are bound to 127.0.0.1 (owner-only use; licences forbid public display, D-025).
 
 ### D-022 · Operational providers
 - **Status:** UNRESOLVED (**blocks Mode B**)
@@ -196,7 +196,7 @@
 - **PROPOSED:** (b), and log the crossing rate.
 
 ### D-025 · FNSPID licence interpretation
-- **Status:** PROPOSED
+- **Status:** ACCEPTED 2026-12-17 by the project owner (dashboard plan approval)
 - **Decision:** CC BY-NC 4.0 (most restrictive stated). Non-commercial only. No article bodies displayed. Attribution.
 
 ### D-026 · Benchmark and sector context sources
@@ -278,6 +278,41 @@ Evidence for these entries is in `reports/`. See [DATA_SOURCE_DECISION_LOG.md](.
 - **Status:** ACCEPTED (engineering)
 - **Decision:** No scikit-learn dependency. Phase 4 uses its own IRLS logistic and metric implementations, verified against hand-computed cases.
 - **Rationale:** scikit-learn is absent from `.venv`, and native DLLs can be blocked by Application Control on the workstation (as DuckDB was).
+
+### Review of delegated decisions (2026-12-17)
+
+See [DELEGATED_DECISIONS_REVIEW_2026-12-17.md](DELEGATED_DECISIONS_REVIEW_2026-12-17.md). Outcomes:
+
+- D-014: amendment proposed (v2).
+- D-017: kept; precision rule D-046 proposed.
+- D-015, D-040, D-041: kept, with Phase 5 protocol additions.
+- Others: kept.
+
+### D-014v2 · Universe equity filter as a deny-list
+- **Status:** PROPOSED 2026-12-17 (awaiting owner)
+- **Finding:** v1's "current EDGAR operating company" allow-list excluded about 61 operating companies that were renamed (BK→BNY, FI→FISV, MMC→MRSH, …), acquired or delisted. On 2010–2021 data those firms are riskier (median range +27%, median gap +24%, gaps > 10% +30%). v2 changes 9–28 of 200 slots per year.
+- **Proposed rule:** Exclude a ticker only if it is in SEC's fund/ETF list (`company_tickers_mf.json`), is resolvable in EDGAR as non-operating or as SIC 6221, or is on a documented ETN list (TVIX, UGAZ). Otherwise presume an operating company. 413 issues.
+- **If accepted:** rebuild Phase 2–4 as `mp-universe-liquid200-v2`. Keep the v1 results published and report both. v2 becomes primary for Phase 5+.
+
+### D-046 · Precision rule for equivalence claims (complements D-017)
+- **Status:** PROPOSED 2026-12-17
+- **Decision:** δ stays 2%. Before any test unlock that may claim equivalence, the pre-registration computes from **validation only** the expected 95% CI half-width of each primary relative loss difference. Where it exceeds δ, equivalence is declared unattainable and only the difference verdict is reported.
+- **Evidence:** On train-period 500-date windows the CI half-width is about 1–2% for range, **9–10% for gap MAE** and about 0.1% for event Brier.
+
+### D-047 · Dashboard dependencies
+- **Status:** ACCEPTED 2026-12-17 (owner approved the Phase 8a plan)
+- **Decision:** `streamlit` (UI, bundles altair for charts), `fastapi` + `uvicorn` (read-only API server, plain build without the optional native extras) and `httpx` (UI → API client; also used by FastAPI's test client). Installed as the `[dashboard]` optional group.
+- **Gate evidence (2026-12-17, `.venv`):** pydantic_core 2.50.5, PIL 13.0.0, protobuf 7.37.0, pyarrow 26.0.1, altair 6.4.0, streamlit 1.68.0, fastapi 0.168.1, uvicorn 0.58.0 and httpx 0.29.0 all import. A Streamlit health check returned 200 and a FastAPI endpoint answered on 127.0.0.1. Nothing was blocked by Application Control.
+
+### D-048 · Dashboard test-window visibility
+- **Status:** ACCEPTED 2026-12-17 by the project owner
+- **Decision:** The dashboard serving store and API expose **no data dated after 2021-12-30**: no bars, forecasts, outcomes or news. This keeps per-stock 2022–2023 outcomes out of view until the Phase 5 test unlock, so they cannot influence Phase 5 choices. Published Phase 4 aggregate metrics remain visible.
+- **Enforcement:**
+  - The builder filters at build time.
+  - Every service-layer query also clamps.
+  - The API returns 409 beyond the date.
+  - Unlocking requires a rebuild with `--unlock-test`, which refuses (exit 3) unless `reports/phase5/test_access_log.jsonl` holds a JSON entry with `utc`, `revision` and `preregistration_sha256` (the fields PHASE_5_SPECIFICATION §9 requires). Each unlock is appended to `reports/phase8/unlock_log.jsonl`.
+- **Scope note:** a forecast is dated by its origin. The forecast made at the last visible origin is shown even though its target session lies after the boundary; that target's outcome is withheld (409).
 
 ### D-043 · GARCH disposition
 - **Status:** ACCEPTED 2026-12-16 (by delegation): **omitted** from Phase 4.

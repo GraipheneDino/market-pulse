@@ -4,7 +4,7 @@ A research platform that forecasts **next-session intraday range risk** and **ov
 
 MarketPulse is a risk-forecasting and research project. It does not predict stock direction, issue trading signals or give investment advice.
 
-## Status (2026-12-16)
+## Status (2026-12-17)
 
 | Phase | State |
 |---|---|
@@ -13,7 +13,8 @@ MarketPulse is a risk-forecasting and research project. It does not predict stoc
 | 2 Data engineering | **CONDITIONAL GO**: canonical FNSPID tables, 388-issue liquid-equity universe 2010–2023. See [PHASE_2_GATE_DECISION.md](docs/PHASE_2_GATE_DECISION.md) |
 | 3 Dataset construction | **CONDITIONAL GO**: 697,107 real samples; market-only and date-lagged news views. See [PHASE_3_GATE_DECISION.md](docs/PHASE_3_GATE_DECISION.md) |
 | 4 Statistical baselines | Run on real data (C0–C4, E0–E1). See [PHASE_4_GATE_DECISION.md](docs/PHASE_4_GATE_DECISION.md) |
-| 5+ ML models, news value, dashboard | Not started |
+| 5–7 ML models, news value, calibration | Not started ([Phase 5 specification](docs/PHASE_5_SPECIFICATION.md) drafted) |
+| 8a Dashboard (early) | Historical-replay dashboard on the Phase 4 baselines, data visible through 2021-12-30. See [PHASE_8A_DASHBOARD.md](docs/PHASE_8A_DASHBOARD.md) |
 
 Phase 4 baseline results on real data exist (`reports/phase4/`). No ML model (Phase 5) has been trained, and the news-value question (Phase 6) is untested.
 
@@ -78,6 +79,16 @@ Exit codes: 0 ok, 2 contract or config error, 3 BLOCKED, 4 check failed. All com
 .venv\Scripts\python scripts/phase4/mp4.py run --fixture   # synthetic fixture only; outputs stamped NOT performance evidence
 ```
 
+### Dashboard (Phase 8a, historical replay)
+
+```powershell
+.venv\Scripts\python -m pip install "streamlit>=1.40" "fastapi>=0.110" "uvicorn>=0.30" "httpx>=0.27"   # D-047
+.venv\Scripts\python scripts/phase8/build_serving_store.py    # ~20 s; writes data/serving/<store_id>/
+.venv\Scripts\python scripts/phase8/run_dashboard.py          # API 127.0.0.1:8765, UI http://127.0.0.1:8501
+```
+
+Read-only FastAPI under `/api/v1` and a Streamlit UI that talks only to the API. Everything after 2021-12-30 is withheld until the Phase 5 test unlock (D-048). Owner-only, local use: the licences do not permit a public dashboard. Details: [PHASE_8A_DASHBOARD.md](docs/PHASE_8A_DASHBOARD.md).
+
 ## Repository layout
 
 ```text
@@ -90,8 +101,12 @@ src/marketpulse/
   news/       availability classes, news features
   providers/  Massive client, first-observed latency capture
   lineage/    deterministic manifests
+  baselines/  Phase 4 baselines, metrics, gates
+  serving/    Phase 8a serving store builder and read-only queries
+  api/        Phase 8a FastAPI app
+app/          Phase 8a Streamlit UI (Home.py, pages/, dashlib/)
 configs/      versioned YAML (targets, features, news_availability, splits, dataset_build)
-scripts/      phase1/ audit scripts, phase3/ CLI
+scripts/      phase1/ audit scripts, phase2–4 CLIs, phase8/ dashboard build and launcher
 tests/        unit/, integration/, leakage/
 reports/      Phase 1 audit reports; reports/phase1/ holds machine-readable outputs
 docs/         planning/, decisions/, Phase 3 dictionary, dataset card, leakage audit, gate decision
@@ -119,6 +134,7 @@ Details: [FNSPID_AUDIT_REPORT.md](reports/FNSPID_AUDIT_REPORT.md), [FNSPID_PRICE
 | [docs/PHASE_3_DATASET_CARD.md](docs/PHASE_3_DATASET_CARD.md) | Dataset design and limitations |
 | [docs/PHASE_3_LEAKAGE_AUDIT.md](docs/PHASE_3_LEAKAGE_AUDIT.md) | Leakage controls and test evidence |
 | [docs/AGENT_SKILLS_README.md](docs/AGENT_SKILLS_README.md) | The earlier Codex skill pack |
+| [docs/PHASE_8A_DASHBOARD.md](docs/PHASE_8A_DASHBOARD.md) | Dashboard: running it, pages, API, visibility policy, limits |
 | [CLAUDE.md](CLAUDE.md) | Project instructions for Claude Code |
 
 ## Licensing and data use

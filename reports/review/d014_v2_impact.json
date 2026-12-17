@@ -1,0 +1,131 @@
+{
+ "v1_issues": 388,
+ "v2_issues": 413,
+ "changes_by_year": [
+  {
+   "year": 2010,
+   "added_v2": 22,
+   "dropped_from_v1": 22
+  },
+  {
+   "year": 2011,
+   "added_v2": 24,
+   "dropped_from_v1": 24
+  },
+  {
+   "year": 2012,
+   "added_v2": 23,
+   "dropped_from_v1": 23
+  },
+  {
+   "year": 2013,
+   "added_v2": 22,
+   "dropped_from_v1": 22
+  },
+  {
+   "year": 2014,
+   "added_v2": 23,
+   "dropped_from_v1": 23
+  },
+  {
+   "year": 2015,
+   "added_v2": 28,
+   "dropped_from_v1": 28
+  },
+  {
+   "year": 2016,
+   "added_v2": 25,
+   "dropped_from_v1": 25
+  },
+  {
+   "year": 2017,
+   "added_v2": 21,
+   "dropped_from_v1": 21
+  },
+  {
+   "year": 2018,
+   "added_v2": 17,
+   "dropped_from_v1": 17
+  },
+  {
+   "year": 2019,
+   "added_v2": 16,
+   "dropped_from_v1": 16
+  },
+  {
+   "year": 2020,
+   "added_v2": 12,
+   "dropped_from_v1": 12
+  },
+  {
+   "year": 2021,
+   "added_v2": 9,
+   "dropped_from_v1": 9
+  },
+  {
+   "year": 2022,
+   "added_v2": 9,
+   "dropped_from_v1": 9
+  },
+  {
+   "year": 2023,
+   "added_v2": 9,
+   "dropped_from_v1": 9
+  }
+ ],
+ "added": [
+  "ABC#0",
+  "AC#0",
+  "AGN#0",
+  "ALXN#0",
+  "ANTM#0",
+  "ARNC#0",
+  "ATVI#0",
+  "AUY#0",
+  "AVB#0",
+  "BBBY#0",
+  "BK#0",
+  "CHK#0",
+  "COG#0",
+  "CREE#0",
+  "CTL#0",
+  "CTRA#0",
+  "CTXS#0",
+  "CXO#0",
+  "DFS#0",
+  "DO#0",
+  "EA#0",
+  "ENDP#0",
+  "EQR#0",
+  "FEYE#0",
+  "FI#0",
+  "FLT#0",
+  "GPS#0",
+  "HES#0",
+  "HFC#0",
+  "JCP#0",
+  "JNPR#0",
+  "JWN#0",
+  "K#0",
+  "MRO#0",
+  "MYL#0",
+  "NBL#0",
+  "NKLA#0",
+  "PEAK#0",
+  "PXD#0",
+  "RAD#0",
+  "RDS-A#0",
+  "ROKU#0",
+  "SBT#0",
+  "SPLK#0",
+  "SQ#0",
+  "SWN#0",
+  "TWTR#0",
+  "VMW#0",
+  "VNE#0",
+  "WBA#0",
+  "WLL#0",
+  "X#0",
+  "XLNX#0"
+ ]
+}

@@ -1,0 +1,36 @@
+id: mp-dashboard
+version: 1
+status: ACCEPTED            # D-021, D-025, D-047, D-048 (2026-12-17)
+mode: historical_replay     # PRD 14.1 Mode A; Mode B (current data) is BLOCKED
+universe_version: mp-universe-liquid200-v1
+visible_until: "2021-12-30"  # D-048: nothing later is served until the Phase 5 test unlock
+inputs:
+  phase3_build: data/processed/phase3
+  phase4_run: reports/phase4
+  curated:
+    bars: data/curated/market/bars_daily
+    security_master: data/curated/reference/security_ticker_history
+    membership: data/curated/reference/universe_membership
+    news: data/curated/news/articles
+store_root: data/serving
+models:                     # Phase 5 spec 4: references chosen on VALIDATION only
+  RANGE_CONT: {primary: C3_ewma_5, context: [C4_har_inspired, C0_persistence]}
+  GAP_CONT: {primary: C2_median_20, context: [C0_persistence]}
+  RANGE_EVENT: {primary: E1_logistic, context: [E0_smoothed]}
+  GAP_EVENT: {primary: E1_logistic, context: [E0_smoothed]}
+display:
+  history_max_sessions: 760          # ~3 years per request
+  news_window_sessions: 5
+  reliability_window_targets: 60
+  watchlist_max: 12
+server:
+  api_host: 127.0.0.1
+  api_port: 8765
+  ui_host: 127.0.0.1
+  ui_port: 8501
+caveats:
+  - "Historical replay: not a current forecast. Research use only; not investment advice."
+  - "Universe v1 excludes companies absent from today's SEC list (survivorship bias; D-014 review proposes v2)."
+  - "Origin-bar finalisation by the 20:00 ET cutoff is unverifiable for FNSPID prices."
+  - "FNSPID news is date-only and conservatively lagged; no Phase 4 model uses news."
+  - "Data after 2021-12-30 is withheld until the Phase 5 test unlock (D-048)."

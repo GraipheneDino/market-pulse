@@ -1,0 +1,8 @@
+task,pair,kind,windows,rel_CI_halfwidth_median_pct,rel_CI_halfwidth_max_pct,train_rel_diff_pct
+RANGE_CONT,C1_mean_5 vs C3_ewma_5,highly correlated,8,1.01,1.63,3.0
+RANGE_CONT,C2_median_20 vs C1_mean_20,correlated,8,2.0,4.46,-3.44
+RANGE_CONT,C3_ewma_20 vs C3_ewma_5,moderately correlated,8,2.02,2.47,-1.07
+GAP_CONT,C1_mean_20 vs C2_median_20,correlated,8,8.94,16.13,15.01
+GAP_CONT,C2_median_60 vs C2_median_20,correlated,8,10.03,15.06,-1.31
+RANGE_EVENT,E0_trailing vs E0_smoothed,highly correlated,7,0.12,0.15,0.11
+GAP_EVENT,E0_trailing vs E0_smoothed,highly correlated,7,0.1,0.12,0.09

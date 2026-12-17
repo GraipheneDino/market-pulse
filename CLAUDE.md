@@ -14,7 +14,8 @@ A research platform that forecasts next-session **intraday range risk** and **ov
 - Phase 1 gate: **CONDITIONAL GO**, historical research only (`reports/DATA_SOURCE_DECISION_LOG.md`).
 - Phase 2 gate: **CONDITIONAL GO** (`docs/PHASE_2_GATE_DECISION.md`). Canonical FNSPID tables under `data/curated/` (gitignored); universe `mp-universe-liquid200-v1`, 388 issues, 2010–2023.
 - Phase 3 gate: **CONDITIONAL GO** for market-only and FNSPID date-lagged views; NO-GO for verified-time news (`docs/PHASE_3_GATE_DECISION.md`). Real build in `data/processed/phase3/`.
-- Phase 4: real baselines run (`docs/PHASE_4_GATE_DECISION.md`, outputs in `reports/phase4/`). Phase 5 not started.
+- Phase 4: real baselines run (`docs/PHASE_4_GATE_DECISION.md`, outputs in `reports/phase4/`). Phase 5 not started (spec drafted: `docs/PHASE_5_SPECIFICATION.md`).
+- Phase 8a dashboard (2026-12-17): `scripts/phase8/build_serving_store.py` → `run_dashboard.py`. FastAPI `src/marketpulse/api/` + Streamlit `app/`, 127.0.0.1 only. Nothing after 2021-12-30 is served (D-048); never weaken the builder filter, the query clamps or the 409s.
 - The pending decisions (D-000, D-014, D-015, D-017, D-034, D-040, D-041, D-043) were made **by delegation** on 2026-12-16 and are marked as such in the decision log.
 - Rebuild order: `scripts/phase2/build_canonical.py` → `scripts/phase3/mp3.py build` → `scripts/phase4/mp4.py precheck` → `mp4.py run`.
 - Environment: use `.venv` (Polars, pyarrow, exchange_calendars, PyYAML, pytest). DuckDB is blocked by Windows Application Control.
