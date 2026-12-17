@@ -1,36 +1,72 @@
 {
-  "generated_utc": "2026-12-16T07:20:27+00:00",
+  "generated_utc": "2026-12-16T08:29:19+00:00",
   "staged_price_rows": 29677722,
   "price_rows_from_bars_start": 19345201,
   "price_rows_before_bars_start_excluded": 10332521,
   "tickers_from_bars_start": 7693,
   "issue_segments_from_bars_start": 8218,
   "segments_created_by_gap_rule": 525,
-  "universe_issues_union": 433,
-  "universe_tickers_union": 433,
-  "bars_rows": 1498184,
+  "universe_issues_union": 388,
+  "universe_tickers_union": 387,
+  "universe_exclusions_above_cutoff": {
+    "2010:implausible_dollar_volume": 1,
+    "2010:not_operating_company_in_edgar": 111,
+    "2011:implausible_dollar_volume": 1,
+    "2011:not_operating_company_in_edgar": 109,
+    "2012:implausible_dollar_volume": 1,
+    "2012:not_operating_company_in_edgar": 108,
+    "2013:implausible_dollar_volume": 1,
+    "2013:not_operating_company_in_edgar": 100,
+    "2014:implausible_dollar_volume": 1,
+    "2014:not_operating_company_in_edgar": 96,
+    "2014:stale": 1,
+    "2015:not_operating_company_in_edgar": 109,
+    "2015:stale": 3,
+    "2016:not_operating_company_in_edgar": 103,
+    "2016:stale": 2,
+    "2017:not_operating_company_in_edgar": 102,
+    "2017:stale": 2,
+    "2018:not_operating_company_in_edgar": 89,
+    "2018:stale": 3,
+    "2019:not_operating_company_in_edgar": 90,
+    "2019:stale": 2,
+    "2020:not_operating_company_in_edgar": 87,
+    "2020:stale": 2,
+    "2021:not_operating_company_in_edgar": 86,
+    "2021:stale": 97,
+    "2022:not_operating_company_in_edgar": 86,
+    "2022:stale": 84,
+    "2023:not_operating_company_in_edgar": 100,
+    "2023:stale": 80
+  },
+  "sec_entity_cache": {
+    "path": "data/raw/sec/entity_types.json",
+    "entries": 1160,
+    "eligible_operating": 682
+  },
+  "bars_rows": 1342872,
   "bars_flags": {
-    "adjustment_unverified": 963,
-    "basis_break_before": 1141,
-    "dividend_ex": 16501,
-    "unexplained_split_like_jump": 963,
-    "source_timestamp_null": 1498184
+    "adjustment_unverified": 845,
+    "basis_break_before": 1028,
+    "dividend_ex": 13745,
+    "unexplained_split_like_jump": 845,
+    "source_timestamp_null": 1342872
   },
   "bars_date_range": [
     "2008-01-02",
     "2023-12-28"
   ],
-  "news_rows": 1345502,
+  "news_rows": 1314130,
   "news_by_class": {
-    "date_only_lagged": 1342181,
-    "unverified_research_only": 3321
+    "date_only_lagged": 1311193,
+    "unverified_research_only": 2937
   },
-  "news_unmapped_security": 22806,
+  "news_unmapped_security": 27931,
   "news_date_range": [
-    "2009-04-08",
+    "2009-04-29",
     "2024-01-09"
   ],
-  "coverage_rows": 433,
+  "coverage_rows": 388,
   "contract_check": "PASS (Phase3Inputs.checked)",
-  "seconds": 21.7
+  "seconds": 27.0
 }

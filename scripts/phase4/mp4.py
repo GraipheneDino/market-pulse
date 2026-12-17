@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from marketpulse.baselines import EVIDENCE_SYNTHETIC  # noqa: E402
+from marketpulse.baselines import EVIDENCE_REAL, EVIDENCE_SYNTHETIC  # noqa: E402
 from marketpulse.baselines.gates import check_all, overall  # noqa: E402
 from marketpulse.core.config import ConfigError, load_config  # noqa: E402
 
@@ -63,8 +63,24 @@ def cmd_run(a: argparse.Namespace) -> int:
             print(json.dumps({"status": "BLOCKED", "failing": [c for c in checks if c["critical"] and c["status"] != "PASS"]},
                              indent=1))
             return EXIT_BLOCKED
-        print("real-data run path is gated; implement Phase-2 build location wiring when gates pass", file=sys.stderr)
-        return EXIT_BLOCKED
+        from marketpulse.baselines.gates import _real_phase3_lineage
+        lin = _real_phase3_lineage(ROOT)
+        assert lin is not None  # guaranteed by gate G03
+        build_dir = (ROOT / lin["path"]).parent
+        split = load_config("configs/splits/split_v1.yaml")
+        if cfg.data["schedule"]["status"] != "ACCEPTED":
+            return EXIT_BLOCKED
+        schedule = dict(cfg.data["schedule"]["proposed"])
+        out = Path(a.out or (ROOT / "reports" / "phase4"))
+        if a.dry_run:
+            print(json.dumps({"would_run": "real", "phase3_build": str(build_dir), "split": split.path,
+                              "schedule": schedule, "out": str(out)}, indent=1))
+            return EXIT_OK
+        m = run_baselines(RunSpec(build_dir, cfg.data, cfg.sha256, split.data, split.sha256, schedule, out,
+                                  EVIDENCE_REAL, " ".join(sys.argv)))
+        print(json.dumps({"status": "DONE", "evidence_status": EVIDENCE_REAL, "out": str(out),
+                          "content_sha256": m["content_sha256"], "rows": m["content"]["rows"]}, indent=1))
+        return EXIT_OK
     out = Path(a.out or (ROOT / "data" / "processed" / "phase4_fixture"))
     if ROOT / "reports" in out.resolve().parents or out.resolve() == ROOT / "reports":
         print("synthetic outputs may not be written under reports/", file=sys.stderr)

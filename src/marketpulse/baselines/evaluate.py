@@ -166,7 +166,8 @@ def run_event(task: str, view: pl.DataFrame, feats: pl.DataFrame, spec: RunSpec,
     return preds.join(meta, on="sample_id", how="left").with_columns(task=pl.lit(task))
 
 
-def _cont_metrics(preds: pl.DataFrame, task: str, boot: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+def _cont_metrics(preds: pl.DataFrame, task: str, boot: dict[str, Any], delta: float | None
+                  ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     rows, per_sec, head = [], [], []
     models = sorted(preds["model"].unique().to_list())
     for part in EVAL_PARTITIONS:
@@ -192,25 +193,45 @@ def _cont_metrics(preds: pl.DataFrame, task: str, boot: dict[str, Any]) -> tuple
                          "mae_pooled": M.mae(y, yh), "rmse_pooled": M.rmse(y, yh),
                          "mae_macro": float(sec["mae"].mean())})
         common = common_ids(pp, models, ids)
-        err = pp.filter(pl.col("sample_id").is_in(common.implode())).with_columns(abs_err=(pl.col("y") - pl.col("yhat")).abs())
-        c0 = err.filter(pl.col("model") == "C0_persistence")["abs_err"].mean() if common.len() else None
-        for m in models:
-            d = err.filter(pl.col("model") == m)
-            if d.height == 0:
-                continue
-            diff = paired_daily_diff(err, m, "C0_persistence", "abs_err")
-            lo, hi = (stationary_bootstrap_mean(diff, boot["mean_block_length"], boot["draws"], boot["seed"])
-                      if m != "C0_persistence" else (0.0, 0.0))
-            mae_m = float(d["abs_err"].mean())
-            head.append({"task": task, "partition": part, "model": m, "common_rows": common.len(), "mae_common": mae_m,
-                         "rel_mae_vs_C0": (1 - mae_m / c0) if c0 else None,
-                         "mae_diff_vs_C0_daily_mean": float(diff.mean()) if diff.size else None,
-                         "ci95_lo": lo, "ci95_hi": hi, "dates": int(diff.size)})
+        err = pp.filter(pl.col("sample_id").is_in(common.implode())).with_columns(loss=(pl.col("y") - pl.col("yhat")).abs())
+        head += _head_to_head(err, models, "C0_persistence", task, part, boot, delta, "mae")
     return rows, per_sec, head
 
 
-def _event_metrics(preds: pl.DataFrame, task: str, bins: int, clip: float) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    rows, rel = [], []
+def _head_to_head(err: pl.DataFrame, models: list[str], ref: str, task: str, part: str, boot: dict[str, Any],
+                  delta: float | None, metric: str) -> list[dict[str, Any]]:
+    """Common-row comparison vs `ref` on per-date mean loss differences (model - ref) with a stationary
+    block-bootstrap 95% CI. Reports a difference verdict and, separately, a D-017 equivalence verdict
+    (CI of the relative difference inside [-delta, +delta])."""
+    out: list[dict[str, Any]] = []
+    if err.height == 0:
+        return out
+    ref_loss = float(err.filter(pl.col("model") == ref)["loss"].mean())
+    for m in models:
+        d = err.filter(pl.col("model") == m)
+        if d.height == 0:
+            continue
+        diff = paired_daily_diff(err, m, ref, "loss")
+        if m == ref:
+            lo = hi = 0.0
+        else:
+            lo, hi = stationary_bootstrap_mean(diff, boot["mean_block_length"], boot["draws"], boot["seed"])
+        loss_m = float(d["loss"].mean())
+        rel_lo, rel_hi = (lo / ref_loss, hi / ref_loss) if ref_loss else (float("nan"), float("nan"))
+        verdict = ("reference" if m == ref else "better" if hi < 0 else "worse" if lo > 0 else "no_significant_difference")
+        equiv = (None if delta is None or m == ref else bool(-delta <= rel_lo and rel_hi <= delta))
+        out.append({"task": task, "partition": part, "model": m, "reference": ref, "metric": metric,
+                    "common_rows": int(d.height), "dates": int(diff.size), f"{metric}_common": loss_m,
+                    f"{metric}_reference": ref_loss, "rel_improvement_vs_ref": 1 - loss_m / ref_loss if ref_loss else None,
+                    "diff_daily_mean": float(diff.mean()) if diff.size else None, "ci95_lo": lo, "ci95_hi": hi,
+                    "rel_diff_ci95_lo": rel_lo, "rel_diff_ci95_hi": rel_hi, "difference_verdict": verdict,
+                    "equivalent_within_delta": equiv, "delta": delta})
+    return out
+
+
+def _event_metrics(preds: pl.DataFrame, task: str, bins: int, clip: float, boot: dict[str, Any],
+                   delta: float | None) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    rows, rel, head = [], [], []
     models = sorted(preds["model"].unique().to_list())
     thresholds: dict[str, float | None] = {}
     val = preds.filter((pl.col("partition") == "validation") & pl.col("p").is_not_null() & pl.col("y").is_not_null())
@@ -235,7 +256,14 @@ def _event_metrics(preds: pl.DataFrame, task: str, bins: int, clip: float) -> tu
                     r.update({f"secondary_{k}": v for k, v in M.thresholded(y, p, thresholds[m]).items() if k != "threshold"})
                 rel += [{"task": task, "partition": part, "model": m, **b} for b in M.reliability_table(y, p, bins)]
             rows.append(r)
-    return rows, rel
+        if pp.height:
+            fm = [m for m in models if pp.filter((pl.col("model") == m) & pl.col("p").is_not_null()).height]
+            if "E0_smoothed" in fm:
+                common = common_ids(pp, fm, pp["sample_id"].unique())
+                err = pp.filter(pl.col("sample_id").is_in(common.implode()) & pl.col("model").is_in(fm)).with_columns(
+                    loss=(pl.col("p") - pl.col("y")) ** 2)
+                head += _head_to_head(err, fm, "E0_smoothed", task, part, boot, delta, "brier")
+    return rows, rel, head
 
 
 def _write_csv(rows: list[dict[str, Any]], path: Path) -> str:
@@ -249,43 +277,48 @@ def run_baselines(spec: RunSpec) -> dict[str, Any]:
     for sub in ("predictions", "diagnostics"):
         (out / sub).mkdir(parents=True, exist_ok=True)
     feats = pl.read_parquet(spec.build_dir / spec.cfg["phase3_inputs"]["market_features"])
-    views = {t: assign_partition(pl.read_parquet(spec.build_dir / p), spec.split_cfg)
-             for t, p in spec.cfg["phase3_inputs"]["views"].items()}
-    fits: dict[str, Any] = {}
-    all_preds: dict[str, pl.DataFrame] = {}
-    for t in CONT_TASKS:
-        all_preds[t] = run_continuous(t, views[t], feats, spec, fits)
-    for t in EVENT_TASKS:
-        all_preds[t] = run_event(t, views[t], feats, spec, fits)
     ev = spec.cfg["evaluation"]
-    cont_rows, per_sec, head, ev_rows, rel = [], [], [], [], []
-    for t in CONT_TASKS:
-        a, b, c = _cont_metrics(all_preds[t], t, ev["bootstrap"])
-        cont_rows += a
-        per_sec += b
-        head += c
-    for t in EVENT_TASKS:
-        a, b = _event_metrics(all_preds[t], t, int(ev["reliability_bins"]), float(ev["log_loss_clip"]))
-        ev_rows += a
-        rel += b
+    delta = ev.get("equivalence_margin")
     stamp = pl.lit(spec.evidence_status).alias("evidence_status")
+    fits: dict[str, Any] = {}
     hashes: dict[str, str] = {}
-    for t, p in all_preds.items():
-        df = p.with_columns(stamp).sort("model", "sample_id")
+    rows_count: dict[str, int] = {}
+    cont_rows, per_sec, head, ev_rows, ev_head, rel, covs = [], [], [], [], [], [], []
+    # one task at a time: predictions are written and released before the next task (memory bound)
+    for t in CONT_TASKS + EVENT_TASKS:
+        view = assign_partition(pl.read_parquet(spec.build_dir / spec.cfg["phase3_inputs"]["views"][t]), spec.split_cfg)
+        if t in CONT_TASKS:
+            preds = run_continuous(t, view, feats, spec, fits)
+            a, b, c = _cont_metrics(preds, t, ev["bootstrap"], delta)
+            cont_rows += a
+            per_sec += b
+            head += c
+            errs = (preds.filter(pl.col("yhat").is_not_null() & pl.col("y").is_not_null())
+                    .with_columns(abs_err=(pl.col("y") - pl.col("yhat")).abs(), sq_err=(pl.col("y") - pl.col("yhat")) ** 2)
+                    .with_columns(stamp).sort("model", "sample_id"))
+            errs.write_parquet(out / f"forecast_errors_{t}.parquet")
+            hashes[f"forecast_errors/{t}"] = logical_hash(errs)
+            del errs
+        else:
+            preds = run_event(t, view, feats, spec, fits)
+            a, b, c = _event_metrics(preds, t, int(ev["reliability_bins"]), float(ev["log_loss_clip"]), ev["bootstrap"], delta)
+            ev_rows += a
+            rel += b
+            ev_head += c
+        covs.append(coverage(preds).with_columns(task=pl.lit(t)))
+        df = preds.with_columns(stamp).sort("model", "sample_id")
         df.write_parquet(out / "predictions" / f"{t}.parquet")
         hashes[f"predictions/{t}"] = logical_hash(df)
-    errs = pl.concat([all_preds[t].filter(pl.col("yhat").is_not_null() & pl.col("y").is_not_null())
-                      .with_columns(abs_err=(pl.col("y") - pl.col("yhat")).abs(), sq_err=(pl.col("y") - pl.col("yhat")) ** 2)
-                      for t in CONT_TASKS]).with_columns(stamp).sort("task", "model", "sample_id")
-    errs.write_parquet(out / "forecast_errors.parquet")
-    hashes["forecast_errors"] = logical_hash(errs)
+        rows_count[t] = df.height
+        del df, preds, view
     stamp_rows = lambda rows: [{"evidence_status": spec.evidence_status, **r} for r in rows]  # noqa: E731
     hashes["baseline_metrics_continuous"] = _write_csv(stamp_rows(cont_rows), out / "baseline_metrics_continuous.csv")
     hashes["baseline_head_to_head_continuous"] = _write_csv(stamp_rows(head), out / "baseline_head_to_head_continuous.csv")
     hashes["baseline_metrics_events"] = _write_csv(stamp_rows(ev_rows), out / "baseline_metrics_events.csv")
+    hashes["baseline_head_to_head_events"] = _write_csv(stamp_rows(ev_head), out / "baseline_head_to_head_events.csv")
     hashes["per_security_metrics"] = _write_csv(stamp_rows(per_sec), out / "per_security_metrics.csv")
     hashes["reliability_tables"] = _write_csv(stamp_rows(rel), out / "diagnostics" / "reliability_tables.csv")
-    cov = pl.concat([coverage(all_preds[t]).with_columns(task=pl.lit(t)) for t in all_preds]).with_columns(stamp)
+    cov = pl.concat(covs).with_columns(stamp)
     cov.write_csv(out / "coverage_and_exclusions.csv")
     hashes["coverage_and_exclusions"] = logical_hash(cov)
     (out / "diagnostics" / "fits.json").write_text(json.dumps(fits, indent=1, default=str, sort_keys=True) + "\n",
@@ -302,7 +335,7 @@ def run_baselines(spec: RunSpec) -> dict[str, Any]:
         "split_sha256": spec.split_sha256, "split_boundaries": spec.split_cfg["boundaries"],
         "schedule": spec.schedule,
         "dependencies": {"python": platform.python_version(), "polars": pl.__version__, "numpy": np.__version__},
-        "rows": {t: p.height for t, p in all_preds.items()},
+        "rows": rows_count,
         "output_logical_hashes": dict(sorted(hashes.items())),
     }
     sha = hashlib.sha256(json.dumps(content, sort_keys=True, default=str).encode()).hexdigest()

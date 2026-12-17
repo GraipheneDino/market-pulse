@@ -102,6 +102,16 @@ def test_coverage_states_distinguishable(ctx: dict[str, pl.DataFrame]) -> None:
         "observed", "zero_eligible", "coverage_missing", "ingestion_failure"}
 
 
+def test_class_not_supplied_by_any_source_is_coverage_missing_not_zero(ctx: dict[str, pl.DataFrame]) -> None:
+    # A source that covers the dates but cannot supply observed-time news must not create false zeros.
+    cov = fx.coverage().with_columns(timestamp_classes=pl.lit("date_only_lagged"))
+    obs = news_features(ctx["samples"], ctx["news"], cov, ctx["sessions"], "verified_observed_time", WINDOWS)
+    assert set(obs["news_obs_coverage_status_20"].unique().to_list()) == {"coverage_missing"}
+    assert obs["news_obs_count_20"].null_count() == obs.height
+    dl = news_features(ctx["samples"], ctx["news"], cov, ctx["sessions"], "date_only_lagged", WINDOWS)
+    assert "zero_eligible" in set(dl["news_dlag_coverage_status_1"].unique().to_list())
+
+
 def test_counts_window_and_boundary(ctx: dict[str, pl.DataFrame]) -> None:
     f = _feat(ctx, "verified_observed_time")
     r = lambda d: f.filter((pl.col("security_id") == "SEC-A") & (pl.col("forecast_origin_session") == d)).to_dicts()[0]  # noqa: E731

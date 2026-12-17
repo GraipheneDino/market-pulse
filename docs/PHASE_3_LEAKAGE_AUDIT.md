@@ -77,3 +77,17 @@ integration/test_phase3_pipeline.py   10 tests PASSED (contract, views, variants
 ```
 
 The full per-test list is in `logs/phase1/phase3_test_results.txt` (regenerate with the command above).
+
+## 5. Real-data audit (2026-12-16, Track R build `959966b9…`)
+
+`python -I scripts/phase3/real_leakage_check.py` → `reports/phase3/real_leakage_check.json`
+
+| Setup | Result |
+|---|---|
+| 12 real universe issues (deterministic every-k-th selection), 3 origins (2014-06-16, 2019-03-14, 2021-11-04) | — |
+| Truncated inputs: bars ≤ T plus an unusable next-session stub; date-only news with source date < T | Market and all 3 news feature tables **identical** to the full build for every origin ≤ T |
+| Poisoned inputs: bars after T × 9; 200 extra date-only articles dated T | **Identical** |
+| Total comparisons | **24 / 24 identical**, at least 9,462 rows each. Features only; no labels compared. |
+| Mutation: one-session look-ahead injected into the market features | **Detected** (`all_identical: false`, exit 4) |
+
+**Defect found by the real build and fixed:** news coverage was not class-aware, so FNSPID's date coverage produced false `zero_eligible` rows in the observed-time and publication-time views. Fixed with the `timestamp_classes` column on coverage rows, plus a regression test.

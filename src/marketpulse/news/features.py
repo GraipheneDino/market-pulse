@@ -38,6 +38,9 @@ def news_features(samples: pl.DataFrame, news_assigned: pl.DataFrame, coverage: 
                   sessions: pl.DataFrame, variant: str, windows: list[int]) -> pl.DataFrame:
     """samples need: sample_id, security_id, origin_idx, forecast_origin_session, forecast_cutoff_at."""
     p = SHORT[variant]
+    # A source's coverage counts for this variant only if the source can supply this timestamp class.
+    # Otherwise "no articles" would be misreported as zero_eligible instead of coverage_missing.
+    coverage = coverage.filter(pl.col("timestamp_classes").str.split(",").list.contains(variant))
     elig = news_assigned.filter((pl.col("effective_class") == variant) & (pl.col("eligibility_status") == "eligible"))
     out = samples.select("sample_id", "security_id", "origin_idx", "forecast_origin_session", "forecast_cutoff_at")
     # Collapse to one row per (security, eligible origin, duplicate group, publisher) before expanding

@@ -59,6 +59,7 @@ COVERAGE_SCHEMA: dict[str, pl.DataType] = {
     "start_date": pl.Date(),
     "end_date": pl.Date(),
     "status": pl.Utf8(),                     # covered | ingestion_failure
+    "timestamp_classes": pl.Utf8(),          # comma-separated classes this source can supply in the interval
 }
 
 MEMBERSHIP_SCHEMA: dict[str, pl.DataType] = {   # D-045: research-universe membership intervals

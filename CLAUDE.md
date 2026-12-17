@@ -12,14 +12,14 @@ A research platform that forecasts next-session **intraday range risk** and **ov
 ## Current state (2026-12-16)
 
 - Phase 1 gate: **CONDITIONAL GO**, historical research only (`reports/DATA_SOURCE_DECISION_LOG.md`).
-- Phase 2: **not started**.
-- Phase 3: code and tests only. Gate **NO-GO** until Phase 2 exists (`docs/PHASE_3_GATE_DECISION.md`).
-- Phase 4: baseline code and tests only. Gate **NO-GO**; `scripts/phase4/mp4.py precheck` exits 3 (`docs/PHASE_4_GATE_DECISION.md`). Synthetic fixture outputs are never performance evidence.
+- Phase 2 gate: **CONDITIONAL GO** (`docs/PHASE_2_GATE_DECISION.md`). Canonical FNSPID tables under `data/curated/` (gitignored); universe `mp-universe-liquid200-v1`, 388 issues, 2010–2023.
+- Phase 3 gate: **CONDITIONAL GO** for market-only and FNSPID date-lagged views; NO-GO for verified-time news (`docs/PHASE_3_GATE_DECISION.md`). Real build in `data/processed/phase3/`.
+- Phase 4: real baselines run (`docs/PHASE_4_GATE_DECISION.md`, outputs in `reports/phase4/`). Phase 5 not started.
+- The pending decisions (D-000, D-014, D-015, D-017, D-034, D-040, D-041, D-043) were made **by delegation** on 2026-12-16 and are marked as such in the decision log.
+- Rebuild order: `scripts/phase2/build_canonical.py` → `scripts/phase3/mp3.py build` → `scripts/phase4/mp4.py precheck` → `mp4.py run`.
 - Environment: use `.venv` (Polars, pyarrow, exchange_calendars, PyYAML, pytest). DuckDB is blocked by Windows Application Control.
-- Tests: `.venv/Scripts/python -m pytest` (163 pass). CLIs: `scripts/phase3/mp3.py`, `scripts/phase4/mp4.py`.
-- Git: on `main` with remote `origin`. Phase 4 work is uncommitted (owner's choice).
+- Tests: `.venv/Scripts/python -m pytest`. CLIs: `scripts/phase3/mp3.py`, `scripts/phase4/mp4.py`.
 - `docs/phase-0/*` is missing, so `scripts/check_phase0.py` and `scripts/validate_skills.py` fail (D-002).
-- D-000 (PRD vs Phase 0 pilot precedence) is UNRESOLVED and blocks Phase 2.
 
 ## Hard rules
 

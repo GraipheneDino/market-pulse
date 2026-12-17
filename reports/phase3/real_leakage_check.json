@@ -1,0 +1,194 @@
+{
+  "generated_utc": "2026-12-16T08:34:59+00:00",
+  "issues": [
+    "A#0",
+    "APD#0",
+    "CCL#0",
+    "DD#0",
+    "F#0",
+    "HCA#0",
+    "KLAC#0",
+    "MDLZ#0",
+    "NOV#0",
+    "PLD#0",
+    "SLB#0",
+    "TXN#0"
+  ],
+  "origins": [
+    "2014-06-16",
+    "2019-03-14",
+    "2021-11-04"
+  ],
+  "results": [
+    {
+      "origin": "2014-06-16",
+      "variant": "trunc",
+      "table": "news_date_only_lagged",
+      "rows": 9462,
+      "identical": true
+    },
+    {
+      "origin": "2014-06-16",
+      "variant": "trunc",
+      "table": "news_verified_observed_time",
+      "rows": 9462,
+      "identical": true
+    },
+    {
+      "origin": "2014-06-16",
+      "variant": "trunc",
+      "table": "news_verified_publication_time_proxy",
+      "rows": 9462,
+      "identical": true
+    },
+    {
+      "origin": "2014-06-16",
+      "variant": "trunc",
+      "table": "market",
+      "rows": 17066,
+      "identical": true
+    },
+    {
+      "origin": "2014-06-16",
+      "variant": "pois",
+      "table": "news_date_only_lagged",
+      "rows": 9462,
+      "identical": true
+    },
+    {
+      "origin": "2014-06-16",
+      "variant": "pois",
+      "table": "news_verified_observed_time",
+      "rows": 9462,
+      "identical": true
+    },
+    {
+      "origin": "2014-06-16",
+      "variant": "pois",
+      "table": "news_verified_publication_time_proxy",
+      "rows": 9462,
+      "identical": true
+    },
+    {
+      "origin": "2014-06-16",
+      "variant": "pois",
+      "table": "market",
+      "rows": 17066,
+      "identical": true
+    },
+    {
+      "origin": "2019-03-14",
+      "variant": "trunc",
+      "table": "news_date_only_lagged",
+      "rows": 19216,
+      "identical": true
+    },
+    {
+      "origin": "2019-03-14",
+      "variant": "trunc",
+      "table": "news_verified_observed_time",
+      "rows": 19216,
+      "identical": true
+    },
+    {
+      "origin": "2019-03-14",
+      "variant": "trunc",
+      "table": "news_verified_publication_time_proxy",
+      "rows": 19216,
+      "identical": true
+    },
+    {
+      "origin": "2019-03-14",
+      "variant": "trunc",
+      "table": "market",
+      "rows": 31255,
+      "identical": true
+    },
+    {
+      "origin": "2019-03-14",
+      "variant": "pois",
+      "table": "news_date_only_lagged",
+      "rows": 19216,
+      "identical": true
+    },
+    {
+      "origin": "2019-03-14",
+      "variant": "pois",
+      "table": "news_verified_observed_time",
+      "rows": 19216,
+      "identical": true
+    },
+    {
+      "origin": "2019-03-14",
+      "variant": "pois",
+      "table": "news_verified_publication_time_proxy",
+      "rows": 19216,
+      "identical": true
+    },
+    {
+      "origin": "2019-03-14",
+      "variant": "pois",
+      "table": "market",
+      "rows": 31255,
+      "identical": true
+    },
+    {
+      "origin": "2021-11-04",
+      "variant": "trunc",
+      "table": "news_date_only_lagged",
+      "rows": 23703,
+      "identical": true
+    },
+    {
+      "origin": "2021-11-04",
+      "variant": "trunc",
+      "table": "news_verified_observed_time",
+      "rows": 23703,
+      "identical": true
+    },
+    {
+      "origin": "2021-11-04",
+      "variant": "trunc",
+      "table": "news_verified_publication_time_proxy",
+      "rows": 23703,
+      "identical": true
+    },
+    {
+      "origin": "2021-11-04",
+      "variant": "trunc",
+      "table": "market",
+      "rows": 38183,
+      "identical": true
+    },
+    {
+      "origin": "2021-11-04",
+      "variant": "pois",
+      "table": "news_date_only_lagged",
+      "rows": 23703,
+      "identical": true
+    },
+    {
+      "origin": "2021-11-04",
+      "variant": "pois",
+      "table": "news_verified_observed_time",
+      "rows": 23703,
+      "identical": true
+    },
+    {
+      "origin": "2021-11-04",
+      "variant": "pois",
+      "table": "news_verified_publication_time_proxy",
+      "rows": 23703,
+      "identical": true
+    },
+    {
+      "origin": "2021-11-04",
+      "variant": "pois",
+      "table": "market",
+      "rows": 38183,
+      "identical": true
+    }
+  ],
+  "all_identical": true,
+  "compared": "features only (market and news); labels never compared or summarised"
+}

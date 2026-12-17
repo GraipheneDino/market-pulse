@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 
 import polars as pl
@@ -70,16 +71,31 @@ def test_exclusion_report_accounts_for_every_sample(build: BuildResult) -> None:
     assert {"target_bar_missing", "insufficient_history", "gap_basis_break", "origin_zero_volume"} <= reasons
 
 
-def test_split_partially_frozen_and_one_partition_per_session(build: BuildResult) -> None:
+def test_split_frozen_and_one_partition_per_session(build: BuildResult) -> None:
+    # configs/splits/split_v1.yaml is fully ACCEPTED since D-015 (2026-12-16)
     m = json.loads((build.out_dir / "reports" / "split_manifest.json").read_text())
+    assert m["status"] == "FINAL"
+    require_final(m)
+    s = pl.read_parquet(build.out_dir / "labels" / "samples_labels.parquet")
+    assert s.group_by("target_session").agg(pl.col("partition").n_unique())["partition"].max() == 1
+    # fixture targets span 2021-06..2023-04: calibration, the 2021-12-31 embargo, and test
+    assert set(s["partition"].unique()) == {"calibration", "test", "unassigned_unfrozen"}
+    emb = s.filter(pl.col("partition") == "unassigned_unfrozen")["target_session"].unique().to_list()
+    assert all(str(d) in ("2021-12-31",) or str(d) > "2023-12-28" for d in emb)
+    t = s.filter(pl.col("partition") == "test")["target_session"]
+    assert str(t.min()) >= "2022-01-03" and str(t.max()) <= "2023-12-28"
+
+
+def test_unfrozen_split_can_never_be_reported_final() -> None:
+    from marketpulse.datasets.splits import assign_partition, split_manifest
+    cfg = {"id": "x", "version": 1, "unassigned_label": "unassigned_unfrozen",
+           "boundaries": {"test": {"start": "2022-01-03", "end": "2023-12-28", "status": "ACCEPTED"},
+                          "train": {"start": None, "end": None, "status": "UNFROZEN"}}}
+    df = assign_partition(pl.DataFrame({"target_session": [date(2021, 5, 3), date(2022, 5, 3)]}), cfg)
+    m = split_manifest(df, cfg, "sha")
     assert m["status"] == "PARTIALLY_FROZEN"
     with pytest.raises(SplitNotFinal):
         require_final(m)
-    s = pl.read_parquet(build.out_dir / "labels" / "samples_labels.parquet")
-    assert s.group_by("target_session").agg(pl.col("partition").n_unique())["partition"].max() == 1
-    assert set(s["partition"].unique()) == {"test", "unassigned_unfrozen"}
-    t = s.filter(pl.col("partition") == "test")["target_session"]
-    assert str(t.min()) >= "2022-01-03" and str(t.max()) <= "2023-12-28"
 
 
 def test_label_summary_excludes_test_partition(build: BuildResult) -> None:

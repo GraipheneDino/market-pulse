@@ -31,7 +31,8 @@ def test_all_tasks_and_models_present(outputs: tuple[Path, dict, Path]) -> None:
     assert models["RANGE_CONT"] == cont and models["GAP_CONT"] == cont
     assert models["RANGE_EVENT"] == models["GAP_EVENT"] == {"E0_trailing", "E0_smoothed", "E1_logistic"}
     for f in ("baseline_metrics_continuous.csv", "baseline_metrics_events.csv", "per_security_metrics.csv",
-              "baseline_head_to_head_continuous.csv", "coverage_and_exclusions.csv", "forecast_errors.parquet",
+              "baseline_head_to_head_continuous.csv", "baseline_head_to_head_events.csv", "coverage_and_exclusions.csv",
+              "forecast_errors_RANGE_CONT.parquet", "forecast_errors_GAP_CONT.parquet",
               "run_manifest.json", "diagnostics/fits.json", "diagnostics/reliability_tables.csv"):
         assert (out / f).is_file(), f
 
@@ -64,8 +65,12 @@ def test_rerun_identical(outputs: tuple[Path, dict, Path], tmp_path: Path) -> No
     assert again["content"]["output_logical_hashes"] == m["content"]["output_logical_hashes"]
 
 
-def test_real_run_refuses_and_reports_blocked(capsys: pytest.CaptureFixture[str]) -> None:
+def test_real_run_refuses_when_any_gate_blocked(capsys: pytest.CaptureFixture[str],
+                                                monkeypatch: pytest.MonkeyPatch) -> None:
+    # Force a blocked gate so this test never launches a real-data run, whatever the repository state.
     cli = mp4()
+    blocked = [{"id": "G01", "requirement": "x", "status": "FAIL", "evidence": "forced", "critical": True}]
+    monkeypatch.setattr(cli, "check_all", lambda: blocked)
     assert cli.main(["run"]) == 3
     assert cli.main(["precheck"]) == 3
     assert '"status": "BLOCKED"' in capsys.readouterr().out

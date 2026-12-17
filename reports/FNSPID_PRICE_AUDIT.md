@@ -7,7 +7,7 @@
 **NEEDS REVIEW.** The archive can produce both targets for most ticker-sessions after documented exclusions, but it has three structural defects that must be handled explicitly before any labels are built:
 
 1. **Two download vintages are concatenated, with different adjustment bases.** 3,232 of 7,693 tickers (42%) stop on one of three dates in 2020. Tickers that continue past those dates switch split and dividend adjustment basis at the next session, which creates artificial overnight gaps. On 2020-07-06, 391 of 4,412 tickers show an overnight move of more than 20%, against a 0.18% median daily rate.
-2. **Coverage holes in major issuers.** There are no files for NVDA, META, UNH or BRK-B. GOOGL ends 2020-04-01 and FB ends 2020-07-02.
+2. **Coverage holes in major issuers.** There are no files for META, UNH or BRK-B. GOOGL ends 2020-04-01 and FB ends 2020-07-02. (Correction 2026-12-16: NVDA *is* present as the lower-case file `nvda.csv`, 1999-01-22 to 2023-12-28; 259 archive files have lower-case names, and the original upper-case-only probe missed them.)
 3. **Ticker reuse merges different issuers.** Example: `NET` holds another issuer's 1996–2018 history, a 562-day hole, then Cloudflare from 2019-09-13.
 
 The intraday-range target is robust to the adjustment defects, because `ln(H/L)` uses same-day prices. The overnight-gap target is not, and needs the seam rule below.
@@ -52,7 +52,7 @@ The intraday-range target is robust to the adjustment defects, because `ln(H/L)`
 - **Active tickers by year:** 7,690 in 2020, then **4,435 in 2021**. Any 2021–2023 research sample covers at most 58% of the 2020 universe.
 - **Major-issuer probe:**
   - Present through 2023: AAPL, MSFT, AMZN, TSLA, GOOG, KO, CAT, JPM, JNJ, XOM, V, AVGO, LLY, WMT, SPY, QQQ.
-  - **Absent:** NVDA, META, UNH, BRK-B.
+  - **Absent:** META, UNH, BRK-B. (NVDA is present as `nvda.csv`; see the correction above.)
   - **Truncated:** GOOGL (to 2020-04-01), FB (to 2020-07-02).
 - Survivorship cannot be assessed from the data. A ticker ending in 2020 may be delisted or truncated, and the file contains no listing status. **NEEDS REVIEW**: requires an external point-in-time listing source (D-014).
 
@@ -88,7 +88,7 @@ Year-level validity is in [`fnspid_price_by_year.csv`](phase1/fnspid_price_by_ye
 
 | Question | Finding | Evidence | Status |
 |---|---|---|---|
-| Is OHLC split-adjusted? | **Yes, within a vintage.** No jump on AAPL 2014-06-09 / 2020-08-31, TSLA 2020-08-31 / 2022-08-25, AMZN 2022-06-06. NVDA has no file; GOOGL is truncated. | `fnspid_price_known_splits.csv` | PASS (within vintage) |
+| Is OHLC split-adjusted? | **Yes, within a vintage.** No jump on AAPL 2014-06-09 / 2020-08-31, TSLA 2020-08-31 / 2022-08-25, AMZN 2022-06-06. NVDA (`nvda.csv`) was not probed because of its lower-case file name; GOOGL is truncated. | `fnspid_price_known_splits.csv` | PASS (within vintage) |
 | Is OHLC dividend-adjusted? | **No.** IBM's OHLC equals as-traded prices outside the seam window (see the reconciliation report). | `PRICE_DATA_RECONCILIATION.md` | PASS for D-006 |
 | Is `adj close` dividend-adjusted? | **Yes.** KO and CAT show 4 adj/close ratio steps per year, matching quarterly ex-dates. Ex-dividend dates and approximate amounts are therefore inferable. | `fnspid_price_dividend_probe.csv` | PASS |
 | Consistent basis across a ticker's history? | **No.** Vintage seams after 2020-04-01, 2020-06-19 and 2020-07-02. AAPL's 2020-07-06 open is 0.254 × the prior close (the 2020 4:1 split is applied only to the later vintage). GOOG and AMZN 0.05 (20:1), TSLA 0.07 (15:1 cumulative). 2,487 of 4,412 tickers have an adj-ratio break at the 2020-07-06 seam. IBM's seam is at 2020-04-02 (Kyndryl spin-off basis). | Seam analysis | **FAIL without D-033**, NEEDS REVIEW with it |

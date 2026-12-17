@@ -156,6 +156,9 @@ def canonical_news(staged: pl.LazyFrame, master: pl.DataFrame, cfg: dict[str, An
 
 
 def coverage_intervals(security_ids: list[str], cov: dict[str, Any], source_id: str) -> pl.DataFrame:
+    """One covered interval per issue. `timestamp_classes` lists the predictive classes this source can
+    supply: FNSPID supplies date-only news only, so observed/publication-time variants stay coverage_missing."""
     return pl.DataFrame({"source_id": source_id, "security_id": sorted(security_ids),
                          "start_date": date.fromisoformat(str(cov["start"])),
-                         "end_date": date.fromisoformat(str(cov["end"])), "status": cov["status"]})
+                         "end_date": date.fromisoformat(str(cov["end"])), "status": cov["status"],
+                         "timestamp_classes": ",".join(cov["timestamp_classes"])})

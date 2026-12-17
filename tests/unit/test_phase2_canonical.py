@@ -125,8 +125,10 @@ def test_news_mapping_and_class_rules() -> None:
 
 
 def test_coverage_rows() -> None:
-    c = coverage_intervals(["B#0", "A#0"], {"start": "2009-04-08", "end": "2023-12-28", "status": "covered"}, "src")
+    c = coverage_intervals(["B#0", "A#0"], {"start": "2009-04-08", "end": "2023-12-28", "status": "covered",
+                                            "timestamp_classes": ["date_only_lagged"]}, "src")
     assert c["security_id"].to_list() == ["A#0", "B#0"] and set(c["status"]) == {"covered"}
+    assert set(c["timestamp_classes"]) == {"date_only_lagged"}
 
 
 def test_segment_gap_threshold_is_strict() -> None:

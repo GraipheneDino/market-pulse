@@ -124,7 +124,15 @@
   - **Why dollar volume:** it is invariant to split back-adjustment (price/k × volume·k), so the ranking uses only data available at the ranking date (F-07).
   - **Why 200:** a large-cap, liquid cross-section that fits the 3.5 GB of free RAM on the workstation. The size was chosen for compute reasons before any target statistic was seen.
   - **Not selected on news availability.**
-  - **Limitations:** No point-in-time index-membership source exists. The candidate set is FNSPID's file list (survivorship not bounded). From 2021, candidates are only the 4,459 tickers whose files extend past 2020 (truncation, not delisting).
+  - **Amendments added during the Phase 2 build (2026-12-16), each prompted by an observed defect and fixed before any target statistic was computed:**
+    - **Equity filter:** the ticker must map in SEC EDGAR's *current* `company_tickers.json` to `entityType == operating` with an SIC code, and that SIC must not be 6221. Without it the top 200 contained ETFs, leveraged ETFs and commodity trusts (SPY, QQQ, TQQQ, FAS, GLD, UVXY, …).
+    - **Recency:** the last valid bar must fall within 10 calendar days before the rank date. Truncated files such as FB (ends 2020-07-02) were being ranked into 2022.
+    - **Plausibility:** median dollar volume must be ≤ $100B/day. The FNSPID "FTAI" series is index-like, with about $330B/day in 2009.
+    - **Upper-case tickers:** 259 archive files have lower-case names, e.g. `nvda.csv`.
+  - **Limitations:**
+    - No point-in-time index-membership source exists. The candidate set is FNSPID's file list.
+    - **The EDGAR filter adds survivorship bias.** Companies acquired, renamed or delisted before 2026 are absent from EDGAR's current list and are excluded: 179 tickers above some year's cut-off are not in EDGAR, including ATVI, AGN, ALXN, ANTM, CTXS, FB and HES, alongside ETFs. See `reports/phase2/universe_exclusions_above_cutoff.csv`.
+    - From 2021, candidates are only tickers whose files extend past 2020.
 - **Original proposed approach (superseded):** Issues with point-in-time S&P 500 membership at the origin date, if a dated membership source is obtainable. Otherwise, all FNSPID issues meeting a point-in-time liquidity rule (unadjusted as-of price ≥ $5 and 20-session median dollar volume ≥ X, both computed from past data), with a documented survivorship limitation. The universe is not selected on news availability.
 
 ### D-015 · Partition dates

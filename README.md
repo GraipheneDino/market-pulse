@@ -10,12 +10,12 @@ MarketPulse is a risk-forecasting and research project. It does not predict stoc
 |---|---|
 | 0 Specification | Pilot adopted; its supporting `docs/phase-0/` files are **missing** (D-002) |
 | 1 Data feasibility | **CONDITIONAL GO**, historical research only. See [DATA_SOURCE_DECISION_LOG.md](reports/DATA_SOURCE_DECISION_LOG.md) |
-| 2 Data engineering | **Not started** |
-| 3 Dataset construction | Code and tests complete; datasets **NO-GO** until Phase 2 exists. See [PHASE_3_GATE_DECISION.md](docs/PHASE_3_GATE_DECISION.md) |
-| 4 Statistical baselines | Code and tests complete (C0–C4, E0–E1); real-data runs **NO-GO**, entry gates blocked. See [PHASE_4_GATE_DECISION.md](docs/PHASE_4_GATE_DECISION.md) |
+| 2 Data engineering | **CONDITIONAL GO**: canonical FNSPID tables, 388-issue liquid-equity universe 2010–2023. See [PHASE_2_GATE_DECISION.md](docs/PHASE_2_GATE_DECISION.md) |
+| 3 Dataset construction | **CONDITIONAL GO**: 697,107 real samples; market-only and date-lagged news views. See [PHASE_3_GATE_DECISION.md](docs/PHASE_3_GATE_DECISION.md) |
+| 4 Statistical baselines | Run on real data (C0–C4, E0–E1). See [PHASE_4_GATE_DECISION.md](docs/PHASE_4_GATE_DECISION.md) |
 | 5+ ML models, news value, dashboard | Not started |
 
-No model has been trained on real data and no performance result exists.
+Phase 4 baseline results on real data exist (`reports/phase4/`). No ML model (Phase 5) has been trained, and the news-value question (Phase 6) is untested.
 
 ## What it forecasts
 

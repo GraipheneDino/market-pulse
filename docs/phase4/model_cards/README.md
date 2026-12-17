@@ -1,6 +1,6 @@
 # Phase 4 baseline model cards
 
-These cards describe each baseline's definition, inputs, availability, assumptions and limitations. **They contain no performance numbers**: no baseline has been fitted on real data (Phase 4 is NO-GO; see [PHASE_4_GATE_DECISION.md](../../PHASE_4_GATE_DECISION.md)). All settings are PROPOSED (D-040) in [`configs/baselines/baselines_v1.yaml`](../../../configs/baselines/baselines_v1.yaml). Code is in `src/marketpulse/baselines/`.
+These cards describe each baseline's definition, inputs, availability, assumptions and limitations. The cards describe design only. **Real-data results** (Track R, 2026-12-16) are in [PHASE_4_GATE_DECISION.md](../../PHASE_4_GATE_DECISION.md) and `reports/phase4/`. All settings were ACCEPTED (D-040, D-041) before any real fit in [`configs/baselines/baselines_v1.yaml`](../../../configs/baselines/baselines_v1.yaml). Code is in `src/marketpulse/baselines/`.
 
 | Card | Task(s) | Fitted? |
 |---|---|---|
@@ -12,7 +12,7 @@ These cards describe each baseline's definition, inputs, availability, assumptio
 | [E0 event frequency](E0_event_frequency.md) | RANGE_EVENT, GAP_EVENT | No |
 | [E1 logistic regression](E1_logistic.md) | RANGE_EVENT, GAP_EVENT | Yes (L2 IRLS on training rows) |
 
-**Omitted: GARCH** (spec §5.2, optional). A GARCH model forecasts conditional *return* variance. No mapping from that variance to `ln(H/L)` or `|ln(O/C_prev)|` has been specified or validated, so presenting it as a range or gap forecast would be unsupported. Its disposition needs owner approval.
+**Omitted: GARCH** (spec §5.2, optional). A GARCH model forecasts conditional *return* variance. No mapping from that variance to `ln(H/L)` or `|ln(O/C_prev)|` has been specified or validated, so presenting it as a range or gap forecast would be unsupported. Disposition: omitted (D-043, ACCEPTED).
 
 **Shared conventions:**
 

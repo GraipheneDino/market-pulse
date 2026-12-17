@@ -1,0 +1,78 @@
+{
+  "content": {
+    "evidence_status": "REAL - FNSPID Track R, non-commercial research (see docs/PHASE_4_GATE_DECISION.md)",
+    "source_revision": "3ba3d63c75aff46a750adf8d4d6d0a360ffb3a8c",
+    "code_version": "b29e6e775c1800565d8c937faf57606fb3990d7846dcd69ff239c1f62ee05bd3",
+    "phase3_dataset": {
+      "dataset_version": "mp-dataset-v1-track-r",
+      "input": "phase2",
+      "content_sha256": "959966b9b7035ba36975f9bee8c90196bd0d51a63ad475ea2d80a0abb93683ce"
+    },
+    "baseline_config_sha256": "7f76a5f5ee55af66d07dfeb060783975cba00dcb2fdc277abee0f9eb64a04c77",
+    "split_sha256": "21045f6e9e6716543c1fd3892bea092ece49b14d2e0ca88be003063cdc3c7b85",
+    "split_boundaries": {
+      "test": {
+        "start": "2022-01-03",
+        "end": "2023-12-28",
+        "status": "ACCEPTED"
+      },
+      "calibration": {
+        "start": "2020-07-01",
+        "end": "2021-12-30",
+        "status": "ACCEPTED"
+      },
+      "validation": {
+        "start": "2019-01-02",
+        "end": "2020-06-29",
+        "status": "ACCEPTED"
+      },
+      "train": {
+        "start": "2010-01-04",
+        "end": "2018-12-28",
+        "status": "ACCEPTED"
+      }
+    },
+    "schedule": {
+      "type": "static",
+      "fit_partitions": [
+        "train"
+      ]
+    },
+    "dependencies": {
+      "python": "3.11.9",
+      "polars": "2.2.0",
+      "numpy": "2.4.6"
+    },
+    "rows": {
+      "RANGE_CONT": 6959820,
+      "GAP_CONT": 6954590,
+      "RANGE_EVENT": 2087946,
+      "GAP_EVENT": 2086257
+    },
+    "output_logical_hashes": {
+      "baseline_head_to_head_continuous": "71ef8169eacc97584d8a4e315377be8366b16cddd4fa28bc93cd7b720ca16c0d",
+      "baseline_head_to_head_events": "146a7f498ba37033a65bac9c6390b183e024b30c64f3061dc4350238954e4d9d",
+      "baseline_metrics_continuous": "534a3bf0e3b4e37983e3d59e2be22f29ae7b646fc57458cc840aa42be6404dca",
+      "baseline_metrics_events": "cc8d57b4b54ecb942540d2f5fc2c71a9fced842fb84a9730adaa98eb9811b498",
+      "coverage_and_exclusions": "568870d8cb058e8d7f8ac3f49022488776c326da2479ac7dc41ca55ec65fcd15",
+      "diagnostics/fits": "b3f3ebdf56a0d6a8d31c7387b30da288fda934094374a43e079e7e9fff6c9c68",
+      "forecast_errors/GAP_CONT": "9c40ca298f79fbbaea0ecf230e37c6c1c47297d431b807c01b29c77bf7ad2b51",
+      "forecast_errors/RANGE_CONT": "7c496cbabdb85146b2646983adaa0619413472de410d2d1284ec14ebdbf3e938",
+      "per_security_metrics": "b99cf29e192b4942dc8a57321f4997177e1b7d33adcf278f29ce889563e77ba5",
+      "predictions/GAP_CONT": "3e67427a5ef2c1540fefaca11a7cfd66d2e2e6ad153ecc654abbe13531d7ac2c",
+      "predictions/GAP_EVENT": "4a32797f9aa2c74b309ccd1867901d17566aee628e1421db5ed5224337321dd3",
+      "predictions/RANGE_CONT": "9fb09804f037f00f10494516417004f9caa62a8e9e9be608440ea2705e2cbf37",
+      "predictions/RANGE_EVENT": "ab7ccbea6786733c6845471d4b41a42b8cb5e3e82af8dfcdb00abf39e4a95b38",
+      "reliability_tables": "75ad8f88c18a23942620a897f2ef64a41a8af8258c90d25bcaf2accbdbda28d6"
+    }
+  },
+  "content_sha256": "475cdeed4a8256da5a777b371b2db76766e0d595d1ea6bdad4f7e792caefbc60",
+  "run": {
+    "command": "scripts/phase4/mp4.py run",
+    "run_utc": "2026-12-16T08:43:02+00:00",
+    "git": {
+      "revision": "3ba3d63c75aff46a750adf8d4d6d0a360ffb3a8c",
+      "dirty": true
+    }
+  }
+}

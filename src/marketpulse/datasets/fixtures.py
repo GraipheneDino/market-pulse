@@ -143,4 +143,5 @@ def coverage() -> pl.DataFrame:
         "start_date": [date(2021, 6, 1), date(2022, 10, 3), date(2022, 11, 1)],
         "end_date": [END, date(2022, 10, 7), END],
         "status": ["covered", "ingestion_failure", "covered"],
+        "timestamp_classes": "verified_observed_time,verified_publication_time_proxy,date_only_lagged",
     })

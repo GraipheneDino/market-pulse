@@ -1,17 +1,6 @@
 # Phase 3 dataset card
 
-**Status:** **No real forecasting dataset has been built.** Phase 2 canonical inputs do not exist, so every real dataset view is **BLOCKED**. This card documents the dataset *design*, as implemented and tested, and will be completed when a Phase 2-certified snapshot is processed.
-
-| Item | Value |
-|---|---|
-| Dataset family | `mp-dataset-v1` |
-| Target contract | `configs/targets/target_contract_v1.yaml` (`mp-target-contract-v1`) |
-| Builder | `src/marketpulse/datasets/pipeline.py` via `scripts/phase3/mp3.py build` |
-| Unit of observation | One security at one forecast origin (`sample_id`) |
-| Horizon | Next XNYS regular session |
-| Cutoff | 20:00 America/New_York, inclusive. **PROVISIONAL** (D-003; source finalization unmeasured) |
-| Intended use | Phase 4+ research on next-session range and gap risk. Not trading advice. |
-| Not intended for | Claims of news value (not yet tested); live forecasting (Mode B BLOCKED) |
+**Status (2026-12-16):** built on real data. Dataset `mp-dataset-v1-track-r`, lineage content `959966b9…`, 697,107 samples over 388 issues, 2010–2023. Market-only views and the FNSPID date-lagged news view are **CONDITIONAL GO**; the verified observed-time and publication-time views are empty (no qualifying source). Counts, label statistics (outside the test window), exclusions and limitations are in [PHASE_3_GATE_DECISION.md](PHASE_3_GATE_DECISION.md). The design description below still applies.
 
 ## Contents (per family: `range_continuous`, `gap_continuous`, `range_event`, `gap_event`)
 
@@ -29,13 +18,13 @@ Each news view uses the intersection sample listed in `reports/common_sample_man
 
 - **Price basis:** split-adjusted, not dividend-adjusted. Rows whose adjustment basis Phase 2 cannot verify are BLOCKED (`adjustment_unverified`). Adjustment-basis breaks (FNSPID vintage seams, D-033) void the gap target.
 - **Exclusions** are explicit and reason-coded ([dictionary §6](PHASE_3_DATA_DICTIONARY.md)). Extreme but valid observations are kept.
-- **Splits:** the test window (target sessions 2022-01-03 to 2023-12-28) is ACCEPTED. Train, validation and calibration are UNFROZEN. Label statistics are produced only outside the test window.
+- **Splits (D-015, FINAL):** train 2010-01-04 to 2018-12-28, validation 2019-01-02 to 2020-06-29, calibration 2020-07-01 to 2021-12-30, test 2022-01-03 to 2023-12-28, with a one-session embargo. Label statistics are produced only outside the test window.
 - **Not included:** sentiment and embeddings (D-023), benchmark and sector context (D-026).
 
 ## Known biases and limitations (inherited from Phase 1 evidence)
 
-- FNSPID prices: 42% of tickers truncated in 2020, NVDA/META/UNH/BRK-B absent, ticker reuse (NET), open-price convention differences 2006–2008. See `reports/FNSPID_PRICE_AUDIT.md`.
-- Survivorship cannot be bounded until a point-in-time universe exists (D-014).
+- FNSPID prices: 42% of tickers truncated in 2020, META/UNH/BRK-B absent (NVDA present as `nvda.csv`), ticker reuse (NET), open-price convention differences 2006–2008. See `reports/FNSPID_PRICE_AUDIT.md`.
+- Survivorship bias: the universe (D-014) uses the FNSPID file list and the current SEC EDGAR equity classification, so firms that left before 2026 are excluded.
 - Origin-bar availability at the cutoff is unverifiable for FNSPID.
 
 ## Test evidence (synthetic fixture build, not market data)

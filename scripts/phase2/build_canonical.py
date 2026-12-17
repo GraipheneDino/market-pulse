@@ -77,8 +77,10 @@ def main() -> int:
         print(json.dumps({"status": "BLOCKED", "reason": "SEC entity cache incomplete", "missing": len(missing),
                           "next": f"python -I scripts/phase2/sec_entity_types.py {lst.relative_to(ROOT)}"}))
         return 3
+    excl_sic = {str(s) for s in u.get("exclude_sic", [])}
     eligible = {t for t, r in cache.items()
-                if r.get("status") == "ok" and r.get("entity_type") == "operating" and r.get("sic")}
+                if r.get("status") == "ok" and r.get("entity_type") == "operating" and r.get("sic")
+                and str(r.get("sic")) not in excl_sic}
     members, excluded = universe_membership(ranked, int(u["top_n"]), eligible)
     # the type check must have covered every ticker ranked at or above each year's cut-off
     for (y,), g in members.group_by(["year"]):

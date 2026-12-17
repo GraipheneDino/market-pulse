@@ -2,9 +2,9 @@
   "content": {
     "config": {
       "path": "configs/phase2/fnspid_canonical_v1.yaml",
-      "sha256": "35c27691501f9c3351f63e6c08fbcfb3c6c9aaa5768fc7a92a4eaeb97169425b"
+      "sha256": "760900fbcf44399a120ea35b46e1a6377ffba317fbac25bda8021ba0e9c411eb"
     },
-    "code_version": "ac137e1fb1c6c3f4fedacfe16e42131a1e5f820dc30b157d5d3fee2db5af13a0",
+    "code_version": "5e88ce38a8073d7e1bf00bd5fb5860c70676c43377b38b73f9c6df67ef93de81",
     "source_snapshot_id": "hf-bf9189c41527",
     "source_files": [
       {
@@ -38,33 +38,33 @@
     "outputs": {
       "bars": {
         "path": "data/curated/market/bars_daily/part-0.parquet",
-        "rows": 1498184,
-        "logical_sha256": "173c5434f8268dffaf5ba2fd92b8d3e470914f11cfa43adf226143bc623d83cc"
+        "rows": 1342872,
+        "logical_sha256": "39c0ae130410e872919729dc27de33c847062afb4de1988a37c554659bd5411a"
       },
       "security_master": {
         "path": "data/curated/reference/security_ticker_history/part-0.parquet",
-        "rows": 433,
-        "logical_sha256": "29ba1bf80c88681c047fd35d06bf0d6126f0c3712b15513cfd6e41757f5c0383"
+        "rows": 388,
+        "logical_sha256": "b8b1f35a3b12e27b22120186a83daa94538ae4806257f1b0e9529ebb8c9e797f"
       },
       "membership": {
         "path": "data/curated/reference/universe_membership/part-0.parquet",
         "rows": 2800,
-        "logical_sha256": "9d4665e22f4423990153f8b557726994479d1be0f39543ecc32a95d7b0b34cee"
+        "logical_sha256": "eb18a6b45194d16c73838636b917385f9e0defbaf311e69a2c9f3e98de58c98a"
       },
       "news": {
         "path": "data/curated/news/articles/part-0.parquet",
-        "rows": 1345502,
-        "logical_sha256": "a7752b078640cdb4de7b074afc89983c9b2f8bda5129443e6f969f4df6ef4a16"
+        "rows": 1314130,
+        "logical_sha256": "16f5b3ccac6fb3df41b708e2e6bea9e913d74cf45de1eced1e1a221213764e12"
       },
       "coverage": {
         "path": "data/curated/news/coverage_intervals/part-0.parquet",
-        "rows": 433,
-        "logical_sha256": "2c571d8564c10ce5089b9a4afc1cef2647ace0b3de76ba3e108be770222cd8a8"
+        "rows": 388,
+        "logical_sha256": "f2fdb882f803cb52f6d287b51b7f3f08bdb0812abcdb3d3643fb7a11c4d82284"
       }
     }
   },
-  "content_sha256": "1a1ebe1f8ddcbbbcff6fb772c06245d6de3282446860af25947ddbe19de5bc2e",
+  "content_sha256": "7de1d79f54d3be66057cf4a7b80f3dd50eb560680ea6fd0f97f83d0e21a95c1b",
   "run": {
-    "built_utc": "2026-12-16T07:20:27+00:00"
+    "built_utc": "2026-12-16T08:29:19+00:00"
   }
 }

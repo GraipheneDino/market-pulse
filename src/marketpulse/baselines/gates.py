@@ -60,7 +60,9 @@ def check_all(root: Path = ROOT) -> list[dict[str, Any]]:
     add("G04", "Phase 3 gate approves real market_only views", "PASS" if p3 in ("GO", "CONDITIONAL GO") else "FAIL",
         f"docs/PHASE_3_GATE_DECISION.md executive decision: {p3}")
     add("G05", "Real dataset manifests, counts, coverage, distributions, missingness, exclusions, leakage results",
-        "PASS" if real else "BLOCKED", "requires G03")
+        "PASS" if real else "BLOCKED",
+        "reports under " + str(Path(real["path"]).parent / "reports") + "; reports/phase3/real_leakage_check.json"
+        if real else "requires G03")
     log = (root / "docs" / "decisions" / "DECISION_LOG.md").read_text(encoding="utf-8")
     for did in REQUIRED_DECISIONS:
         st = decision_status(log, did) or "absent"
@@ -75,10 +77,22 @@ def check_all(root: Path = ROOT) -> list[dict[str, Any]]:
         f"configs/baselines/baselines_v1.yaml schedule.status = {sch}")
     add("G09", "Baseline configuration ACCEPTED (D-040)", "PASS" if bl["status"] == "ACCEPTED" else "NEEDS REVIEW",
         f"status = {bl['status']}", critical=False)
-    real_runs = [p for p in (root / "reports" / "phase4").glob("run_manifest.json")] if (root / "reports" / "phase4").exists() else []
-    add("G10", "Final test period untouched by model selection",
-        "PASS" if not real_runs else "NEEDS REVIEW",
-        "no real Phase 4 run manifests exist; no model ever fitted on real data" if not real_runs else str(real_runs))
+    # G10: test metrics may exist, but no fit may use non-train rows and the configuration may not have
+    # changed after test results were produced (that would be selection on the test period).
+    import hashlib
+    cfg_sha = hashlib.sha256((root / "configs" / "baselines" / "baselines_v1.yaml").read_bytes()).hexdigest()
+    run_path = root / "reports" / "phase4" / "run_manifest.json"
+    if not run_path.exists():
+        add("G10", "Final test period untouched by model selection", "PASS",
+            "no real Phase 4 run manifest exists; no model fitted on real data")
+    else:
+        c = json.loads(run_path.read_text(encoding="utf-8"))["content"]
+        train_only = list(c.get("schedule", {}).get("fit_partitions", [])) == ["train"]
+        same_cfg = c.get("baseline_config_sha256") == cfg_sha
+        add("G10", "Final test period untouched by model selection",
+            "PASS" if (train_only and same_cfg) else "NEEDS REVIEW",
+            f"existing real run: fit_partitions={c.get('schedule', {}).get('fit_partitions')}, "
+            f"config unchanged since run={same_cfg}")
     try:
         rev = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
         dirty = bool(subprocess.run(["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True).stdout.strip())
