@@ -1,0 +1,24 @@
+id: mp-dataset-build
+version: 2
+status: INPUTS_READY
+# Identical to v1.yaml except `phase2_inputs`, which point at the universe-v2 canonical tables
+# (mp-universe-liquid200-v2, D-014v2, built by configs/phase2/fnspid_canonical_v2.yaml).
+# Targets, features, news availability and split are the same frozen v1 configs.
+target_contract: configs/targets/target_contract_v1.yaml
+market_features: configs/features/market_v1.yaml
+news_availability: configs/news_availability/v1.yaml
+split: configs/splits/split_v1.yaml
+target_families: [range_continuous, gap_continuous, range_event, gap_event]
+views: [market_only, news_only, market_news]
+news_variants: [verified_observed_time, verified_publication_time_proxy, date_only_lagged]
+
+phase2_inputs:
+  gate_decision: docs/PHASE_2_GATE_DECISION.md            # §8 is the universe-v2 addendum
+  canonical_bars: data/curated_v2/market/bars_daily
+  security_master: data/curated_v2/reference/security_ticker_history
+  canonical_news: data/curated_v2/news/articles
+  news_coverage: data/curated_v2/news/coverage_intervals
+  universe_membership: data/curated_v2/reference/universe_membership   # D-045, D-014v2
+phase1_inputs:
+  gate_decision: reports/DATA_SOURCE_DECISION_LOG.md
+output_root: data/processed

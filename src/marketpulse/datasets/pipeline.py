@@ -44,8 +44,8 @@ class BuildResult:
     views: dict[str, pl.DataFrame]
 
 
-def _configs() -> dict[str, LoadedConfig]:
-    b = load_config(BUILD_CFG)
+def _configs(build_cfg: str = BUILD_CFG) -> dict[str, LoadedConfig]:
+    b = load_config(build_cfg)
     return {"build": b, "targets": load_config(b.data["target_contract"]),
             "market": load_config(b.data["market_features"]), "news": load_config(b.data["news_availability"]),
             "split": load_config(b.data["split"])}
@@ -57,8 +57,10 @@ def _write(df: pl.DataFrame, path: Path) -> str:
     return logical_hash(df)
 
 
-def build_all(inputs: Phase3Inputs, out_dir: Path, dataset_version: str, input_label: str) -> BuildResult:
-    cfg = _configs()
+def build_all(inputs: Phase3Inputs, out_dir: Path, dataset_version: str, input_label: str,
+              build_cfg: str = BUILD_CFG) -> BuildResult:
+    """`build_cfg` selects the dataset-build config (v1: universe v1 inputs; v2: universe v2 inputs, D-014v2)."""
+    cfg = _configs(build_cfg)
     tc = cfg["targets"].data
     tdv = f"{tc['id']}-v{tc['version']}"
     lo = min(inputs.bars["session_date"].min(), inputs.news["source_date"].min() or inputs.bars["session_date"].min())  # type: ignore[type-var]

@@ -84,3 +84,45 @@ The canonical tables exist, satisfy the Phase 3 input contract (`Phase3Inputs.ch
 **Revision note (same day):** coverage rows gained a `timestamp_classes` column after the first Phase 3 real build exposed false zeros in the verified-time news views (see `docs/PHASE_3_GATE_DECISION.md` §12). The hashes above are from the rebuilt outputs.
 
 **Next:** Phase 3 real build (done; see `docs/PHASE_3_GATE_DECISION.md`).
+
+## 8. Addendum 2026-12-20: universe v2 (`mp-universe-liquid200-v2`, D-014v2)
+
+**Decision: CONDITIONAL GO**, with the same permissions and conditions as §1 and §6, except that condition 1 (survivorship) is **reduced**. v2 is the primary universe from Phase 5 onward; the v1 outputs above remain published unchanged.
+
+- **Config:** `configs/phase2/fnspid_canonical_v2.yaml`
+- **Build:** `python -I scripts/phase2/build_canonical.py --config configs/phase2/fnspid_canonical_v2.yaml`
+- **Manifest:** `reports/phase2_v2/phase2_manifest.json`
+- **Outputs:** under gitignored `data/curated_v2/`
+
+**What changed.** Only the equity filter.
+
+- v1 *allowed* tickers that EDGAR's current list shows as operating companies.
+- v2 *denies* tickers that are positively identified as non-operating:
+  1. listed in SEC `company_tickers_mf.json` (28,683 fund symbols, retrieved 2026-12-17T06:41Z, SHA-256 `05f43641…`);
+  2. EDGAR entity type other than operating;
+  3. SIC 6221;
+  4. the documented ETNs TVIX and UGAZ.
+- Tickers that EDGAR no longer lists (acquired, renamed, delisted) are **kept**. This removes most of the v1 survivorship exclusion.
+
+| Table | Rows | Logical SHA-256 (prefix) |
+|---|---:|---|
+| `market/bars_daily` | 1,408,705 | `f33725fdf73363fb` |
+| `reference/security_ticker_history` | 413 | `1d4baf030df830f5` |
+| `reference/universe_membership` | 2,800 (200 × 14 years) | `ee3dff2d7b7c48ab` |
+| `news/articles` (no bodies) | 1,372,814 | `5a98355478b4c8c4` |
+| `news/coverage_intervals` | 413 | `a220c58880acba6b` |
+
+| Check | Result |
+|---|---|
+| Universe | 413 issues (412 tickers) over 2010–2023, against 388 in v1. Non-first segments: `BILL#4`, `NET#1`, `TWLO#1`. |
+| Agreement with the pre-decision review (`reports/review/d014_v2_impact.json`) | Per-year added and dropped counts match for all 14 years. The 53 added issues are the same set. |
+| Flags | 1,072 seam rows (`basis_break_before`); 898 `adjustment_verified = false`; 14,134 inferred dividend ex-dates. `source_timestamp` is null for all rows. |
+| News classes | 1,369,697 `date_only_lagged`; 3,117 `unverified_research_only`. 25,343 rows have no universe segment by date. |
+| Contract check `Phase3Inputs.checked` | PASS |
+| Deterministic rebuild | Two consecutive builds give identical logical hashes for all five outputs. The manifest content hash also covers `code_version`, so it changes whenever `src/` changes. |
+| Unit tests `tests/unit/test_phase2_canonical.py` (adds deny-list rules and "unknown to EDGAR is kept") | 10 / 10 pass |
+
+**Conditions specific to v2:**
+
+1. The fund list and entity types are *current* SEC files. A ticker that was a fund in the past but is reused today by an operating company, or the reverse, can be misclassified. This is the same ticker-reuse risk as §6.6.
+2. Survivorship is reduced, not removed. The FNSPID file list is itself survivor-weighted, and the 2020 truncation still applies (`stale`: 94, 76 and 75 exclusions above the cut-off in 2021–2023).
