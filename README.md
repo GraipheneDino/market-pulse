@@ -37,7 +37,7 @@ Requires Python 3.11 on Windows (tested) or similar.
 ```powershell
 python -m venv .venv
 .venv\Scripts\python -m pip install polars pyarrow pandas exchange_calendars pyyaml pytest
-.venv\Scripts\python -m pytest          # 163 tests
+.venv\Scripts\python -m pytest          # 274 tests
 ```
 
 DuckDB is **not** used: Windows Application Control blocked its DLL on the development machine, so Polars and Parquet are used instead (see the D-019 amendment).
@@ -127,6 +127,7 @@ Details: [FNSPID_AUDIT_REPORT.md](reports/FNSPID_AUDIT_REPORT.md), [FNSPID_PRICE
 
 | Document | Contents |
 |---|---|
+| [docs/MARKETPULSE_HANDBOOK.md](docs/MARKETPULSE_HANDBOOK.md) | **Start here:** the whole project explained, with reference and runbooks |
 | [PRD.md](PRD.md) | Product requirements v2.0 |
 | [docs/planning/README.md](docs/planning/README.md) | Audit, architecture, data and research plans, risks, checklist |
 | [docs/decisions/DECISION_LOG.md](docs/decisions/DECISION_LOG.md) | Every decision and its status (only ACCEPTED entries bind) |
@@ -143,7 +144,7 @@ FNSPID is treated as CC BY-NC 4.0 (non-commercial; its sources conflict, D-025).
 
 ## Next steps
 
-1. Commit the outstanding work (Git exists; Phase 3/4 changes are uncommitted).
-2. Decide D-000, D-014, D-017, D-034, D-035, D-040, D-041, the remaining D-015 boundaries, and the GARCH disposition.
-3. Run Phase 2 to produce the Phase 3 input contract (`src/marketpulse/datasets/contracts.py`).
-4. Rerun Phase 3 on real inputs, then Phase 4 (`mp4.py run`).
+1. Owner decisions: D-014v2 (deny-list universe), D-046 (precision rule), and the [Phase 5 specification](docs/PHASE_5_SPECIFICATION.md).
+2. Commit, then rerun `mp4.py run` on the clean revision (the published Phase 4 run recorded a dirty tree).
+3. If D-014v2 is accepted, rebuild Phases 2–4 and the serving store on the v2 universe.
+4. Phase 5: pre-register, then run market-only ML against the strongest baselines.

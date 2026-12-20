@@ -96,3 +96,6 @@ Desktop.ini
 # Local project configuration containing secrets or machine-specific paths
 /configs/local.*
 /configs/secrets.*
+
+# Claude Code local settings (may hold machine-specific permissions)
+.claude/settings.local.json
