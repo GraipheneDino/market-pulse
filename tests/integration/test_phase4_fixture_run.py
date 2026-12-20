@@ -70,7 +70,7 @@ def test_real_run_refuses_when_any_gate_blocked(capsys: pytest.CaptureFixture[st
     # Force a blocked gate so this test never launches a real-data run, whatever the repository state.
     cli = mp4()
     blocked = [{"id": "G01", "requirement": "x", "status": "FAIL", "evidence": "forced", "critical": True}]
-    monkeypatch.setattr(cli, "check_all", lambda: blocked)
+    monkeypatch.setattr(cli, "check_all", lambda **kw: blocked)
     assert cli.main(["run"]) == 3
     assert cli.main(["precheck"]) == 3
     assert '"status": "BLOCKED"' in capsys.readouterr().out

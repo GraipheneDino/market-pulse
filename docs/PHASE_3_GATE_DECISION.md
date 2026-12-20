@@ -142,3 +142,32 @@ See §1.
 - Split `FINAL`.
 - D-017, D-040, D-041 and D-043 ACCEPTED.
 - `python scripts/phase4/mp4.py precheck` must report READY before `mp4.py run`.
+
+## 15. Addendum 2026-12-20: universe v2 build (D-014v2)
+
+**Decision: CONDITIONAL GO**, with the same per-view decisions as §1: market-only views and `date_only_lagged` news views are approved; verified-time news views are NO-GO. v2 is the primary universe from Phase 5 onward. The v1 build above is unchanged and remains reported.
+
+| Item | Value |
+|---|---|
+| Command | `python scripts/phase3/mp3.py build --build-config configs/dataset_build/v2.yaml --out data/processed/phase3_v2 --dataset-version mp-dataset-v2-track-r` |
+| Build config | `configs/dataset_build/v2.yaml`, SHA-256 `8574c0c0…`. Identical to v1 except `phase2_inputs` → `data/curated_v2/`. |
+| Lineage | `data/processed/phase3_v2/lineage.json`, content SHA-256 `49d0815103175edefa45fe91a06c3d94067aa242fea179867127fb0ddc1e5a44` |
+| Samples | 696,482 over 413 issues: train 452,127 · validation 74,517 · calibration 69,059 · test 100,000 · embargo 779 |
+| Eligible rows, market-only | range 695,140 · gap 694,622 · range event 695,140 · gap event 694,580 |
+| `mp3.py quality-check` | 5 / 5 invariants true |
+| Real-data leakage audit | `reports/phase3_v2/real_leakage_check.json`: **24 / 24 identical** (12 issues; 3 origins; truncation and poisoning; market and news features) |
+
+**Market-only exclusions, v2** (range / gap):
+
+| Reason | Range | Gap |
+|---|---:|---:|
+| `origin_zero_volume` | 417 | 417 |
+| `target_bar_missing` | 356 | 356 |
+| `origin_adjustment_unverified` / `adjustment_unverified` | 177 / 172 | 177 / 172 |
+| `gap_basis_break` | — | 513 |
+| `zero_volume` (target) | 166 | 166 |
+| other (null field, OHLC inconsistent, stale repeat, previous session missing) | 54 | 59 |
+
+For events, `target_null` is 713 (range) and 1,229 (gap); `insufficient_history` is 44 (gap event).
+
+Label statistics outside the test partition are in `data/processed/phase3_v2/reports/label_summary_non_test.csv`. No label statistic was computed on the test partition.

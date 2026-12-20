@@ -17,6 +17,14 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 REQUIRED_DECISIONS = ("D-000", "D-014", "D-017", "D-034")
+# Universe presets (D-014v2): the build config, Phase 3 build, Phase 3 leakage report and Phase 4 output
+# that belong together. v1 is the original universe; v2 is primary from Phase 5 onward.
+UNIVERSES: dict[str, dict[str, str]] = {
+    "v1": {"build_config": "configs/dataset_build/v1.yaml", "phase3_dir": "data/processed/phase3",
+           "leakage_report": "reports/phase3/real_leakage_check.json", "phase4_out": "reports/phase4"},
+    "v2": {"build_config": "configs/dataset_build/v2.yaml", "phase3_dir": "data/processed/phase3_v2",
+           "leakage_report": "reports/phase3_v2/real_leakage_check.json", "phase4_out": "reports/phase4_v2"},
+}
 
 
 def decision_status(log_text: str, did: str) -> str | None:
@@ -31,15 +39,21 @@ def _gate_text_decision(path: Path) -> str | None:
     return m.group(1) if m else "UNPARSEABLE"
 
 
-def _real_phase3_lineage(root: Path) -> dict[str, Any] | None:
-    for p in sorted((root / "data" / "processed").glob("*/lineage.json")):
+def _real_phase3_lineage(root: Path, phase3_dir: str | None = None) -> dict[str, Any] | None:
+    """Lineage of a real (input == phase2) Phase 3 build: the given directory, or else the first such
+    build under data/processed (sorted, so `phase3` (v1) precedes `phase3_v2`)."""
+    paths = [root / phase3_dir / "lineage.json"] if phase3_dir else sorted((root / "data" / "processed").glob("*/lineage.json"))
+    for p in paths:
+        if not p.is_file():
+            continue
         c = json.loads(p.read_text(encoding="utf-8"))
         if c.get("content", {}).get("input") == "phase2":
             return {"path": str(p.relative_to(root)), **c}
     return None
 
 
-def check_all(root: Path = ROOT) -> list[dict[str, Any]]:
+def check_all(root: Path = ROOT, universe: str = "v1") -> list[dict[str, Any]]:
+    u = UNIVERSES[universe]
     out: list[dict[str, Any]] = []
 
     def add(gid: str, req: str, status: str, evidence: str, critical: bool = True) -> None:
@@ -49,19 +63,22 @@ def check_all(root: Path = ROOT) -> list[dict[str, Any]]:
     add("G01", "Phase 2 gate explicitly GO for the research track",
         "PASS" if p2 in ("GO", "CONDITIONAL GO") else "FAIL",
         f"docs/PHASE_2_GATE_DECISION.md: {p2 or 'absent'}")
-    build = yaml.safe_load((root / "configs" / "dataset_build" / "v1.yaml").read_text(encoding="utf-8"))
+    build = yaml.safe_load((root / u["build_config"]).read_text(encoding="utf-8"))
     missing = [k for k, v in build["phase2_inputs"].items() if not (root / v).exists()]
     add("G02", "Phase 2 canonical outputs satisfy the Phase 3 input contract",
-        "PASS" if not missing else "BLOCKED", f"missing: {missing}" if missing else "all present (contract checked at build)")
-    real = _real_phase3_lineage(root)
+        "PASS" if not missing else "BLOCKED",
+        f"{u['build_config']}: missing {missing}" if missing else f"{u['build_config']}: all present (contract checked at build)")
+    real = _real_phase3_lineage(root, u["phase3_dir"])
     add("G03", "Phase 3 rerun on real Phase 2 inputs (not --fixture)", "PASS" if real else "FAIL",
         real["path"] if real else "no data/processed/*/lineage.json with input == phase2")
     p3 = _gate_text_decision(root / "docs" / "PHASE_3_GATE_DECISION.md")
     add("G04", "Phase 3 gate approves real market_only views", "PASS" if p3 in ("GO", "CONDITIONAL GO") else "FAIL",
         f"docs/PHASE_3_GATE_DECISION.md executive decision: {p3}")
+    leak_path = root / u["leakage_report"]
+    leak_ok = leak_path.is_file() and bool(json.loads(leak_path.read_text(encoding="utf-8")).get("all_identical"))
     add("G05", "Real dataset manifests, counts, coverage, distributions, missingness, exclusions, leakage results",
-        "PASS" if real else "BLOCKED",
-        "reports under " + str(Path(real["path"]).parent / "reports") + "; reports/phase3/real_leakage_check.json"
+        "PASS" if real and leak_ok else "BLOCKED",
+        ("reports under " + str(Path(real["path"]).parent / "reports") + f"; {u['leakage_report']} all_identical={leak_ok}")
         if real else "requires G03")
     log = (root / "docs" / "decisions" / "DECISION_LOG.md").read_text(encoding="utf-8")
     for did in REQUIRED_DECISIONS:
@@ -81,7 +98,7 @@ def check_all(root: Path = ROOT) -> list[dict[str, Any]]:
     # changed after test results were produced (that would be selection on the test period).
     import hashlib
     cfg_sha = hashlib.sha256((root / "configs" / "baselines" / "baselines_v1.yaml").read_bytes()).hexdigest()
-    run_path = root / "reports" / "phase4" / "run_manifest.json"
+    run_path = root / u["phase4_out"] / "run_manifest.json"
     if not run_path.exists():
         add("G10", "Final test period untouched by model selection", "PASS",
             "no real Phase 4 run manifest exists; no model fitted on real data")

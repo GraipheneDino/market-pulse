@@ -8,12 +8,16 @@ For each origin T, builds the pipeline three ways on the same 12 issues:
 Market features (sessions <= T) and news features (origins <= T) must be identical across all three.
 Only FEATURES are compared; no label statistics are computed.
 
-Run: .venv/Scripts/python -I scripts/phase3/real_leakage_check.py
-Writes reports/phase3/real_leakage_check.json
+Run: .venv/Scripts/python -I scripts/phase3/real_leakage_check.py [--curated DIR] [--report-dir DIR]
+                                                                [--build-config C]
+Defaults (universe v1): --curated data/curated --report-dir reports/phase3.
+Universe v2: --curated data/curated_v2 --report-dir reports/phase3_v2 --build-config configs/dataset_build/v2.yaml
+Writes <report-dir>/real_leakage_check.json
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import tempfile
@@ -33,12 +37,12 @@ ORIGINS = [date(2014, 6, 16), date(2019, 3, 14), date(2021, 11, 4)]
 N_ISSUES = 12
 
 
-def _load() -> tuple[pl.DataFrame, ...]:
+def _load(curated: str) -> tuple[pl.DataFrame, ...]:
     def rd(p: str) -> pl.DataFrame:
-        return pl.read_parquet(str(ROOT / p / "*.parquet"))
-    return (rd("data/curated/market/bars_daily"), rd("data/curated/reference/security_ticker_history"),
-            rd("data/curated/news/articles"), rd("data/curated/news/coverage_intervals"),
-            rd("data/curated/reference/universe_membership").select("security_id", "start_date", "end_date"))
+        return pl.read_parquet(str(ROOT / curated / p / "*.parquet"))
+    return (rd("market/bars_daily"), rd("reference/security_ticker_history"),
+            rd("news/articles"), rd("news/coverage_intervals"),
+            rd("reference/universe_membership").select("security_id", "start_date", "end_date"))
 
 
 def _feats(out: Path, origin: date) -> dict[str, pl.DataFrame]:
@@ -52,8 +56,13 @@ def _feats(out: Path, origin: date) -> dict[str, pl.DataFrame]:
     return res
 
 
-def main() -> int:
-    bars, master, news, cov, mem = _load()
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--curated", default="data/curated")
+    ap.add_argument("--report-dir", default="reports/phase3")
+    ap.add_argument("--build-config", default="configs/dataset_build/v1.yaml")
+    args = ap.parse_args(argv)
+    bars, master, news, cov, mem = _load(args.curated)
     ids = sorted(mem["security_id"].unique().to_list())
     subset = ids[:: max(1, len(ids) // N_ISSUES)][:N_ISSUES]
     f = lambda df: df.filter(pl.col("security_id").is_in(subset))  # noqa: E731
@@ -61,14 +70,15 @@ def main() -> int:
     results = []
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
-        build_all(Phase3Inputs.checked(bars, master, news, cov, mem), t / "full", "leak", "phase2-subset")
+        build_all(Phase3Inputs.checked(bars, master, news, cov, mem), t / "full", "leak", "phase2-subset", args.build_config)
         for origin in ORIGINS:
             stub = (bars.filter(pl.col("session_date") > origin).sort("session_date").group_by("security_id").first()
                     .select(bars.columns).with_columns(adjustment_verified=pl.lit(False)))
             tb = pl.concat([bars.filter(pl.col("session_date") <= origin), stub])
             tn = news.filter(pl.col("source_date").is_null() | (pl.col("source_date") < origin)
                              | (pl.col("timestamp_class") == "unverified_research_only"))
-            build_all(Phase3Inputs.checked(tb, master, tn, cov, mem), t / f"trunc_{origin}", "leak", "phase2-subset")
+            build_all(Phase3Inputs.checked(tb, master, tn, cov, mem), t / f"trunc_{origin}", "leak", "phase2-subset",
+                      args.build_config)
             num = [c for c, d in bars.schema.items() if d == pl.Float64]
             pb = bars.with_columns([pl.when(pl.col("session_date") > origin).then(pl.col(c) * 9).otherwise(pl.col(c)).alias(c)
                                     for c in num])
@@ -76,7 +86,7 @@ def main() -> int:
                    .with_columns(article_id=pl.concat_str([pl.lit("FUT-"), pl.col("article_id")]),
                                  source_date=pl.lit(origin), url=pl.concat_str([pl.lit("future/"), pl.col("article_id")])))
             build_all(Phase3Inputs.checked(pb, master, pl.concat([news, fut]), cov, mem), t / f"pois_{origin}", "leak",
-                      "phase2-subset")
+                      "phase2-subset", args.build_config)
             a = _feats(t / "full", origin)
             for variant in ("trunc", "pois"):
                 b = _feats(t / f"{variant}_{origin}", origin)
@@ -84,11 +94,12 @@ def main() -> int:
                     same = a[k].equals(b[k])
                     results.append({"origin": str(origin), "variant": variant, "table": k, "rows": a[k].height,
                                     "identical": bool(same)})
-    out = {"generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "issues": subset,
+    out = {"generated_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "curated": args.curated,
+           "build_config": args.build_config, "issues": subset,
            "origins": [str(o) for o in ORIGINS], "results": results,
            "all_identical": all(r["identical"] for r in results),
            "compared": "features only (market and news); labels never compared or summarised"}
-    rep = ROOT / "reports" / "phase3"
+    rep = ROOT / args.report_dir
     rep.mkdir(parents=True, exist_ok=True)
     (rep / "real_leakage_check.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"all_identical": out["all_identical"], "checks": len(results),
