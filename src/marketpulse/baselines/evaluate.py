@@ -273,6 +273,9 @@ def _write_csv(rows: list[dict[str, Any]], path: Path) -> str:
 
 
 def run_baselines(spec: RunSpec) -> dict[str, Any]:
+    # Source state is captured BEFORE any output is written: outputs land in tracked folders, and new
+    # files there would otherwise make the run report its own results as a dirty working tree.
+    git_at_start, code_at_start = git_revision(), code_version()
     out = spec.out_dir
     for sub in ("predictions", "diagnostics"):
         (out / sub).mkdir(parents=True, exist_ok=True)
@@ -327,8 +330,8 @@ def run_baselines(spec: RunSpec) -> dict[str, Any]:
     p3 = json.loads((spec.build_dir / "lineage.json").read_text(encoding="utf-8"))
     content = {
         "evidence_status": spec.evidence_status,
-        "source_revision": git_revision()["revision"],
-        "code_version": code_version(),
+        "source_revision": git_at_start["revision"],
+        "code_version": code_at_start,
         "phase3_dataset": {"dataset_version": p3["content"]["dataset_version"], "input": p3["content"]["input"],
                            "content_sha256": p3["content_sha256"]},
         "baseline_config_sha256": spec.cfg_sha256,
@@ -341,7 +344,7 @@ def run_baselines(spec: RunSpec) -> dict[str, Any]:
     sha = hashlib.sha256(json.dumps(content, sort_keys=True, default=str).encode()).hexdigest()
     manifest = {"content": content, "content_sha256": sha,
                 "run": {"command": spec.command, "run_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                        "git": git_revision()}}
+                        "git": git_at_start}}
     (out / "run_manifest.json").write_text(json.dumps(manifest, indent=2, default=str) + "\n", encoding="utf-8")
     event(LOG, "phase4_run_done", content_sha256=sha, evidence=spec.evidence_status)
     return manifest
