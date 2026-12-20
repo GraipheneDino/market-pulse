@@ -1,0 +1,54 @@
+{
+ "status": "READY",
+ "checks": [
+  {
+   "id": "P5-G1",
+   "requirement": "Phase 4 CONDITIONAL GO on universe v2 (clean run on the Phase 5 build)",
+   "status": "PASS",
+   "evidence": "reports/phase4_v2/run_manifest.json: dirty=False, phase3=49d081510317",
+   "critical": true
+  },
+  {
+   "id": "P5-G2",
+   "requirement": "Owner decisions recorded (D-014v2, D-046) and the specification ACCEPTED",
+   "status": "PASS",
+   "evidence": "D-014v2: ACCEPTED 2026-12-20 by delegation (owner | D-046: ACCEPTED 2026-12-20 by delegation, as pr | spec ACCEPTED: True",
+   "critical": true
+  },
+  {
+   "id": "P5-G3",
+   "requirement": "Clean source revision",
+   "status": "PASS",
+   "evidence": "HEAD fd932dd2e50cc063491c363ee5b1ea10121a8ef4 dirty=False",
+   "critical": true
+  },
+  {
+   "id": "P5-G4",
+   "requirement": "ML library imports under Application Control, with a decision-log entry",
+   "status": "PASS",
+   "evidence": "lightgbm 4.7.0 imports from C:\\Essentials\\market-pulse\\.venv\\Scripts; D-049: ACCEPTED 2026-12-20 (owner cho",
+   "critical": true
+  },
+  {
+   "id": "P5-G5",
+   "requirement": "References = lowest validation primary loss in the Phase 4 v2 run",
+   "status": "PASS",
+   "evidence": "{\"RANGE_CONT\": \"C3_ewma_5\", \"GAP_CONT\": \"C2_median_20\", \"RANGE_EVENT\": \"E1_logistic\", \"GAP_EVENT\": \"E1_logistic\"}",
+   "critical": true
+  },
+  {
+   "id": "P5-G6",
+   "requirement": "Pre-registration committed",
+   "status": "PASS",
+   "evidence": "experiments/preregistrations/phase5_v1.md sha256=e56b82698309",
+   "critical": true
+  },
+  {
+   "id": "P5-G7",
+   "requirement": "Test window untouched (no logged unlock for this pre-registration)",
+   "status": "PASS",
+   "evidence": "no unlock entry",
+   "critical": true
+  }
+ ]
+}
