@@ -89,6 +89,22 @@ Exit codes: 0 ok, 2 contract or config error, 3 BLOCKED, 4 check failed. All com
 
 Read-only FastAPI under `/api/v1` and a Streamlit UI that talks only to the API. Everything after 2021-12-30 is withheld until the Phase 5 test unlock (D-048). Owner-only, local use: the licences do not permit a public dashboard. Details: [PHASE_8A_DASHBOARD.md](docs/PHASE_8A_DASHBOARD.md).
 
+### Live project monitor
+
+```powershell
+.venv\Scripts\python scripts/monitor/run_monitor.py          # http://127.0.0.1:8502, refreshes every 10 s
+```
+
+A read-only view of the project as it runs (D-054):
+
+- running jobs, with progress and a rough finish estimate;
+- the research pipeline and phase gates;
+- the to-do list;
+- validation results so far;
+- decisions, git, tests and local services.
+
+It reads repository files only. Test results appear after the joint unlock (D-052).
+
 ## Repository layout
 
 ```text

@@ -16,6 +16,7 @@ A research platform that forecasts next-session **intraday range risk** and **ov
 - Phase 3 gate: **CONDITIONAL GO** for market-only and FNSPID date-lagged views; NO-GO for verified-time news (`docs/PHASE_3_GATE_DECISION.md`). Real build in `data/processed/phase3/`.
 - Phase 4: real baselines run (`docs/PHASE_4_GATE_DECISION.md`, outputs in `reports/phase4/`). Phase 5 not started (spec drafted: `docs/PHASE_5_SPECIFICATION.md`).
 - Phase 8a dashboard (2026-12-17): `scripts/phase8/build_serving_store.py` → `run_dashboard.py`. FastAPI `src/marketpulse/api/` + Streamlit `app/`, 127.0.0.1 only. Nothing after 2021-12-30 is served (D-048); never weaken the builder filter, the query clamps or the 409s.
+- Live project monitor (2026-12-20, D-054): `scripts/monitor/run_monitor.py` → http://127.0.0.1:8502. It reads logs, markers, docs and git (`src/marketpulse/monitor/`). Long stages should log JSON events to `logs/<stage>.err` so it can track them.
 - The pending decisions (D-000, D-014, D-015, D-017, D-034, D-040, D-041, D-043) were made **by delegation** on 2026-12-16 and are marked as such in the decision log.
 - Rebuild order: `scripts/phase2/build_canonical.py` → `scripts/phase3/mp3.py build` → `scripts/phase4/mp4.py precheck` → `mp4.py run`.
 - Environment: use `.venv` (Polars, pyarrow, exchange_calendars, PyYAML, pytest). DuckDB is blocked by Windows Application Control.

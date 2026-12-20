@@ -413,3 +413,12 @@ See [DELEGATED_DECISIONS_REVIEW_2026-12-17.md](DELEGATED_DECISIONS_REVIEW_2026-1
   - Ladder: N1 activity only. N2 is infeasible (D-023, D-050); N3 does not apply.
   - Primary family P1–P4 = C vs A (pinball at τ = 0.5 for continuous tasks, Brier for events). D-016 procedure; Holm within this family; TOST only where D-046 allows. H3 is a descriptive range-minus-gap contrast.
   - Claims are limited to the date-only lagged FNSPID class (D-039). Verified-time news is "not testable".
+
+### D-054 · Live project monitor (operator tool)
+- **Status:** ACCEPTED 2026-12-20 (owner request: "make a real time dashboard of everything so that i can actually see what is going on").
+- **Decision:** a separate Streamlit app, `app/monitor/Monitor.py`, launched by `scripts/monitor/run_monitor.py` on 127.0.0.1:8502. It is an operator tool, not part of the forecast product.
+  - It reads repository files only: logs, stage markers, the to-do list, the decision log, gate documents, git and the pytest JUnit file. It also probes the Phase 8a services on 127.0.0.1 and lists this project's Python processes. It writes nothing.
+  - It does not go through the forecast API (D-021), because it serves no forecast data.
+  - Test-window results appear only after the logged joint unlock (D-052, D-048). News text is never read (D-025). Other programs' processes are never listed.
+  - No new dependency: Streamlit, Altair and pandas are already installed (D-047).
+- **Live market data is out of scope:** there is no licensed live feed, and Mode B is blocked (D-022).

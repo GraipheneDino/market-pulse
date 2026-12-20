@@ -32,6 +32,7 @@ import polars as pl  # noqa: E402
 
 from marketpulse.baselines.gates import decision_status  # noqa: E402
 from marketpulse.core.config import ConfigError, load_config  # noqa: E402
+from marketpulse.core.logging import event  # noqa: E402
 from marketpulse.lineage.manifest import code_version, logical_hash  # noqa: E402
 from marketpulse.ml import phase5 as P  # noqa: E402
 from marketpulse.ml.tasks import TASKS  # noqa: E402
@@ -153,6 +154,7 @@ def run_fit(spec: P.Spec) -> dict[str, Any]:
         info[t] = {**inf, "features": {fs: td.names[fs] for fs in td.names}}
         imps += imp
         del td, preds
+        event(P.LOG, "task_done", stage="fit", task=t, seconds=round(time.time() - t0, 1))
     hashes["permutation_importance"] = P._csv(pl.DataFrame(imps), spec.reports / "permutation_importance.csv")
     hashes["final_fit"] = P._json(spec.reports / "final_fit.json", info)
     man = {**P.manifest_base(spec, "fit", git, code), "seconds": round(time.time() - t0, 1), "output_hashes": hashes}
@@ -173,6 +175,7 @@ def run_freeze(spec: P.Spec) -> dict[str, Any]:
         if logical_hash(ml) != fit_man["output_hashes"][f"predictions/{t}"]:
             raise RuntimeError(f"{t}: predictions changed since the fit manifest")
         tasks[t] = P.freeze_task(spec, task, frame, ml, chosen[t])
+        event(P.LOG, "task_done", stage="freeze", task=t)
     cut = P.regime_cutpoints(spec, feats)
     p4 = json.loads((ROOT / spec.cfg["phase4_run_manifest"]).read_text(encoding="utf-8"))
     freeze = {"phase": "5", "frozen_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "source_revision": git,
@@ -199,6 +202,7 @@ def run_evaluate(spec: P.Spec, unlock_entry: dict[str, Any] | None) -> dict[str,
         if logical_hash(ml) != freeze["prediction_hashes"][f"predictions/{t}"]:
             raise RuntimeError(f"{t}: predictions differ from the frozen hashes")
         results[t] = P.evaluate_task(spec, task, frame, ml, freeze, freeze["regime_cutpoints"])
+        event(P.LOG, "task_done", stage="evaluate", task=t)
     P.apply_holm(results, float(spec.cfg["evaluation"]["holm_alpha"]))
     out = spec.reports / "test"
     hashes = {

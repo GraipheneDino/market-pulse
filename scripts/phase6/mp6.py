@@ -27,6 +27,7 @@ import polars as pl  # noqa: E402
 
 from marketpulse.baselines.gates import decision_status  # noqa: E402
 from marketpulse.core.config import ConfigError, load_config  # noqa: E402
+from marketpulse.core.logging import event, get_logger  # noqa: E402
 from marketpulse.lineage.manifest import code_version, logical_hash  # noqa: E402
 from marketpulse.ml import phase5 as P5  # noqa: E402
 from marketpulse.ml import phase6 as P6  # noqa: E402
@@ -36,6 +37,7 @@ from marketpulse.ml.testlock import (TestLockError, git_state, is_committed_unch
 
 EXIT_OK, EXIT_CONFIG, EXIT_BLOCKED, EXIT_CHECK = 0, 2, 3, 4
 CFG = "configs/ml/phase6_v1.yaml"
+LOG = get_logger("marketpulse.phase6")
 EVIDENCE_REAL = "REAL - FNSPID Track R universe v2, date-only lagged news (CONDITIONAL), non-commercial research"
 
 
@@ -113,6 +115,7 @@ def run_fit(ctx: Ctx) -> dict[str, Any]:
         hashes[f"predictions/{t}"] = logical_hash(preds)
         info[t] = {**inf, "features": td.names}
         del td, preds
+        event(LOG, "task_done", stage="fit", task=t)
     hashes["fit"] = P5._json(ctx.reports / "fit.json", info)
     man = {"stage": "fit", "evidence_status": ctx.evidence, "source_revision": git, "code_version": code,
            "config_sha256": ctx.cfg6_sha, "output_hashes": hashes}
@@ -132,6 +135,7 @@ def run_freeze(ctx: Ctx) -> dict[str, Any]:
         if logical_hash(preds) != fit_man["output_hashes"][f"predictions/{t}"]:
             raise RuntimeError(f"{t}: predictions changed since the fit manifest")
         tasks[t] = P6.freeze_task(ctx.spec5, task, frame, preds, ctx.cfg6)
+        event(LOG, "task_done", stage="freeze", task=t)
     p5f = ctx.p5_reports / "freeze.json"
     freeze = {"phase": "6", "frozen_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "source_revision": git,
               "code_version": code, "config_sha256": ctx.cfg6_sha, "preregistration": ctx.prereg,
@@ -157,6 +161,7 @@ def run_evaluate(ctx: Ctx, unlock: dict[str, Any] | None) -> dict[str, Any]:
         if logical_hash(preds) != freeze["prediction_hashes"][f"predictions/{t}"]:
             raise RuntimeError(f"{t}: predictions differ from the frozen hashes")
         res[t] = P6.evaluate_task(ctx.spec5, task, frame, preds, freeze, ctx.cfg6, cut, news)
+        event(LOG, "task_done", stage="evaluate", task=t)
     P5.apply_holm(res, float(ctx.cfg6["evaluation"]["holm_alpha"]))
     h3 = P6.h3_contrast(res, ctx.cfg6["evaluation"]["bootstrap"]) if {"RANGE_CONT", "GAP_CONT"} <= set(res) else None
     for r in res.values():
