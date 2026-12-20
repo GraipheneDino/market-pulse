@@ -13,6 +13,12 @@ def rmse(y: np.ndarray, yhat: np.ndarray) -> float:
     return float(np.sqrt(np.mean((y - yhat) ** 2)))
 
 
+def pinball(y: np.ndarray, q: np.ndarray, tau: float) -> float:
+    """Mean pinball loss at quantile level tau; pinball(y, q, 0.5) == mae(y, q) / 2."""
+    u = y - q
+    return float(np.mean(np.maximum(tau * u, (tau - 1.0) * u)))
+
+
 def brier(y: np.ndarray, p: np.ndarray) -> float:
     return float(np.mean((p - y) ** 2))
 

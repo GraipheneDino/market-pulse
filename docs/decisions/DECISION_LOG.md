@@ -150,7 +150,9 @@
 - **Procedure for the remaining boundaries:** [Research plan §3](../planning/05_RESEARCH_IMPLEMENTATION_PLAN.md).
 
 ### D-016 · Primary metrics, tests and power threshold
-- **Status:** PROPOSED
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation"), amended as below. Implemented in `marketpulse.evaluation.inference`.
+- **Accepted procedure:** per-date loss differential (issues averaged first); Diebold–Mariano with a Newey–West (Bartlett) HAC variance, lag `floor(4·(n/100)^(2/9))`, Harvey–Leybourne–Newbold correction, Student t with n − 1 df; stationary block bootstrap 95% CI (mean block 20, 1,000 draws, seed 20261216); Holm across the four primary comparisons at α = 0.05; TOST at δ (D-017) only where D-046 says equivalence is attainable.
+- **Amendment:** the "minimum Class A count by power calculation" is moot. No Class A news exists in FNSPID (D-039), so the precision rule D-046 (validation CI half-width against δ) takes its place.
 - **Decision:**
   - P1–P4 as defined in [research plan §7](../planning/05_RESEARCH_IMPLEMENTATION_PLAN.md).
   - DM-HAC on per-date differentials, block bootstrap, Holm correction at α = 0.05.
@@ -162,7 +164,7 @@
 - **Decision needed:** The smallest relative loss reduction that would matter to a user, e.g. 1%, 2% or 5%. Must be set before test unlock. Rationale: Takham et al. (2026).
 
 ### D-018 · Modelling unit
-- **Status:** PROPOSED
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation"). One pooled panel model per task (M1, M2). `security_id` is never a feature. Issue-relative information enters only through origin-time features (ratios to the issue's own threshold, volume z-scores). Per-issue models were not run.
 - **Decision:** Pooled panel models per task with issue-relative features. Per-issue models exploratory only.
 
 ### D-019 · Data stack
@@ -171,7 +173,7 @@
 - **Rationale:** Compatibility with sklearn, statsmodels and pandera; DuckDB handles the 29.6 GB out of core.
 
 ### D-020 · Experiment tracking and registry
-- **Status:** PROPOSED
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation"), **amended: no MLflow.** JSON run manifests are kept from Phase 2 onward. Each manifest records the git revision (captured before outputs are written), `code_version`, config, split and pre-registration hashes, input lineage hashes and output logical hashes. MLflow is not installed, would add a large dependency tree plus a store, and adds no lineage the manifests lack. Model artefacts are reproducible by deterministic refit; predictions are persisted with logical hashes.
 - **Decision:** JSON run manifests from Phase 2. MLflow (SQLite backend) from Phase 4.
 
 ### D-021 · UI and API
@@ -183,7 +185,9 @@
 - **Procedure:** [Data plan Part B](../planning/04_DATA_FEASIBILITY_PLAN.md).
 
 ### D-023 · Sentiment model
-- **Status:** PROVISIONAL
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation") as a protocol, but **INFEASIBLE in this environment. Sentiment (N2) is skipped** (owner instruction: "If FinBERT's licence or import fails, record sentiment as infeasible and skip it").
+- **Licence check (2026-12-20, huggingface.co/ProsusAI/finbert, API sha `0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031`):** the weights are **CC BY-NC-SA 4.0** (non-commercial; adaptations share-alike); the code repository is Apache-2.0. Inference-only scoring for this non-commercial, owner-only research would be compatible, with attribution. Whether the owner's use is non-commercial is the owner's call (to-do J2).
+- **Import gate (2026-12-20, `.venv`):** `torch 2.16.0+cpu` → `ImportError: DLL load failed while importing _C: An Application Control policy has blocked this file.` No workaround was attempted: no system interpreter, no alternative runtime, no third-party export. The torch/transformers stack was uninstalled (D-050). N3 (embeddings) is not applicable because it was conditional on N2.
 - **Decision:** A FinBERT-family checkpoint pinned by revision hash. Headline-level scoring, deduplicated before inference.
 - **Open:** compute benchmark (K-16), training-corpus dates (U-10).
 
@@ -194,6 +198,7 @@
   - (b) Repair crossing by row-wise sorting. Show the event probability unchanged.
   - (c) Derive the event probability from the quantile model.
 - **PROPOSED:** (b), and log the crossing rate.
+- **Status update:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation"): option **(b)**. Where q90 < q50 for a row, both are sorted row-wise (q90 := max, q50 := min). The crossing rate is logged per task in the serving-store manifest. The event probability comes from a separate model and is shown unchanged; disagreement with the quantiles is possible and is documented on the dashboard.
 
 ### D-025 · FNSPID licence interpretation
 - **Status:** ACCEPTED 2026-12-17 by the project owner (dashboard plan approval)
@@ -203,27 +208,36 @@
 - **Status:** UNRESOLVED
 
 ### D-027 · Regime definition
-- **Status:** PROPOSED
-- **Decision:** Benchmark trailing-20 mean R terciles, with thresholds frozen on train.
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation"), **amended to a benchmark-free proxy** because D-026 (benchmark source) stays UNRESOLVED.
+- **Decision:** the regime variable for origin *t* is the cross-sectional median, over that date's universe rows, of each issue's trailing-20 mean ln(H/L) (`range_log_mean_20`, known at cutoff *t*). Tercile cut-points are computed over train-partition dates only and frozen. The H4 contrast is high against the other two terciles. Implemented in `marketpulse.evaluation.regimes`.
 
 ### D-028 · Calibration protocol
-- **Status:** PROPOSED
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation"). Static Platt and isotonic calibrators are fitted only on the calibration partition (2020-07-01 to 2021-12-30) using the frozen models' predictions. The online variant (H5) refits Platt every 21 origin sessions on calibration rows plus evaluation rows whose target session is at most the origin. q90 uses ACI (γ = 0.005, a 252-session score window, calibration scores first). Expected events in the calibration slice: about 69,000 rows × about 0.13 prevalence, well above 200 per task.
 - **Decision:** Static calibrators are fitted only on the calibration slice. Adaptive variants (H5) are strictly online, using outcomes of sessions earlier than each origin. Slice length is chosen so that expected events ≥ 200 per task (count from prevalence × rows, PROPOSED).
 
 ### D-029 · Prediction record schema
-- **Status:** PROPOSED
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation"). Schema **1.0.0** is the serving-store forecast record built from architecture §4.15:
+  - identity: security, origin session, target session, task;
+  - model and version;
+  - value (q50 / q90 / event probability);
+  - status and reason codes;
+  - cutoff UTC;
+  - input manifest hashes (in the store manifest);
+  - news usage (`used_in_forecast`).
+
+  Mode B fields (`generated_at_utc` before the next open, hash chain) stay unimplemented while Mode B is blocked (D-022).
 - **Decision:** Fields in [architecture §4.15](../planning/02_ARCHITECTURE.md). Starts at schema 1.0.0 (the lost Phase 0 schema 0.1.0 cannot be extended).
 
 ### D-030 · Near-duplicate threshold
-- **Status:** UNRESOLVED
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation"): **near-duplicate detection is not applied.** No hand-labelled pairs exist, and a threshold set without them would be an invented default. Duplicates collapse only by exact `dup_group_id` (SHA-1 of the normalised URL, else of the normalised title; `news.availability`). Count features use duplicate groups. Syndicated near-duplicates may inflate counts; reported as a limitation.
 - **Procedure:** Set on at least 300 hand-labelled pairs, reporting precision and recall.
 
 ### D-031 · Lockfile tool
-- **Status:** PROPOSED
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation"), **amended:** `requirements-lock.txt` from `pip freeze` of `.venv`, regenerated whenever the environment changes. Neither uv nor pip-tools is installed, and adding a tool only to lock is unnecessary.
 - **Decision:** `uv`. Alternative: `pip-tools`.
 
 ### D-032 · Data versioning tool
-- **Status:** PROPOSED
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation"), as proposed.
 - **Decision:** Content-addressed snapshots plus tracked JSON manifests. No DVC initially.
 
 ---
@@ -359,3 +373,34 @@ See [DELEGATED_DECISIONS_REVIEW_2026-12-17.md](DELEGATED_DECISIONS_REVIEW_2026-1
   - Renames across different tickers (FB/META) cannot be linked; this is documented as a limitation.
 - **Finding:** Price files are keyed by ticker only. Reuse merges issuers (NET). Renames are not linked (FB, META absent). NVDA, UNH and BRK-B are absent.
 - **Decision:** Research-universe membership (D-014) must come from an external point-in-time listing source, mapped to `issue_id`. Tickers with internal calendar holes longer than 90 days are split into separate candidate issues pending review.
+
+## Added 2026-12-20 (finishing the research track; decisions by delegation (owner, 2026-12-20: "Decide by delegation"))
+
+### D-049 · LightGBM dependency (Phase 5 M2, Phase 6)
+- **Status:** ACCEPTED 2026-12-20 (owner chose "LightGBM + FinBERT").
+- **Purpose:** gradient-boosted trees for the M2 candidate. Uses the `l1` objective for median forecasts, `quantile` with α = 0.9 for q90, and `binary` for event probabilities.
+- **Installed:** `lightgbm 4.7.0`, with its required dependency `scipy 1.17.1`. Optional group `[ml]`.
+- **Gate evidence (2026-12-20, `.venv`):** both import, and a deterministic `l1` model trains and predicts. Nothing was blocked by Application Control. Determinism: `deterministic=true`, `force_row_wise=true`, fixed seed and thread count. Two fixture runs give identical prediction hashes (`tests/integration/test_phase5_fixture.py`).
+
+### D-050 · NLP stack (torch + transformers): blocked and removed
+- **Status:** ACCEPTED 2026-12-20 (record of a failed dependency gate).
+- **Attempted:** `torch 2.16.0+cpu` from the PyTorch CPU index, plus `transformers 5.27.1` and its dependencies, for FinBERT (D-023).
+- **Result:** `torch._C` was refused by Windows Application Control.
+- **Action:** all 23 newly installed packages were uninstalled and setuptools was restored to 65.5.0; `pip check` is clean. No `[nlp]` group was added.
+- **Revisit:** only if the workstation policy changes.
+
+### D-051 · Phase 5 specification v1.1
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation"), with the amendments in `docs/PHASE_5_SPECIFICATION.md` §14:
+  - M2 budget of 12 configurations, not 30;
+  - M3 (XGBoost) and M4 (random forest) not run;
+  - q90 added through LightGBM quantile, with Q0 (the trailing-252 empirical q90) as its reference;
+  - C4b and the secondary expanding schedule not run;
+  - M1 continuous ε set at the 1st percentile of positive targets;
+  - final M2 rounds set to the median fold best iteration;
+  - a label firewall;
+  - a single joint test unlock (D-052).
+
+### D-052 · Single joint test unlock for Phases 5–7
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation").
+- **Decision:** the test window is unlocked **once**, after the Phase 5, 6 and 7 pre-registrations **and** their freeze files are committed, so no phase's choices can be influenced by another phase's test results. `scripts/research/unlock_test.py` checks readiness (`marketpulse.ml.testlock`): clean tree, everything committed, no earlier unlock. It then appends one entry per pre-registration to `reports/phase5/test_access_log.jsonl` and runs the three evaluations. Each evaluation refuses to reveal test labels without its logged entry.
+

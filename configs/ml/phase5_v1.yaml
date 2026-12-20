@@ -1,0 +1,64 @@
+# MarketPulse Phase 5: market-only ML. PHASE_5_SPECIFICATION v1.1, ACCEPTED 2026-12-20 by delegation.
+# Every value here is fixed before any real-data fit (pre-registration experiments/preregistrations/phase5_v1.md).
+id: mp-ml-phase5
+version: 1
+status: ACCEPTED
+universe: mp-universe-liquid200-v2            # D-014v2
+phase3_build: data/processed/phase3_v2        # lineage 49d0815103175ede...
+phase4_predictions: reports/phase4_v2/predictions
+phase4_run_manifest: reports/phase4_v2/run_manifest.json
+split: configs/splits/split_v1.yaml           # FINAL (D-015)
+outputs: {reports: reports/phase5, data: data/processed/phase5_v2}
+seed: 20261217
+threads: 10
+tasks: [RANGE_CONT, GAP_CONT, RANGE_EVENT, GAP_EVENT]
+
+references:                                   # spec §4 rule on the v2 Phase 4 validation partition
+  RANGE_CONT: {primary: C3_ewma_5, co: [C4_har_inspired], context: [C0_persistence]}
+  GAP_CONT: {primary: C2_median_20, co: [], context: [C0_persistence]}
+  RANGE_EVENT: {primary: E1_logistic, co: [], context: [E0_smoothed]}
+  GAP_EVENT: {primary: E1_logistic, co: [], context: [E0_smoothed]}
+
+folds:                                        # spec §6.1
+  rolling_years: [2015, 2016, 2017, 2018]     # fit: train target sessions before Jan 1 of the year (1-session embargo)
+  frozen_validation: true                     # fit: all of train; evaluate: validation partition
+  fit_partitions: [train]
+  embargo_sessions: 1
+
+models:
+  M1:                                         # regularised linear, NumPy
+    feature_sets: [F1, F2]
+    continuous: {estimator: ridge_on_log_target_median_retransform, eps_quantile: 0.01,
+                 lambda_grid: [1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0]}
+    event: {estimator: logistic_l2_newton, lambda_grid: [1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2]}
+  M2:                                         # LightGBM (D-049)
+    feature_sets: [F2]
+    budget: 12                                # amended from 30 (v1.1): compute on one workstation
+    search_seed: 20261217
+    ranges: {num_leaves: [15, 127], learning_rate: [0.01, 0.1], min_data_in_leaf: [100, 5000],
+             feature_fraction: [0.5, 1.0], lambda_l2: [0.0, 10.0]}
+    fixed: {max_bin: 255}
+    max_rounds: 2000
+    early_stopping_rounds: 100                # on the fold's evaluation window only
+    final_rounds: median_fold_best_iteration
+
+quantile:                                     # PRD §8.5 q90 (amendment v1.1)
+  tasks: [RANGE_CONT, GAP_CONT]
+  alpha: 0.9
+  model: task's best M2 configuration, objective quantile; rounds by early stopping on the validation partition
+  reference: Q0_trailing252_q90               # trailing-252 empirical q90 = the origin event threshold
+
+selection: {score: mean_primary_loss_over_folds, tie_break: VAL_fold_loss, then: config_id}
+
+evaluation:
+  primary_loss: {continuous: mae, event: brier}
+  bootstrap: {type: stationary_block_over_dates, mean_block_length: 20, draws: 1000, seed: 20261216}
+  dm: {variance: newey_west_bartlett, lag_rule: "floor(4 * (n / 100) ** (2 / 9))", small_sample: harvey_leybourne_newbold}
+  holm_alpha: 0.05
+  equivalence_margin: 0.02                    # D-017
+  precision_rule: D-046                       # validation 95% CI half-width > delta -> equivalence unattainable
+
+unlock:
+  preregistration: experiments/preregistrations/phase5_v1.md
+  log: reports/phase5/test_access_log.jsonl
+  requires_frozen: [reports/phase5/freeze.json, reports/phase6/freeze.json, reports/phase7/freeze.json]

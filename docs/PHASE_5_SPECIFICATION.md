@@ -1,6 +1,6 @@
 # MarketPulse Phase 5: Market-Only Machine Learning
 
-**Document type:** Phase implementation specification · **Version:** 1.0 · **Date:** 2026-12-17 · **Status:** PROPOSED. Execution is gated (§2). · **Predecessor:** [PHASE_4_GATE_DECISION.md](PHASE_4_GATE_DECISION.md) · **Review inputs:** [DELEGATED_DECISIONS_REVIEW_2026-12-17.md](decisions/DELEGATED_DECISIONS_REVIEW_2026-12-17.md)
+**Document type:** Phase implementation specification · **Version:** 1.1 · **Date:** 2026-12-17, amended 2026-12-20 · **Status:** ACCEPTED 2026-12-20 by delegation (D-051), with the amendments in §14. Execution is gated (§2). · **Predecessor:** [PHASE_4_GATE_DECISION.md](PHASE_4_GATE_DECISION.md) · **Review inputs:** [DELEGATED_DECISIONS_REVIEW_2026-12-17.md](decisions/DELEGATED_DECISIONS_REVIEW_2026-12-17.md)
 
 **Scope:**
 
@@ -202,3 +202,22 @@ Test access happens through one command (`mp5.py evaluate --unlock-test`). It ap
 1. Accept or reject **D-014v2** (universe deny-list). It decides whether Phase 2–4 are rebuilt before Phase 5.
 2. Accept or reject **D-046** (precision rule).
 3. Accept this specification, including the PROPOSED rolling-origin folds, C4b and the secondary expanding schedule.
+
+## 14. Amendments in v1.1 (ACCEPTED 2026-12-20 by delegation, D-051)
+
+All amendments were made before any Phase 5 real-data fit. Their only data inputs are the Phase 4 v2 validation ranking and synthetic timing runs.
+
+| # | Section | Amendment | Reason |
+|---|---|---|---|
+| 1 | §2 P5-G1 | D-014v2 accepted: Phase 2–4 were rebuilt on `mp-universe-liquid200-v2` and both universes are reported (`docs/PHASE_4_V2_GATE_NOTE.md`). The §4 references re-derived on v2 are the same models. | Owner decision |
+| 2 | §6.1 | M2 search budget is **12** configurations per task, not 30. Ranges are unchanged; seed 20261217. | About 50–80 ms per boosting round on 450k rows (synthetic timing). 30 configurations would need about 6 hours per pass on one workstation. |
+| 3 | §6 | M3 (XGBoost) and M4 (random forest) are not run. | Optional in v1.0. XGBoost is not installed in `.venv`. |
+| 4 | §6, PRD §8.5 | **q90 added** for range and gap: LightGBM `objective=quantile, alpha=0.9` with the task's best M2 configuration. Rounds come from early stopping on the validation partition. Its reference is **Q0**, the trailing-252 empirical q90, which is exactly the origin event threshold (k = 227 of 252; research plan §4 B3). It is evaluated by pinball loss at τ = 0.9, coverage and width, as a secondary comparison (not in the Holm family). | The PRD asks for P50 and P90. v1.0 had only the median. |
+| 5 | §4 | C4b is not added. | Optional in v1.0 |
+| 6 | §6.2 | The secondary annual expanding schedule is not run. Static fit on train only (D-041). | Compute; secondary in v1.0 |
+| 7 | §6 M1 | Continuous M1 = ridge on z = ln(y + ε), with ε = the 1st percentile of positive fit-row targets (research plan §4 B5) and the median retransform. λ grid {1e-4, 1e-3, 1e-2, 1e-1, 1}. Event M1 = L2 logistic, λ grid {1e-5, 1e-4, 1e-3, 1e-2}. Both are on the mean-loss scale with standardised features. | Make M1 concrete |
+| 8 | §6.2 | Final M2 rounds = the median, over the 5 folds, of the fold's early-stopped best iteration for the selected configuration. Every candidate family's best configuration (M1-F1, M1-F2, M2-F2) is refitted on train. The selected one is primary; the others are secondary comparisons. | Make the final fit concrete |
+| 9 | §8 | **Label firewall:** every Phase 5 stage except `evaluate` reads views through `ml.tasks.load_view(reveal_test=False)`, which nulls every test-row label before modelling code sees the frame. Reference predictions are read without their stored labels. | Defence in depth for P5-G7 |
+| 10 | §9 | **Single joint unlock (D-052):** `mp5.py evaluate` runs only after `scripts/research/unlock_test.py` has logged one unlock per pre-registration. That needs the Phase 5, 6 and 7 pre-registrations and freeze files committed. | No phase's choices can depend on another phase's test results |
+| 11 | §7.3 | The per-regime slices use the D-027 proxy (cross-sectional median of `range_log_mean_20`, terciles frozen on train). | D-026 unresolved |
+

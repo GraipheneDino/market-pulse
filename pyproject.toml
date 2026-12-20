@@ -1,7 +1,7 @@
 [project]
 name = "marketpulse"
 version = "0.1.0"
-description = "MarketPulse: next-session range and gap risk research platform (Phase 1: data feasibility audit)"
+description = "MarketPulse: next-session range and gap risk research platform (historical research track)"
 requires-python = ">=3.11"
 # Phase 1 runtime deps. DuckDB (D-019) is blocked by Windows Application Control on the
 # owner's workstation (DLL load refused, 2026-12-16); Polars + pyarrow are used instead.
@@ -15,6 +15,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+ml = [                       # D-049: LightGBM for the Phase 5/6 M2 models (scipy is its required dependency)
+  "lightgbm>=4.5",
+]
 dashboard = [                # D-047: read-only API + local Streamlit UI (Phase 8a)
   "streamlit>=1.40",
   "fastapi>=0.110",
