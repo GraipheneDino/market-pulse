@@ -1,0 +1,36 @@
+# MarketPulse Phase 6: news value (configurations A / B / C). PHASE_6_SPECIFICATION v1, ACCEPTED 2026-12-20 by delegation.
+id: mp-ml-phase6
+version: 1
+status: ACCEPTED
+universe: mp-universe-liquid200-v2
+news_variant: date_only_lagged                      # D-039: CONDITIONAL; the only predictive FNSPID class
+news_features: data/processed/phase3_v2/features/news_date_only_lagged.parquet
+phase5: {config: configs/ml/phase5_v1.yaml, reports: reports/phase5, predictions: data/processed/phase5_v2/predictions}
+outputs: {reports: reports/phase6, data: data/processed/phase6_v2}
+tasks: [RANGE_CONT, GAP_CONT, RANGE_EVENT, GAP_EVENT]
+
+configurations:
+  A: market only = the Phase 5 primary model (frozen predictions; refit checks determinism)
+  B: N1 news + calendar (target weekday, month, early close, hours from cutoff to the next open); no price history
+  C: A's features + N1 news; same model family, hyperparameters and rounds as A
+ladder:
+  N1: activity features of the date_only_lagged class (counts, duplicate groups, publishers over 1/5/20 sessions,
+      hours since the last article, activity ratio, has-news indicators)
+  N2: infeasible (FinBERT blocked by Application Control; D-023, D-050)
+  N3: not applicable (conditional on N2)
+
+evaluation:
+  primary: {RANGE_CONT: P1, GAP_CONT: P2, RANGE_EVENT: P3, GAP_EVENT: P4}
+  primary_loss: {continuous: pinball_tau_0.5, event: brier}
+  differential: "d_t = mean_i (L_A - L_C), positive = news helps"
+  bootstrap: {type: stationary_block_over_dates, mean_block_length: 20, draws: 1000, seed: 20261216}
+  dm: {variance: newey_west_bartlett, lag_rule: "floor(4 * (n / 100) ** (2 / 9))", small_sample: harvey_leybourne_newbold}
+  holm_alpha: 0.05                                  # family = P1-P4 of this pre-registration only
+  equivalence_margin: 0.02                          # D-017
+  precision_rule: D-046
+  secondary: [B_vs_A, C_vs_A_news_days_only, regime_slices, year_slices, H3_range_minus_gap,
+              rmse, log_loss, pr_auc, roc_auc, operating_threshold_max_f1_on_validation]
+
+unlock:
+  preregistration: experiments/preregistrations/phase6_v1.md
+  requires_frozen: [reports/phase5/freeze.json, reports/phase6/freeze.json, reports/phase7/freeze.json]

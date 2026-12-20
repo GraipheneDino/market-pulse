@@ -404,3 +404,12 @@ See [DELEGATED_DECISIONS_REVIEW_2026-12-17.md](DELEGATED_DECISIONS_REVIEW_2026-1
 - **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation").
 - **Decision:** the test window is unlocked **once**, after the Phase 5, 6 and 7 pre-registrations **and** their freeze files are committed, so no phase's choices can be influenced by another phase's test results. `scripts/research/unlock_test.py` checks readiness (`marketpulse.ml.testlock`): clean tree, everything committed, no earlier unlock. It then appends one entry per pre-registration to `reports/phase5/test_access_log.jsonl` and runs the three evaluations. Each evaluation refuses to reveal test labels without its logged entry.
 
+
+### D-053 · Phase 6 specification v1 (news value)
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation").
+- **Decision:** `docs/PHASE_6_SPECIFICATION.md` v1, pre-registered in `experiments/preregistrations/phase6_v1.md`.
+  - Configurations: A (the frozen Phase 5 primary model), B (N1 news + calendar, no price history), C (A + N1).
+  - **Ceteris paribus:** B and C reuse A's family, hyperparameters, rounds and seed. No Phase 6 search. This replaces the research plan's "best-on-validation model per configuration", so that news value is not mixed with extra tuning.
+  - Ladder: N1 activity only. N2 is infeasible (D-023, D-050); N3 does not apply.
+  - Primary family P1–P4 = C vs A (pinball at τ = 0.5 for continuous tasks, Brier for events). D-016 procedure; Holm within this family; TOST only where D-046 allows. H3 is a descriptive range-minus-gap contrast.
+  - Claims are limited to the date-only lagged FNSPID class (D-039). Verified-time news is "not testable".

@@ -327,6 +327,8 @@ def paired(preds: pl.DataFrame, rows: pl.DataFrame, a: str, b: str, kind: str) -
     j = rows.join(pa, on="sample_id").join(pb, on="sample_id").drop_nulls(["y", "va", "vb"])
     if kind == "continuous":
         j = j.with_columns(la=(pl.col("y") - pl.col("va")).abs(), lb=(pl.col("y") - pl.col("vb")).abs())
+    elif kind == "pinball50":                               # research plan P1/P2: pinball at tau 0.5 = MAE / 2
+        j = j.with_columns(la=0.5 * (pl.col("y") - pl.col("va")).abs(), lb=0.5 * (pl.col("y") - pl.col("vb")).abs())
     elif kind == "event":
         j = j.with_columns(la=(pl.col("va") - pl.col("y")) ** 2, lb=(pl.col("vb") - pl.col("y")) ** 2)
     else:                                                   # pinball at tau = 0.9
@@ -342,6 +344,10 @@ def daily_diff(j: pl.DataFrame) -> np.ndarray:
 
 
 def compare(j: pl.DataFrame, boot: dict[str, Any], delta: float | None, attainable: bool | None) -> dict[str, Any]:
+    if j.height == 0:
+        return {"rows": 0, "dates": 0, "loss_model": None, "loss_reference": None, "mean_daily_diff_ref_minus_model": None,
+                "rel_improvement": None, "boot_ci95_lo": None, "boot_ci95_hi": None, "rel_ci95_lo": None, "rel_ci95_hi": None,
+                "dm_p_two_sided": float("nan"), "note": "no common rows"}
     d = daily_diff(j)
     ref_loss = float(j["lb"].mean())
     model_loss = float(j["la"].mean())
