@@ -173,3 +173,20 @@ All primary comparisons use common rows (99,885 range and 99,828 gap test rows).
 4. Owner review of the delegated decisions, especially D-014 (universe and survivorship) and D-017 (δ).
 
 **Stop.** Phase 5 was not started.
+
+## 12. Addendum 2026-12-20: clean-revision rerun (prerequisite 1)
+
+`python scripts/phase4/mp4.py run` was rerun on universe v1 on a committed tree. The two runs differ only where expected:
+
+| Item | Published run (2026-12-16) | Clean rerun (2026-12-20) |
+|---|---|---|
+| Git | `3ba3d63`, dirty: true | `03c51a4` on `finish-research`, **dirty: false** |
+| `code_version` | `b29e6e775c18…` | `445b6f46ea05…` (code changed since; Phase 4 logic did not) |
+| Phase 3 input | `959966b9…` (v1) | `959966b9…` (v1, same) |
+| Output logical hashes | 14 | **14 / 14 identical** |
+| Rows per task | 6,959,820 / 6,954,590 / 2,087,946 / 2,086,257 | identical |
+| Content SHA-256 | `475cdeed…` | `d7d8486554894658456275f86eb0720103961987c38fcf0c906b605de19f9035` |
+
+The content hash covers `source_revision` and `code_version`, so it changes with the revision even when every output is identical. Every tracked CSV in `reports/phase4/` was rewritten byte-for-byte unchanged; only `run_manifest.json` changed. The metrics in §7 therefore stand, now bound to a clean revision. Condition 2 of §1 (dirty tree) is **resolved**; condition 1 (conditional inputs) remains.
+
+The universe-v2 rerun of Phase 4 is reported separately in [PHASE_4_V2_GATE_NOTE.md](PHASE_4_V2_GATE_NOTE.md).

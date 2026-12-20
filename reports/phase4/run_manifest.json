@@ -1,8 +1,8 @@
 {
   "content": {
     "evidence_status": "REAL - FNSPID Track R, non-commercial research (see docs/PHASE_4_GATE_DECISION.md)",
-    "source_revision": "3ba3d63c75aff46a750adf8d4d6d0a360ffb3a8c",
-    "code_version": "b29e6e775c1800565d8c937faf57606fb3990d7846dcd69ff239c1f62ee05bd3",
+    "source_revision": "03c51a4e6b8d7fa5b07a8350de3e13df63965eeb",
+    "code_version": "445b6f46ea05d8a2606a3855f6c35738fa5e6331b07d27620d2f8c416eb3ff71",
     "phase3_dataset": {
       "dataset_version": "mp-dataset-v1-track-r",
       "input": "phase2",
@@ -66,13 +66,13 @@
       "reliability_tables": "75ad8f88c18a23942620a897f2ef64a41a8af8258c90d25bcaf2accbdbda28d6"
     }
   },
-  "content_sha256": "475cdeed4a8256da5a777b371b2db76766e0d595d1ea6bdad4f7e792caefbc60",
+  "content_sha256": "d7d8486554894658456275f86eb0720103961987c38fcf0c906b605de19f9035",
   "run": {
     "command": "scripts/phase4/mp4.py run",
-    "run_utc": "2026-12-16T08:43:02+00:00",
+    "run_utc": "2026-12-20T11:19:04+00:00",
     "git": {
-      "revision": "3ba3d63c75aff46a750adf8d4d6d0a360ffb3a8c",
-      "dirty": true
+      "revision": "03c51a4e6b8d7fa5b07a8350de3e13df63965eeb",
+      "dirty": false
     }
   }
 }
