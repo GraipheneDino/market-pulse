@@ -23,7 +23,7 @@
 - **Validation:** One contract file referenced by both tracks, with its hash in every run manifest.
 
 ### D-001 · Initialise version control
-- **Status:** PROPOSED (urgent)
+- **Status:** ACCEPTED, done. Git history exists (first commit `f354bdb`, 2026-12-16) with a private remote `origin`. Status corrected 2026-12-20.
 - **Decision:** Run `git init`. The first commit holds the existing files plus this planning pack. Add a private remote.
 - **Rationale:** The Phase 0 docs were lost with no history (R-01, R-03).
 - **Validation:** `git log` shows the baseline commit. The existing `.gitignore` excludes data and secrets (verified by reading it).
@@ -289,13 +289,13 @@ See [DELEGATED_DECISIONS_REVIEW_2026-12-17.md](DELEGATED_DECISIONS_REVIEW_2026-1
 - Others: kept.
 
 ### D-014v2 · Universe equity filter as a deny-list
-- **Status:** PROPOSED 2026-12-17 (awaiting owner)
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner: "Decide by delegation" and "Adopt v2, keep v1 reported"). Implemented as `configs/phase2/fnspid_canonical_v2.yaml` (`equity_filter: sec_deny_list`) and `marketpulse.phase2.canonical.sec_deny_list`. v2 outputs live in `data/curated_v2/`, `data/processed/phase3_v2/` and `reports/*_v2/`; v1 outputs and reports are kept unchanged and stay published.
 - **Finding:** v1's "current EDGAR operating company" allow-list excluded about 61 operating companies that were renamed (BK→BNY, FI→FISV, MMC→MRSH, …), acquired or delisted. On 2010–2021 data those firms are riskier (median range +27%, median gap +24%, gaps > 10% +30%). v2 changes 9–28 of 200 slots per year.
 - **Proposed rule:** Exclude a ticker only if it is in SEC's fund/ETF list (`company_tickers_mf.json`), is resolvable in EDGAR as non-operating or as SIC 6221, or is on a documented ETN list (TVIX, UGAZ). Otherwise presume an operating company. 413 issues.
 - **If accepted:** rebuild Phase 2–4 as `mp-universe-liquid200-v2`. Keep the v1 results published and report both. v2 becomes primary for Phase 5+.
 
 ### D-046 · Precision rule for equivalence claims (complements D-017)
-- **Status:** PROPOSED 2026-12-17
+- **Status:** ACCEPTED 2026-12-20 by delegation, as proposed. Applied in the Phase 5 and Phase 6 pre-registrations.
 - **Decision:** δ stays 2%. Before any test unlock that may claim equivalence, the pre-registration computes from **validation only** the expected 95% CI half-width of each primary relative loss difference. Where it exceeds δ, equivalence is declared unattainable and only the difference verdict is reported.
 - **Evidence:** On train-period 500-date windows the CI half-width is about 1–2% for range, **9–10% for gap MAE** and about 0.1% for event Brier.
 

@@ -11,7 +11,8 @@ from marketpulse.datasets.contracts import BARS_SCHEMA, NEWS_SCHEMA, validate
 import pytest
 
 from marketpulse.phase2.canonical import (assign_segments, canonical_bars, canonical_news, coverage_intervals,
-                                          parse_prices, ranking_table, security_master, universe_membership)
+                                          parse_prices, ranking_table, sec_deny_list, security_master,
+                                          universe_membership)
 
 S = [d for d in session_dates() if date(2019, 1, 2) <= d <= date(2021, 12, 31)]
 
@@ -92,6 +93,32 @@ def test_universe_quality_and_equity_exclusions() -> None:
         ("ETF", "not_operating_company_in_edgar"), ("OLD", "stale"), ("IDX", "implausible_dollar_volume")}
     with pytest.raises(ValueError):
         universe_membership(rk, 3, {"AAA", "BBB"})                     # not enough eligible issues
+
+
+def test_sec_deny_list_rules() -> None:
+    cache = {"OPCO": {"status": "ok", "entity_type": "operating", "sic": "3571"},
+             "FUNDX": {"status": "ok", "entity_type": "other", "sic": None},
+             "GLD": {"status": "ok", "entity_type": "operating", "sic": "6221"},
+             "GONE": {"status": "not_in_edgar_current"},                       # renamed/acquired: presumed operating
+             "SPYX": {"status": "not_in_edgar_current"}}
+    d = sec_deny_list(cache, {"SPYX", "QQQ"}, {"6221"}, {"TVIX"})
+    assert d == {"SPYX": "sec_fund_or_etf_list", "QQQ": "sec_fund_or_etf_list", "FUNDX": "non_operating_in_edgar",
+                 "GLD": "excluded_sic_6221", "TVIX": "documented_etn"}
+    assert "GONE" not in d and "OPCO" not in d
+
+
+def test_universe_deny_list_mode_keeps_companies_unknown_to_edgar() -> None:
+    full = [d for d in session_dates() if date(2018, 1, 2) <= d <= date(2020, 12, 31)]
+    frames = [assign_segments(_bars(t, full, 10.0, v), 90)
+              for t, v in (("AAA", 5e6), ("GONE", 6e6), ("ETF", 9e6), ("BBB", 4e6))]
+    rk = ranking_table(pl.concat(frames).lazy(), (2020, 2020), 252, 252, 1e11, 10)
+    v1, _ = universe_membership(rk, 2, {"AAA", "BBB"})                   # v1 allow-list drops GONE
+    v2, excl = universe_membership(rk, 2, None, {"ETF": "sec_fund_or_etf_list"})
+    assert v1["ticker"].to_list() == ["AAA", "BBB"]
+    assert v2["ticker"].to_list() == ["GONE", "AAA"]
+    assert {(r["ticker"], r["reason"]) for r in excl.to_dicts()} == {("ETF", "sec_fund_or_etf_list")}
+    with pytest.raises(ValueError):
+        universe_membership(rk, 2, {"AAA"}, {"ETF": "x"})                # allow-list and deny-list are exclusive
 
 
 def test_parse_prices_uppercases_ticker() -> None:

@@ -4,11 +4,16 @@ Inputs: Phase 1 staged Parquet (raw strings preserved). Config: configs/phase2/f
 Outputs (gitignored data/curated/...): bars, security master, universe membership, news, coverage.
 Reports: reports/phase2/phase2_manifest.json, reports/phase2/validation_summary.json, universe_by_year.csv.
 
-Run: .venv/Scripts/python -I scripts/phase2/build_canonical.py
+Run: .venv/Scripts/python -I scripts/phase2/build_canonical.py [--config configs/phase2/fnspid_canonical_v2.yaml]
+
+The config selects the universe version: v1 (allow-list of current EDGAR operating companies) or
+v2 (D-014v2 deny-list of funds/ETFs/ETNs). Each version writes to its own output and report paths.
 """
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 import sys
 import time
@@ -25,8 +30,8 @@ from marketpulse.core.logging import event, get_logger  # noqa: E402
 from marketpulse.datasets.contracts import Phase3Inputs  # noqa: E402
 from marketpulse.lineage.manifest import code_version, logical_hash  # noqa: E402
 from marketpulse.phase2.canonical import (assign_segments, canonical_bars, canonical_news,  # noqa: E402
-                                          coverage_intervals, parse_prices, ranking_table, security_master,
-                                          universe_membership)
+                                          coverage_intervals, parse_prices, ranking_table, sec_deny_list,
+                                          security_master, universe_membership)
 
 LOG = get_logger("marketpulse.phase2")
 CFG_PATH = "configs/phase2/fnspid_canonical_v1.yaml"
@@ -41,9 +46,17 @@ def _write(df: pl.DataFrame, rel_dir: str) -> dict[str, object]:
     return {"path": f"{rel_dir}/part-0.parquet", "rows": df.height, "logical_sha256": logical_hash(df)}
 
 
-def main() -> int:
+def _sha256(path: Path) -> str | None:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", default=CFG_PATH, help="Phase 2 config (default: universe v1)")
+    a = ap.parse_args(argv)
+    cfg_path = a.config
     t0 = time.monotonic()
-    cfg_l = load_config(CFG_PATH)
+    cfg_l = load_config(cfg_path)
     cfg = cfg_l.data
     out = cfg["outputs"]
     start = date.fromisoformat(cfg["bars_start"])
@@ -78,10 +91,28 @@ def main() -> int:
                           "next": f"python -I scripts/phase2/sec_entity_types.py {lst.relative_to(ROOT)}"}))
         return 3
     excl_sic = {str(s) for s in u.get("exclude_sic", [])}
-    eligible = {t for t, r in cache.items()
-                if r.get("status") == "ok" and r.get("entity_type") == "operating" and r.get("sic")
-                and str(r.get("sic")) not in excl_sic}
-    members, excluded = universe_membership(ranked, int(u["top_n"]), eligible)
+    mode = u["equity_filter"]
+    sec_inputs: dict[str, object] = {"entity_cache": {"path": u["sec_entity_cache"], "sha256": _sha256(cache_path)}}
+    if mode == "sec_edgar_operating_company":                     # v1 allow-list (D-014)
+        eligible: set[str] | None = {t for t, r in cache.items()
+                                     if r.get("status") == "ok" and r.get("entity_type") == "operating"
+                                     and r.get("sic") and str(r.get("sic")) not in excl_sic}
+        denied = None
+        n_filter = len(eligible or set())
+    elif mode == "sec_deny_list":                                # v2 deny-list (D-014v2)
+        mf_path = ROOT / u["sec_fund_list"]
+        mf = json.loads(mf_path.read_text(encoding="utf-8"))
+        isym = mf["fields"].index("symbol")
+        funds = {str(r[isym]).strip().upper() for r in mf["data"] if r[isym]}
+        denied = sec_deny_list(cache, funds, excl_sic, {t.upper() for t in u.get("etn_deny_list", [])})
+        eligible = None
+        n_filter = len(denied)
+        sec_inputs["fund_list"] = {"path": u["sec_fund_list"], "sha256": _sha256(mf_path), "symbols": len(funds),
+                                   "retrieved_utc": u.get("sec_fund_list_retrieved_utc")}
+        sec_inputs["etn_deny_list"] = sorted(u.get("etn_deny_list", []))
+    else:
+        raise SystemExit(f"unknown universe.equity_filter {mode!r}")
+    members, excluded = universe_membership(ranked, int(u["top_n"]), eligible, denied)
     # the type check must have covered every ticker ranked at or above each year's cut-off
     for (y,), g in members.group_by(["year"]):
         cut = g["med_dv"].min()
@@ -134,8 +165,9 @@ def main() -> int:
         "segments_created_by_gap_rule": n_segments - n_tickers,
         "universe_issues_union": len(uni_ids), "universe_tickers_union": len(uni_tickers),
         "universe_exclusions_above_cutoff": {f"{r['year']}:{r['reason']}": r["len"] for r in excl_summary.to_dicts()},
+        "universe_id": u["id"], "equity_filter": mode,
         "sec_entity_cache": {"path": u["sec_entity_cache"], "entries": len(cache),
-                             "eligible_operating": len(eligible)},
+                             ("eligible_operating" if denied is None else "denied_tickers"): n_filter},
         "bars_rows": bars.height,
         "bars_flags": {
             "adjustment_unverified": int((~bars["adjustment_verified"]).sum()),
@@ -154,9 +186,10 @@ def main() -> int:
         "seconds": round(time.monotonic() - t0, 1),
     }
     (rep / "validation_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
-    content = {"config": {"path": CFG_PATH, "sha256": cfg_l.sha256}, "code_version": code_version(),
+    content = {"config": {"path": cfg_path, "sha256": cfg_l.sha256}, "code_version": code_version(),
                "source_snapshot_id": snap, "source_files": manifest["files"], "outputs": outputs}
-    import hashlib
+    if denied is not None:                                       # v1 manifests keep their original shape
+        content["sec_inputs"] = sec_inputs
     sha = hashlib.sha256(json.dumps(content, sort_keys=True, default=str).encode()).hexdigest()
     (rep / "phase2_manifest.json").write_text(json.dumps({"content": content, "content_sha256": sha,
                                                           "run": {"built_utc": summary["generated_utc"]}},

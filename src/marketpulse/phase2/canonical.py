@@ -76,16 +76,45 @@ def ranking_table(daily: pl.LazyFrame, years: tuple[int, int], lookback: int, mi
     return pl.concat(out).sort(["year", "med_dv", "security_id"], descending=[False, True, False])
 
 
-def universe_membership(ranked: pl.DataFrame, top_n: int, eligible_tickers: set[str] | None
-                        ) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Top-N per year among issues with no quality reason and (if given) an eligible ticker.
+def sec_deny_list(entity_cache: dict[str, Any], fund_symbols: set[str], exclude_sic: set[str],
+                  etn_tickers: set[str]) -> dict[str, str]:
+    """D-014v2 deny-list: ticker -> exclusion reason. Every ticker NOT returned is presumed an operating company.
 
+    Denied when the ticker is (in this order of precedence) on SEC's fund/ETF list, resolvable in EDGAR today as a
+    non-operating entity, resolvable with an excluded SIC code (6221 commodity/volatility ETPs), or on the documented
+    ETN list. Tickers unknown to EDGAR today (renamed, acquired, delisted) are NOT denied: that is the v1 defect."""
+    denied: dict[str, str] = {}
+    for t in sorted(fund_symbols):
+        denied[t] = "sec_fund_or_etf_list"
+    for t, r in sorted(entity_cache.items()):
+        if t in denied or r.get("status") != "ok":
+            continue
+        if r.get("entity_type") != "operating":
+            denied[t] = "non_operating_in_edgar"
+        elif str(r.get("sic")) in exclude_sic:
+            denied[t] = f"excluded_sic_{r.get('sic')}"
+    for t in sorted(etn_tickers):
+        denied.setdefault(t, "documented_etn")
+    return denied
+
+
+def universe_membership(ranked: pl.DataFrame, top_n: int, eligible_tickers: set[str] | None,
+                        denied: dict[str, str] | None = None) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Top-N per year among issues with no quality reason and an acceptable ticker.
+
+    Ticker filter: v1 passes an allow-list `eligible_tickers` (reason `not_operating_company_in_edgar` otherwise);
+    v2 (D-014v2) passes a deny-list `denied` {ticker: reason} and leaves `eligible_tickers` None.
     Returns (membership, exclusions above the cut-off: issues ranked ahead of the last member but excluded).
     """
-    df = ranked.with_columns(
-        type_reason=pl.when(pl.lit(eligible_tickers is None)).then(None)
-        .when(pl.col("ticker").is_in(sorted(eligible_tickers or []))).then(None)
-        .otherwise(pl.lit("not_operating_company_in_edgar")))
+    if denied is not None and eligible_tickers is not None:
+        raise ValueError("pass either an allow-list (v1) or a deny-list (v2), not both")
+    if denied is not None:
+        df = ranked.with_columns(type_reason=pl.col("ticker").replace_strict(denied, default=None, return_dtype=pl.Utf8))
+    else:
+        df = ranked.with_columns(
+            type_reason=pl.when(pl.lit(eligible_tickers is None)).then(None)
+            .when(pl.col("ticker").is_in(sorted(eligible_tickers or []))).then(None)
+            .otherwise(pl.lit("not_operating_company_in_edgar")))
     df = df.with_columns(reason=pl.coalesce("quality_reason", "type_reason"))
     members, excluded = [], []
     for (y,), g in df.group_by(["year"], maintain_order=True):
