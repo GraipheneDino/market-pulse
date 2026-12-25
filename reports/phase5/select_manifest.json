@@ -1,0 +1,87 @@
+{
+ "code_version": "e18b24ba815f8b339958a41e6e897d762ba49304b2f539ff450097a635cd8fbf",
+ "config_sha256": "6c53b4601beccb743ee6b1700f7a65d7e1373a612be7eb2e4e05a3b3ddc95558",
+ "dependencies": {
+  "lightgbm": "4.7.0",
+  "numpy": "2.4.6",
+  "polars": "2.2.0",
+  "python": "3.11.9"
+ },
+ "evidence_status": "REAL - FNSPID Track R universe v2, non-commercial research (see docs/PHASE_5_GATE_DECISION.md)",
+ "folds": [
+  {
+   "embargo_sessions": 1,
+   "eval_end": "2015-12-31",
+   "eval_partitions": [
+    "train"
+   ],
+   "eval_start": "2015-01-01",
+   "fit_partitions": [
+    "train"
+   ],
+   "name": "Y2015"
+  },
+  {
+   "embargo_sessions": 1,
+   "eval_end": "2016-12-31",
+   "eval_partitions": [
+    "train"
+   ],
+   "eval_start": "2016-01-01",
+   "fit_partitions": [
+    "train"
+   ],
+   "name": "Y2016"
+  },
+  {
+   "embargo_sessions": 1,
+   "eval_end": "2017-12-31",
+   "eval_partitions": [
+    "train"
+   ],
+   "eval_start": "2017-01-01",
+   "fit_partitions": [
+    "train"
+   ],
+   "name": "Y2017"
+  },
+  {
+   "embargo_sessions": 1,
+   "eval_end": "2018-12-31",
+   "eval_partitions": [
+    "train"
+   ],
+   "eval_start": "2018-01-01",
+   "fit_partitions": [
+    "train"
+   ],
+   "name": "Y2018"
+  },
+  {
+   "embargo_sessions": 1,
+   "eval_end": null,
+   "eval_partitions": [
+    "validation"
+   ],
+   "eval_start": null,
+   "fit_partitions": [
+    "train"
+   ],
+   "name": "VAL"
+  }
+ ],
+ "output_hashes": {
+  "selection": "7aaa1c37099903da589ccf2d4bf5564abf78e9fcc8c1893859dce98883349f1d",
+  "selection_folds": "6c3897031f362fc3e0ae0af6f384a4350ec79acc1542cbb44341e96eedfe4f42",
+  "selection_summary": "b1e87fe47916d31670cab9d27f1706eb0b8c8a62c1b6576bffef28017c0a1990"
+ },
+ "phase3_lineage_sha256": "49d0815103175edefa45fe91a06c3d94067aa242fea179867127fb0ddc1e5a44",
+ "preregistration": "experiments/preregistrations/phase5_v1.md",
+ "seconds": 3944.8,
+ "source_revision": {
+  "dirty": false,
+  "revision": "6cd3f9c3c3c7857285d6156b47deeda594c2878a"
+ },
+ "split_sha256": "21045f6e9e6716543c1fd3892bea092ece49b14d2e0ca88be003063cdc3c7b85",
+ "stage": "select"
+}
