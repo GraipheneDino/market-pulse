@@ -527,6 +527,49 @@ def test_results(root: Path) -> dict[str, Any] | None:
     return out
 
 
+def _num(rows: list[dict[str, Any]], *cols: str) -> list[dict[str, Any]]:
+    """CSV rows with the named columns as floats (None where empty or unparsable)."""
+    out = []
+    for r in rows:
+        r = dict(r)
+        for c in cols:
+            try:
+                r[c] = float(r[c]) if r.get(c) not in (None, "") else None
+            except ValueError:
+                r[c] = None
+        out.append(r)
+    return out
+
+
+def test_report(root: Path) -> dict[str, Any] | None:
+    """Readable test-window results for Phases 5-7, only once the joint unlock is logged (D-052). Read-only."""
+    if not unlock_entries(root):
+        return None
+    rel = ("rel_improvement", "rel_ci95_lo", "rel_ci95_hi", "p_holm", "dm_p_two_sided", "loss_model", "loss_reference")
+    t5, t6, t7 = root / "reports/phase5/test", root / "reports/phase6/test", root / "reports/phase7/test"
+    res6 = _json(t6 / "test_results.json") or {}
+    res7 = _json(t7 / "test_results.json") or {}
+    return {
+        "p5_primary": _num(_csv_rows(t5 / "primary_comparisons.csv"), *rel),
+        "p5_secondary": _num(_csv_rows(t5 / "secondary_comparisons.csv"), *rel),
+        "p5_q90": _num(_csv_rows(t5 / "corrections" / "q90_corrected.csv"), *rel, "coverage_model", "coverage_reference"),
+        "p5_metrics": _num(_csv_rows(t5 / "test_metrics.csv"), "mae", "brier", "roc_auc", "pr_auc"),
+        "p6_primary": _num(_csv_rows(t6 / "primary_P1_P4.csv"), *rel, "tost_p_tost", "tost_margin_rel"),
+        "p6_secondary": _num(_csv_rows(t6 / "secondary.csv"), *rel),
+        "p6_h3": res6.get("H3"),
+        "p7_primary": _num(_csv_rows(t7 / "primary_H4_H5.csv"), "diff", "estimate", "boot_ci95_lo", "boot_ci95_hi",
+                           "p_family", "p_boot", "p_holm", "rel_improvement", "coverage_static", "coverage_aci"),
+        "p7_calibration": _num([r for r in _csv_rows(t7 / "calibration_metrics.csv") if r.get("model") == "phase5_primary"],
+                               "brier", "ece_10", "slope", "intercept"),
+        "p7_intervals": _num(_csv_rows(t7 / "interval_metrics.csv"), "coverage", "abs_coverage_error", "mean_width_vs_q50",
+                             "pinball_q90"),
+        "p7_intervals_year": _num([r for r in _csv_rows(t7 / "slices_intervals.csv") if r.get("slice") == "year"],
+                                  "coverage"),
+        "p7_caveat": res7.get("caveat"),
+        "unlock": unlock_entries(root)[0],
+    }
+
+
 # ----------------------------------------------------------------------------- phases
 def phases(root: Path, stages: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     def st(i: str) -> str:
@@ -596,5 +639,5 @@ def snapshot(root: Path, procs: Any = AUTO, svc: Any = AUTO, git: Any = AUTO) ->
         "results": {"phase4_references": phase4_references(root), "selection_live": selection_leaderboard(sel_events),
                     "selection_events": [e for e in sel_events if e.get("event") == "m2_fold_done"],
                     "phase5": phase5_results(root), "phase6": phase6_results(root), "phase7": phase7_results(root),
-                    "test": test_results(root)},
+                    "test": test_results(root), "test_report": test_report(root)},
     }

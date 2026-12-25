@@ -132,6 +132,17 @@ def test_test_results_hidden_until_unlock(tmp_path: Path) -> None:
     assert S.test_results(tmp_path) == {"6": [{"task": "RANGE_CONT", "verdict": "inconclusive"}]}
 
 
+def test_test_report_hidden_until_unlock_and_parses_numbers(tmp_path: Path) -> None:
+    _write(tmp_path / "reports/phase6/test/primary_P1_P4.csv",
+           "p_id,task,rel_improvement,rel_ci95_lo,rel_ci95_hi,p_holm,tost_p_tost,verdict\nP2,GAP_CONT,-0.0001,-0.0004,0.0003,1.0,,x\n")
+    assert S.test_report(tmp_path) is None
+    _write(tmp_path / S.UNLOCK_LOG, json.dumps({"utc": "2026-12-21T00:00:00Z", "preregistration_sha256": "x"}) + "\n")
+    rep = S.test_report(tmp_path)
+    assert rep is not None and rep["p5_primary"] == []
+    row = rep["p6_primary"][0]
+    assert row["rel_improvement"] == -0.0001 and row["tost_p_tost"] is None
+
+
 def test_snapshot_on_the_repository_without_probes() -> None:
     snap = S.snapshot(ROOT, procs=None, svc=[], git={"branch": None, "commits": [], "dirty_files": [], "available": False})
     assert {s["id"] for s in snap["stages"]} == {s.id for s in S.STAGES}

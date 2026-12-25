@@ -29,7 +29,7 @@ from marketpulse.monitor import status as S  # noqa: E402
 REPO = Path(os.environ.get("MARKETPULSE_MONITOR_ROOT", str(ROOT))).resolve()
 PROBES = os.environ.get("MARKETPULSE_MONITOR_PROBES", "1") != "0"
 BLUE, GREY, GRID = "#257de0", "#666666", "#e5e5e5"          # categorical slot 1, secondary text, recessive grid
-VIEWS = ["Overview", "Live jobs", "Pipeline", "To-do", "Results", "Decisions", "Git & environment"]
+VIEWS = ["Overview", "Live jobs", "Pipeline", "To-do", "Results", "Test results", "Decisions", "Git & environment"]
 STAGE_BADGE = {"running": ":blue-badge[● Running]", "done": ":green-badge[✓ Done]", "failed": ":red-badge[✗ Failed]",
                "stopped": ":orange-badge[■ Stopped]", "waiting": ":gray-badge[○ Waiting]"}
 TODO_ICON = {"done": "✅", "partial": "◐", "todo": "⬜"}
@@ -345,6 +345,173 @@ def view_results(s: dict[str, Any]) -> None:
             _df(rows)
 
 
+TASK_LABEL = {"RANGE_CONT": "Range size", "GAP_CONT": "Gap size", "RANGE_EVENT": "Range-event probability",
+              "GAP_EVENT": "Gap-event probability"}
+VERDICT_BADGE = {"improvement": ":green-badge[better]", "worse": ":red-badge[worse]", "inconclusive": ":gray-badge[inconclusive]",
+                 "equivalent_within_delta": ":blue-badge[equivalent ±2%]", "no difference detected": ":gray-badge[no difference]",
+                 "no regime difference detected": ":gray-badge[no difference]"}
+
+
+def interval_chart(rows: list[dict[str, Any]], band: float | None = None, xtitle: str = "relative improvement (%)") -> alt.Chart:
+    """Point estimate and 95% CI per row (in %), a zero line and an optional ±band (equivalence margin)."""
+    df = pd.DataFrame([{"label": r["label"], "est": 100 * r["est"], "lo": 100 * r["lo"] if r["lo"] is not None else None,
+                        "hi": 100 * r["hi"] if r["hi"] is not None else None, "verdict": r.get("verdict", "")}
+                       for r in rows])
+    order = df["label"].tolist()
+    y = alt.Y("label:N", sort=order, title=None, axis=alt.Axis(labelLimit=260))
+    tips = ["label:N", alt.Tooltip("est:Q", title="estimate %", format="+.2f"), alt.Tooltip("lo:Q", title="95% CI low", format="+.2f"),
+            alt.Tooltip("hi:Q", title="95% CI high", format="+.2f"), "verdict:N"]
+    layers: list[alt.Chart] = []
+    if band:
+        b = pd.DataFrame([{"lo": -100 * band, "hi": 100 * band}])
+        layers.append(alt.Chart(b).mark_rect(color=GRID, opacity=0.7).encode(x="lo:Q", x2="hi:Q"))
+    layers.append(alt.Chart(pd.DataFrame([{"x": 0}])).mark_rule(color=GREY, strokeWidth=1).encode(x="x:Q"))
+    layers.append(alt.Chart(df).mark_rule(color=BLUE, strokeWidth=2).encode(
+        x=alt.X("lo:Q", title=xtitle, axis=alt.Axis(gridColor=GRID)), x2="hi:Q", y=y, tooltip=tips))
+    layers.append(alt.Chart(df).mark_point(color=BLUE, filled=True, size=90, opacity=1).encode(x="est:Q", y=y, tooltip=tips))
+    layers.append(alt.Chart(df).mark_text(align="left", dx=8, dy=-10, color=GREY, fontSize=11).encode(
+        x="est:Q", y=y, text=alt.Text("est:Q", format="+.2f")))
+    return alt.layer(*layers).properties(height=max(110, 46 * len(df)))
+
+
+def coverage_chart(rows: list[dict[str, Any]], title: str) -> alt.Chart:
+    df = pd.DataFrame([{"method": r["method"], "coverage": 100 * r["coverage"]} for r in rows])
+    y = alt.Y("method:N", title=None, sort=df["method"].tolist())
+    target = alt.Chart(pd.DataFrame([{"x": 90}])).mark_rule(color=GREY, strokeDash=[4, 4]).encode(x="x:Q")
+    lab = alt.Chart(pd.DataFrame([{"x": 90, "t": "target 90%"}])).mark_text(align="left", dx=4, dy=-4, color=GREY, baseline="bottom") \
+        .encode(x="x:Q", y=alt.value(0), text="t:N")
+    dots = alt.Chart(df).mark_point(color=BLUE, filled=True, size=90, opacity=1).encode(
+        x=alt.X("coverage:Q", title="share of days at or below the bound (%)", scale=alt.Scale(domain=[85, 95]),
+                axis=alt.Axis(gridColor=GRID)),
+        y=y, tooltip=["method:N", alt.Tooltip("coverage:Q", format=".1f")])
+    text = alt.Chart(df).mark_text(align="left", dx=8, color=GREY, fontSize=11).encode(
+        x="coverage:Q", y=y, text=alt.Text("coverage:Q", format=".1f"))
+    return alt.layer(target, lab, dots, text).properties(title=title, height=170)
+
+
+def _pct(v: Any, signed: bool = True) -> str:
+    return "—" if v is None else (f"{100 * v:+.2f}%" if signed else f"{100 * v:.1f}%")
+
+
+def _ci(lo: Any, hi: Any) -> str:
+    return "—" if lo is None or hi is None else f"[{100 * lo:+.2f}, {100 * hi:+.2f}]"
+
+
+def _p(v: Any) -> str:
+    return "—" if v is None else (f"{v:.2g}" if v < 0.001 else f"{v:.3f}")
+
+
+def view_test_results(s: dict[str, Any]) -> None:
+    rep = s["results"].get("test_report")
+    st.header("Test results: 2022-01-03 to 2023-12-28", divider="gray")
+    if rep is None:
+        st.info("The test window is locked. Results appear here only after the single joint unlock (D-052).", icon="🔒")
+        return
+    u = rep["unlock"]
+    st.caption(f"Opened once, jointly for Phases 5–7, at {u.get('utc', '—')} (revision `{str(u.get('revision', ''))[:7]}`). "
+               "99,881 forecasts on 500 trading days, 242 large US companies. Historical research only: not a forecast "
+               "and not advice. Full write-up: `docs/FINAL_REPORT.md`.")
+
+    st.subheader("1 · Does machine learning beat the simple baselines?", divider="gray")
+    st.markdown("**Mostly yes, by a few percent.** The LightGBM model beats the best simple rule (chosen on 2019–2020 data) "
+                "for gap size, range size and gap-event probability. For range-event probability the result is inconclusive.")
+    p5 = rep["p5_primary"]
+    if p5:
+        st.altair_chart(interval_chart([{"label": f"{TASK_LABEL.get(r['task'], r['task'])} vs {r['reference']}",
+                                         "est": r["rel_improvement"], "lo": r["rel_ci95_lo"], "hi": r["rel_ci95_hi"],
+                                         "verdict": r["verdict"]} for r in p5]), use_container_width=True)
+        st.caption("Dot = estimated improvement in forecast error (right of 0 = ML better); line = 95% confidence interval.")
+        st.dataframe(pd.DataFrame([{"task": TASK_LABEL.get(r["task"], r["task"]), "ML model": r["model"],
+                                    "baseline": r["reference"], "improvement": _pct(r["rel_improvement"]),
+                                    "95% CI": _ci(r["rel_ci95_lo"], r["rel_ci95_hi"]), "Holm p": _p(r["p_holm"]),
+                                    "verdict": r["verdict"]} for r in p5]), hide_index=True)
+    c4 = next((r for r in rep["p5_secondary"] if r.get("reference") == "C4_har_inspired"), None)
+    if c4:
+        st.warning(f"Caveat: on range size the ML model is **{_pct(c4['rel_improvement'])}** against the HAR-inspired baseline "
+                   f"C4 (95% CI {_ci(c4['rel_ci95_lo'], c4['rel_ci95_hi'])}). C4 was not the pre-registered target, "
+                   "because C3 had the lower validation error, but on test it is the strongest simple rule.", icon="⚠️")
+    if rep["p5_q90"]:
+        st.markdown("**Worst-likely-move bound (90th percentile), ML vs trailing-year empirical bound:**")
+        st.dataframe(pd.DataFrame([{"task": TASK_LABEL.get(r["task"], r["task"]), "improvement (pinball loss)":
+                                    _pct(r["rel_improvement"]), "95% CI": _ci(r["rel_ci95_lo"], r["rel_ci95_hi"]),
+                                    "coverage ML": _pct(r["coverage_model"], False),
+                                    "coverage baseline": _pct(r["coverage_reference"], False)} for r in rep["p5_q90"]]),
+                     hide_index=True)
+        st.caption("Post-unlock correction D-057: the original evaluator compared the baseline with itself; this is the "
+                   "recomputed, pre-registered comparison on the frozen predictions.")
+
+    st.subheader("2 · Does news add predictive value?", divider="gray")
+    st.markdown("**No.** Adding news-activity features (date-only FNSPID headlines, usable one day late) to the market model "
+                "changes the error by less than 0.3% on every task. Three tasks are statistically equivalent within ±2% "
+                "(shaded band); range size is very slightly worse.")
+    p6 = rep["p6_primary"]
+    if p6:
+        st.altair_chart(interval_chart([{"label": f"{r['p_id']} · {TASK_LABEL.get(r['task'], r['task'])}",
+                                         "est": r["rel_improvement"], "lo": r["rel_ci95_lo"], "hi": r["rel_ci95_hi"],
+                                         "verdict": r["verdict"]} for r in p6], band=0.02,
+                                       xtitle="improvement from adding news (%)"), use_container_width=True)
+        st.caption("Shaded band = ±2% equivalence margin (D-017). Right of 0 = news helps.")
+        st.dataframe(pd.DataFrame([{"test": r["p_id"], "task": TASK_LABEL.get(r["task"], r["task"]),
+                                    "market + news vs market only": _pct(r["rel_improvement"]),
+                                    "95% CI": _ci(r["rel_ci95_lo"], r["rel_ci95_hi"]), "Holm p": _p(r["p_holm"]),
+                                    "equivalence p (±2%)": _p(r["tost_p_tost"]), "verdict": r["verdict"]} for r in p6]),
+                     hide_index=True)
+    b = [r for r in rep["p6_secondary"] if r.get("comparison") == "B_vs_A"]
+    if b:
+        st.markdown("**News on its own (no price history) is far worse than market data:** " + " · ".join(
+            f"{TASK_LABEL.get(r['task'], r['task'])} {_pct(r['rel_improvement'])}" for r in b))
+    if rep["p6_h3"]:
+        h = rep["p6_h3"]
+        st.caption(f"H3 (range vs gap, descriptive): range effect {_pct(h.get('rel_effect_range'))} − gap effect "
+                   f"{_pct(h.get('rel_effect_gap'))} = {_pct(h.get('difference'))}, 95% CI "
+                   f"{_ci(h.get('boot_ci95_lo'), h.get('boot_ci95_hi'))}. Only date-only lagged news could be tested; "
+                   "verified-time news is NO-GO and sentiment was infeasible.")
+
+    st.subheader("3 · Are the probabilities and risk bounds reliable?", divider="gray")
+    st.markdown("**Neither pre-registered hypothesis holds up after correcting for multiple tests.** Updating online is no "
+                "better than a fixed calibration (H5), and calibration does not clearly differ in volatile periods (H4).")
+    p7 = rep["p7_primary"]
+    if p7:
+        def est7(r: dict[str, Any]) -> str:
+            if r.get("estimate") is not None:
+                return f"{r['estimate']:+.3f}"
+            return f"{r['diff']:+.4f}" if r.get("diff") is not None else "—"
+        st.dataframe(pd.DataFrame([{"test": r["id"], "comparison": r.get("comparison") or r.get("statistic"),
+                                    "estimate": est7(r),
+                                    "95% CI": "—" if r.get("boot_ci95_lo") is None else
+                                    f"[{r['boot_ci95_lo']:+.4f}, {r['boot_ci95_hi']:+.4f}]",
+                                    "raw p": _p(r.get("p_family") if r.get("p_family") is not None else r.get("p_boot")),
+                                    "Holm p": _p(r.get("p_holm")), "verdict": r["verdict"]} for r in p7]), hide_index=True)
+        st.caption("H5: positive = online better. H4: high-volatility regime minus mid regime (no low-volatility session "
+                   "occurred in 2022–2023).")
+    cal = rep["p7_calibration"]
+    if cal:
+        c1, c2 = st.columns(2)
+        for col, task, note in ((c1, "RANGE_EVENT", "Calibration helps: error (ECE) drops from 0.042 to about 0.01."),
+                                (c2, "GAP_EVENT", "Already well calibrated; static Platt makes it slightly worse.")):
+            with col:
+                st.markdown(f"**{TASK_LABEL[task]}** · {note}")
+                st.dataframe(pd.DataFrame([{"method": r["method"], "Brier": f"{r['brier']:.5f}",
+                                            "calibration error (ECE)": f"{r['ece_10']:.4f}", "slope": f"{r['slope']:.3f}"}
+                                           for r in cal if r["task"] == task]), hide_index=True)
+    iv = rep["p7_intervals"]
+    if iv:
+        st.markdown("**90% risk bound coverage** (how often the actual move stayed at or below the bound). Adaptive "
+                    "conformal (ACI) lands closest to the 90% target for both range and gap.")
+        c1, c2 = st.columns(2)
+        for col, task in ((c1, "RANGE_CONT"), (c2, "GAP_CONT")):
+            col.altair_chart(coverage_chart([r for r in iv if r["task"] == task], TASK_LABEL[task]), use_container_width=True)
+        yr = rep["p7_intervals_year"]
+        if yr:
+            tab = {}
+            for r in yr:
+                tab.setdefault((TASK_LABEL.get(r["task"], r["task"]), r["method"]), {})[r["value"]] = _pct(r["coverage"], False)
+            st.dataframe(pd.DataFrame([{"task": t, "method": m, **v} for (t, m), v in tab.items()]), hide_index=True)
+            st.caption("By year: the trailing-year baseline (Q0) swings from under- to over-covering; ACI stays near 90%.")
+    if rep["p7_caveat"]:
+        st.caption(f"Caveat: {rep['p7_caveat']}")
+
+
 def view_decisions(s: dict[str, Any]) -> None:
     dec = s["decisions"]
     df = pd.DataFrame(dec)
@@ -404,7 +571,8 @@ def view_git(s: dict[str, Any]) -> None:
                "(decision log D-050).")
 
 
-RENDER = dict(zip(VIEWS, (view_overview, view_jobs, view_pipeline, view_todo, view_results, view_decisions, view_git)))
+RENDER = dict(zip(VIEWS, (view_overview, view_jobs, view_pipeline, view_todo, view_results, view_test_results, view_decisions,
+                          view_git)))
 
 
 # ----------------------------------------------------------------------------- page
