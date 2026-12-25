@@ -1,0 +1,123 @@
+{
+ "code_version": "897137aafbdbece95792a529d3446162d3e8abe808ba4e9d8c4f23b67ad942ac",
+ "config_sha256": "90b90d5160f1e2198878d3dea8b5ee25e7ab55a695f34a69bb0e9600aa3d10ae",
+ "evidence_status": "REAL - FNSPID Track R universe v2, date-only lagged news (CONDITIONAL), non-commercial research",
+ "frozen_utc": "2026-12-25T10:54:51Z",
+ "phase": "6",
+ "phase5_freeze_sha256": "ae57ed012a3322939f3c821a63bcdb0ff9f2749c51bf5f58d60d272ce797d562",
+ "prediction_hashes": {
+  "fit": "9057d8a3e4481551293f2eb337376cc7688b2165554ddef458e2f61d951c6536",
+  "predictions/GAP_CONT": "e326e6201d135299fd2155df46837cedf37a52766120d033c00240600f2de1af",
+  "predictions/GAP_EVENT": "95e440992fe28988ef17183bf64b0a45e221ef4d14ae879a26761975292db91d",
+  "predictions/RANGE_CONT": "d77f668a6ba7e9c65684c49a7945a8dde3ebf46d198213d613167617ab572127",
+  "predictions/RANGE_EVENT": "e61208310b0689f68c6f3f363032405c27c5ac7f82fba5381c59edd12394f124"
+ },
+ "preregistration": "experiments/preregistrations/phase6_v1.md",
+ "preregistration_sha256": "f48c4dbf2679beb417798e5e2fab9098a9e195d0f424197a27c954ae19f44536",
+ "source_revision": {
+  "dirty": false,
+  "revision": "1a3f79c8cbf1cc555d625a08a0d2acf3ea8beb3b"
+ },
+ "tasks": {
+  "GAP_CONT": {
+   "B_news_calendar": {
+    "boot_ci95_hi": -0.00018426265796614913,
+    "boot_ci95_lo": -0.001037199528128764,
+    "dates": 374,
+    "loss_A": 0.003305866754794766,
+    "loss_model": 0.0038490008797487803,
+    "rel_improvement_vs_A": -0.1672032115387505,
+    "rows": 74008
+   },
+   "C_market_news": {
+    "boot_ci95_hi": 4.179607346777533e-06,
+    "boot_ci95_lo": -4.7015674011724826e-07,
+    "dates": 374,
+    "loss_A": 0.003305866754794766,
+    "loss_model": 0.003304426610084327,
+    "rel_improvement_vs_A": 0.00042204967465129026,
+    "rows": 74008
+   },
+   "precision_rule": {
+    "delta": 0.02,
+    "equivalence_attainable": true,
+    "validation_ci95_half_width_rel": 0.0007032594523283269
+   }
+  },
+  "GAP_EVENT": {
+   "B_news_calendar": {
+    "boot_ci95_hi": -0.0037337077767507277,
+    "boot_ci95_lo": -0.06710671155249533,
+    "dates": 374,
+    "loss_A": 0.10848331388514014,
+    "loss_model": 0.1351844378429651,
+    "rel_improvement_vs_A": -0.24811467940835663,
+    "rows": 74008
+   },
+   "C_market_news": {
+    "boot_ci95_hi": 0.00043024074151472855,
+    "boot_ci95_lo": -3.320540376488304e-05,
+    "dates": 374,
+    "loss_A": 0.10848331388514014,
+    "loss_model": 0.10829581074449181,
+    "rel_improvement_vs_A": 0.0017426593365963137,
+    "rows": 74008
+   },
+   "precision_rule": {
+    "delta": 0.02,
+    "equivalence_attainable": true,
+    "validation_ci95_half_width_rel": 0.0021360250193421387
+   }
+  },
+  "RANGE_CONT": {
+   "B_news_calendar": {
+    "boot_ci95_hi": -0.0010784377492578867,
+    "boot_ci95_lo": -0.00448241918186771,
+    "dates": 376,
+    "loss_A": 0.00449031854369177,
+    "loss_model": 0.0068997849898621505,
+    "rel_improvement_vs_A": -0.5429793330541534,
+    "rows": 74374
+   },
+   "C_market_news": {
+    "boot_ci95_hi": 2.116576739055465e-06,
+    "boot_ci95_lo": -2.7220193895483213e-05,
+    "dates": 376,
+    "loss_A": 0.00449031854369177,
+    "loss_model": 0.004505486483270515,
+    "rel_improvement_vs_A": -0.00338273135782919,
+    "rows": 74374
+   },
+   "precision_rule": {
+    "delta": 0.02,
+    "equivalence_attainable": true,
+    "validation_ci95_half_width_rel": 0.0032666692072160983
+   }
+  },
+  "RANGE_EVENT": {
+   "B_news_calendar": {
+    "boot_ci95_hi": -0.0015696593792627763,
+    "boot_ci95_lo": -0.12209465500476398,
+    "dates": 376,
+    "loss_A": 0.07188616118463642,
+    "loss_model": 0.11846106327802126,
+    "rel_improvement_vs_A": -0.6503340819206153,
+    "rows": 74374
+   },
+   "C_market_news": {
+    "boot_ci95_hi": 0.00022284594939265222,
+    "boot_ci95_lo": -8.497720591262161e-05,
+    "dates": 376,
+    "loss_A": 0.07188616118463642,
+    "loss_model": 0.07185207716775163,
+    "rel_improvement_vs_A": 0.00045007793218626677,
+    "rows": 74374
+   },
+   "precision_rule": {
+    "delta": 0.02,
+    "equivalence_attainable": true,
+    "validation_ci95_half_width_rel": 0.0021410459971192763
+   }
+  }
+ }
+}
