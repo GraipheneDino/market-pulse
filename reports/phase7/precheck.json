@@ -1,0 +1,47 @@
+{
+ "status": "READY",
+ "checks": [
+  {
+   "id": "P7-G1",
+   "requirement": "Phase 5 and Phase 6 frozen and committed",
+   "status": "PASS",
+   "evidence": "reports/phase5/freeze.json, reports/phase6/freeze.json",
+   "critical": true
+  },
+  {
+   "id": "P7-G2",
+   "requirement": "Regime (D-027), calibration protocol (D-028) and joint unlock (D-052) recorded",
+   "status": "PASS",
+   "evidence": "{\"D-027\": \"ACCEPTED 2026-12-20 by delegat\", \"D-028\": \"ACCEPTED 2026-12-20 by delegat\", \"D-052\": \"ACCEPTED 2026-12-20 by delegat\"}",
+   "critical": true
+  },
+  {
+   "id": "P7-G3",
+   "requirement": "Clean source revision",
+   "status": "PASS",
+   "evidence": "HEAD c76558cb7ec9e53b51485e6d3d68fd21e6d16c1b dirty=False",
+   "critical": true
+  },
+  {
+   "id": "P7-G4",
+   "requirement": "Phase 5 and Phase 6 predictions identical to their frozen hashes",
+   "status": "PASS",
+   "evidence": "all identical to the frozen hashes",
+   "critical": true
+  },
+  {
+   "id": "P7-G5",
+   "requirement": "Pre-registration committed",
+   "status": "PASS",
+   "evidence": "experiments/preregistrations/phase7_v1.md",
+   "critical": true
+  },
+  {
+   "id": "P7-G6",
+   "requirement": "Test window untouched for this pre-registration",
+   "status": "PASS",
+   "evidence": "no unlock entry",
+   "critical": true
+  }
+ ]
+}
