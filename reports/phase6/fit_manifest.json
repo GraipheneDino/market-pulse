@@ -1,0 +1,17 @@
+{
+ "code_version": "897137aafbdbece95792a529d3446162d3e8abe808ba4e9d8c4f23b67ad942ac",
+ "config_sha256": "90b90d5160f1e2198878d3dea8b5ee25e7ab55a695f34a69bb0e9600aa3d10ae",
+ "evidence_status": "REAL - FNSPID Track R universe v2, date-only lagged news (CONDITIONAL), non-commercial research",
+ "output_hashes": {
+  "fit": "9057d8a3e4481551293f2eb337376cc7688b2165554ddef458e2f61d951c6536",
+  "predictions/GAP_CONT": "e326e6201d135299fd2155df46837cedf37a52766120d033c00240600f2de1af",
+  "predictions/GAP_EVENT": "95e440992fe28988ef17183bf64b0a45e221ef4d14ae879a26761975292db91d",
+  "predictions/RANGE_CONT": "d77f668a6ba7e9c65684c49a7945a8dde3ebf46d198213d613167617ab572127",
+  "predictions/RANGE_EVENT": "e61208310b0689f68c6f3f363032405c27c5ac7f82fba5381c59edd12394f124"
+ },
+ "source_revision": {
+  "dirty": false,
+  "revision": "dbe615283868ac1d59e6760151769bfc82dcd004"
+ },
+ "stage": "fit"
+}
