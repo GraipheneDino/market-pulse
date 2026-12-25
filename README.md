@@ -100,6 +100,10 @@ Exit codes: 0 ok, 2 contract or config error, 3 BLOCKED, 4 check failed. All com
 
 `evaluate` refuses to run without the logged unlock. Outputs are in `reports/phase5/`, `reports/phase6/` and `reports/phase7/`, with test results under `test/`.
 
+### Results dashboard (standalone HTML)
+
+Open `reports/dashboard/marketpulse_results.html` in any browser; it needs no server or network. It covers the Phase 5–7 test results, validation vs test, slices, calibration, risk bounds, drift and provenance. To rebuild it from the committed outputs, run `.venv\Scripts\python scripts/report/build_results_dashboard.py`. The builder refuses to run until the joint unlock is logged.
+
 ### Dashboard (Phase 8a, historical replay)
 
 ```powershell

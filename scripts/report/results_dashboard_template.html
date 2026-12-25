@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>MarketPulse · research results</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --text-1: #191919; --text-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --band: rgba(37,125,224,0.07); --band-2: rgba(11,11,11,0.04);
+  --border: rgba(11,11,11,0.10); --deemph: #c2c2c2;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894;
+  --good: #0aac23; --good-text: #006c10; --warning: #fbb315; --critical: #dc3c3d; --info: #257de0;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --text-1: #efefef; --text-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --band: rgba(51,140,237,0.12); --band-2: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.10); --deemph: #5a5a5a;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --good-text: #53c556; --info: #338ced;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --text-1: #efefef; --text-2: #9c9c9c;
+  --grid: #303030; --axis: #474747; --band: rgba(51,140,237,0.12); --band-2: rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.10); --deemph: #5a5a5a;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --good-text: #53c556; --info: #338ced;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--text-1); font: 14px/1.5 var(--font); }
+a { color: var(--info); }
+header.top { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.top-inner { max-width: 1320px; margin: 0 auto; padding: 14px 24px 0; }
+.brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.brand h1 { font-size: 19px; margin: 0; font-weight: 650; }
+.brand .meta { color: var(--text-2); font-size: 12.5px; }
+.brand .spacer { flex: 1; }
+.theme-btn, .tbtn, .chip { font: inherit; font-size: 12.5px; color: var(--text-1); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+.theme-btn:hover, .tbtn:hover, .chip:hover { background: var(--band-2); }
+nav.tabs { display: flex; gap: 2px; margin-top: 10px; overflow-x: auto; }
+nav.tabs button { font: inherit; font-size: 13.5px; color: var(--text-2); background: none; border: 0;
+  border-bottom: 2px solid transparent; padding: 8px 12px 9px; cursor: pointer; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--text-1); border-bottom-color: var(--s1); font-weight: 600; }
+nav.tabs button:hover { color: var(--text-1); }
+main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 60px; }
+section.view[hidden] { display: none; }
+.lede { font-size: 15.5px; max-width: 920px; margin: 4px 0 18px; }
+.lede.small { font-size: 14px; color: var(--text-2); }
+h2 { font-size: 20px; margin: 30px 0 4px; font-weight: 650; }
+h2:first-child { margin-top: 6px; }
+h2 + .lede { margin-top: 2px; }
+.grid { display: grid; gap: 16px; align-items: start; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); }
+.grid.g4 { grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); }
+.grid.g3 { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px 14px; margin: 0; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.card h3 { font-size: 14.5px; margin: 0 0 2px; font-weight: 620; }
+.card .sub { margin: 0 0 8px; color: var(--text-2); font-size: 12.5px; }
+.card figcaption { color: var(--text-2); font-size: 12px; margin-top: 6px; }
+.plot { width: 100%; min-height: 40px; }
+.plot svg { display: block; overflow: visible; font-family: var(--font); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--text-2); margin: 0 0 6px; }
+.lg-item { display: inline-flex; align-items: center; gap: 6px; }
+.lg-key { display: inline-block; background: var(--c); }
+.lg-key.line { width: 16px; height: 2px; border-radius: 1px; }
+.lg-key.dot { width: 9px; height: 9px; border-radius: 50%; }
+.lg-key.rect { width: 10px; height: 10px; border-radius: 2px; }
+.lg-key.band { width: 14px; height: 10px; background: var(--band); border: 1px solid var(--border); }
+.tbtn { margin-top: 8px; font-size: 12px; padding: 3px 9px; }
+.tablewrap { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--text-2); font-weight: 600; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.hl td { background: var(--band); }
+.kpis { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin-bottom: 18px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.kpi .label { color: var(--text-2); font-size: 12.5px; }
+.kpi .value { font-size: 30px; font-weight: 640; line-height: 1.2; margin: 4px 0 2px; }
+.kpi .value small { font-size: 15px; font-weight: 500; color: var(--text-2); }
+.kpi .note { font-size: 12.5px; color: var(--text-2); }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 1px 8px 1px 6px;
+  border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--text-2)); }
+.status.good { --c: var(--good); } .status.bad { --c: var(--critical); } .status.neutral { --c: var(--axis); }
+.status.equiv { --c: var(--info); }
+.callout { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--warning); border-radius: 10px;
+  padding: 10px 14px; margin: 12px 0; font-size: 13.5px; max-width: 1000px; }
+.callout.info { border-left-color: var(--info); }
+.callout b { font-weight: 640; }
+.timeline { list-style: none; padding: 0; margin: 0; }
+.timeline li { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: 13px; }
+.timeline li .when { color: var(--text-2); font-variant-numeric: tabular-nums; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; background: var(--band-2); padding: 1px 4px; border-radius: 4px; }
+pre { background: var(--band-2); padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: 12px; }
+ul.plain { margin: 6px 0; padding-left: 20px; } ul.plain li { margin: 3px 0; }
+svg text { fill: var(--text-2); font-size: 11.5px; }
+svg text.row-label { fill: var(--text-1); font-size: 12.5px; }
+svg text.val { fill: var(--text-1); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+svg text.tick { font-variant-numeric: tabular-nums; }
+svg text.axis-title { font-size: 11.5px; }
+svg text.ref-label { font-size: 11px; }
+svg text.end-label { fill: var(--text-1); font-size: 11.5px; }
+svg .hit { fill: transparent; cursor: default; outline: none; }
+svg .hit:hover, svg .hit:focus-visible { fill: var(--band-2); }
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--surface); color: var(--text-1); border: 1px solid var(--border);
+  border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.14); padding: 8px 10px; font-size: 12px; max-width: 340px; }
+#tip .tt-title { color: var(--text-2); margin-bottom: 4px; }
+#tip .tt-row { display: flex; align-items: center; gap: 7px; line-height: 1.55; }
+#tip .tt-key { width: 12px; height: 2px; border-radius: 1px; flex: none; }
+#tip strong { font-weight: 650; font-variant-numeric: tabular-nums; }
+#tip .tt-label { color: var(--text-2); }
+footer { color: var(--text-2); font-size: 12px; max-width: 1320px; margin: 0 auto; padding: 0 24px 40px; }
+@media (max-width: 700px) { .grid, .grid.g3 { grid-template-columns: 1fr; } .timeline li { grid-template-columns: 1fr; } }
+@media print { header.top { position: static; } nav.tabs, .theme-btn, .tbtn { display: none; } section.view[hidden] { display: block; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <h1>MarketPulse · research results</h1>
+      <span class="meta" id="hdr-meta"></span>
+      <span class="spacer"></span>
+      <button class="theme-btn" id="theme-btn" type="button">Theme: auto</button>
+    </div>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+  </div>
+</header>
+<main id="main"></main>
+<footer id="foot"></footer>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+"use strict";
+const D = /*__MARKETPULSE_DATA__*/null;
+
+// ------------------------------------------------------------------ vocabulary
+const TASK = { RANGE_CONT: "Range size", GAP_CONT: "Gap size", RANGE_EVENT: "Range-event probability", GAP_EVENT: "Gap-event probability" };
+const TASK_DEF = {
+  RANGE_CONT: "ln(High / Low) of the next session", GAP_CONT: "|ln(Open / previous Close)|",
+  RANGE_EVENT: "range above the stock's own trailing-year 90th percentile", GAP_EVENT: "gap above the stock's own trailing-year 90th percentile" };
+const TASKS = ["RANGE_CONT", "GAP_CONT", "RANGE_EVENT", "GAP_EVENT"];
+const LOSS = { RANGE_CONT: "MAE", GAP_CONT: "MAE", RANGE_EVENT: "Brier", GAP_EVENT: "Brier" };
+const MODEL = {
+  M2_F2: "LightGBM (ML)", M1_F1: "Ridge/logit · F1 compact", M1_F2: "Ridge/logit · F2 full",
+  C0_persistence: "C0 persistence", C3_ewma_5: "C3 EWMA-5", C4_har_inspired: "C4 HAR-inspired", C2_median_20: "C2 median-20",
+  E0_smoothed: "E0 base rate", E1_logistic: "E1 logistic", Q0_trailing252_q90: "Q0 trailing-year q90",
+  M2_F2_q90: "LightGBM q90", A_market: "A · market only", B_news_calendar: "B · news + calendar", C_market_news: "C · market + news" };
+const METHOD = { uncalibrated: "Uncalibrated", platt_static: "Platt (static)", isotonic_static: "Isotonic (static)", platt_online: "Platt (online)",
+  q90_raw: "Raw ML q90", conformal_static: "Static conformal", aci_online: "Adaptive conformal (ACI)", Q0_trailing252: "Q0 trailing-year" };
+const VERDICT = {
+  improvement: ["good", "better"], worse: ["bad", "worse"], inconclusive: ["neutral", "inconclusive"],
+  equivalent_within_delta: ["equiv", "equivalent ±2%"], "no difference detected": ["neutral", "no difference"],
+  "no regime difference detected": ["neutral", "no difference"] };
+const mname = m => MODEL[m] || m;
+
+// ------------------------------------------------------------------ formatting
+const pct = (v, d = 2, signed = true) => v == null ? "—" : (signed && v >= 0 ? "+" : v < 0 ? "−" : "") + Math.abs(100 * v).toFixed(d) + "%";
+const pct1 = v => v == null ? "—" : (100 * v).toFixed(1) + "%";
+const num = (v, d = 5) => v == null ? "—" : (Math.abs(v) >= 1e6 ? v.toExponential(2) : (+v).toFixed(d));
+const sgn = (v, d = 3) => v == null ? "—" : (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d);
+const pv = v => v == null ? "—" : v === 0 ? "<1e-15" : v < 0.001 ? v.toExponential(1) : v.toFixed(3);
+const ci = (lo, hi, f = pct) => lo == null || hi == null ? "—" : `[${f(lo)}, ${f(hi)}]`;
+const int = v => v == null ? "—" : Math.round(v).toLocaleString("en-US");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const toT = s => { const [y, m, d] = String(s).split("-").map(Number); return Date.UTC(y, (m || 1) - 1, d || 15); };
+const fmtDate = t => { const d = new Date(t); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const fmtMonth = t => { const d = new Date(t); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+
+// ------------------------------------------------------------------ DOM helpers (textContent only)
+const NS = "http://www.w3.org/2000/svg";
+function h(tag, attrs = {}, text) {
+  const e = document.createElement(tag);
+  for (const k in attrs) { if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  if (text != null) e.textContent = text;
+  return e;
+}
+function sv(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function st(parent, x, y, str, attrs = {}) { const t = sv("text", { x, y, ...attrs }, parent); t.textContent = str; return t; }
+function fit(t, maxW) {
+  const full = t.textContent; if (t.getComputedTextLength() <= maxW) return;
+  let s = full; while (s.length > 3 && t.getComputedTextLength() > maxW) { s = s.slice(0, -1); t.textContent = s + "…"; }
+  const title = sv("title", {}, t); title.textContent = full;
+}
+function lin(d0, d1, r0, r1) { const f = v => r0 + (v - d0) / ((d1 - d0) || 1) * (r1 - r0); f.inv = p => d0 + (p - r0) / ((r1 - r0) || 1) * (d1 - d0); return f; }
+function ticks(lo, hi, n = 5) {
+  const span = (hi - lo) || Math.abs(hi) || 1, raw = span / Math.max(1, n), mag = 10 ** Math.floor(Math.log10(raw)), e = raw / mag;
+  const step = (e >= 7.5 ? 10 : e >= 3.5 ? 5 : e >= 1.5 ? 2 : 1) * mag, out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toFixed(12));
+  return { t: out, step };
+}
+function nice(lo, hi, n = 5) { const { step } = ticks(lo, hi, n); return [Math.floor(lo / step + 1e-9) * step, Math.ceil(hi / step - 1e-9) * step]; }
+function tickFmt(v, step, unit = "") {
+  const d = step >= 1 ? 0 : Math.min(6, Math.ceil(-Math.log10(step) - 1e-9));
+  return (v < 0 ? "−" : "") + Math.abs(v).toFixed(d) + unit;
+}
+function timeTicks(t0, t1, width) {
+  const years = (t1 - t0) / (365.25 * 864e5), out = [], fit = Math.max(2, Math.floor(width / 64));
+  if (years >= 2.5) {
+    const step = Math.max(1, Math.ceil(years / fit));
+    for (let y = new Date(t0).getUTCFullYear() + 1; ; y += step) { const t = Date.UTC(y, 0, 1); if (t > t1) break; if (t >= t0) out.push({ t, label: String(y) }); }
+  } else {
+    const step = years / fit > 0.4 ? 6 : years / fit > 0.2 ? 3 : 1, d = new Date(t0);
+    let y = d.getUTCFullYear(), m = Math.ceil((d.getUTCMonth() + 1) / step) * step;
+    for (;;) { if (m >= 12) { y += Math.floor(m / 12); m %= 12; } const t = Date.UTC(y, m, 1); if (t > t1) break; if (t >= t0) out.push({ t, label: m === 0 ? String(y) : `${MONTHS[m]} ${String(y).slice(2)}` }); m += step; }
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ tooltip
+const tip = document.getElementById("tip");
+function showTip(x, y, title, lines) {
+  tip.replaceChildren();
+  if (title) tip.appendChild(h("div", { class: "tt-title" }, title));
+  for (const l of lines) {
+    const row = h("div", { class: "tt-row" });
+    if (l.color) { const k = h("span", { class: "tt-key" }); k.style.background = l.color; row.appendChild(k); }
+    row.appendChild(h("strong", {}, l.value));
+    if (l.label) row.appendChild(h("span", { class: "tt-label" }, l.label));
+    tip.appendChild(row);
+  }
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  let left = x + 14, top = y + 14;
+  if (left + r.width > innerWidth - 8) left = x - r.width - 14;
+  if (top + r.height > innerHeight - 8) top = y - r.height - 14;
+  tip.style.left = Math.max(4, left) + "px"; tip.style.top = Math.max(4, top) + "px";
+}
+const hideTip = () => { tip.hidden = true; };
+function bindTip(node, fn, label) {
+  node.setAttribute("tabindex", "0"); node.setAttribute("class", "hit");
+  if (label) node.setAttribute("aria-label", label);
+  node.addEventListener("pointermove", e => { const t = fn(); showTip(e.clientX, e.clientY, t.title, t.lines); });
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("focus", () => { const b = node.getBoundingClientRect(); const t = fn(); showTip(b.left + Math.min(b.width, 260) / 2, b.top + b.height / 2, t.title, t.lines); });
+  node.addEventListener("blur", hideTip);
+}
+
+// ------------------------------------------------------------------ cards and tables
+const REG = {};
+let CURRENT = null;
+function table(cols, rows, hl) {
+  const t = h("table"), thead = h("thead"), tr = h("tr");
+  for (const c of cols) tr.appendChild(h("th", { class: c.num ? "num" : "" }, c.label));
+  thead.appendChild(tr); t.appendChild(thead);
+  const tb = h("tbody");
+  for (const r of rows) {
+    const row = h("tr", { class: hl && hl(r) ? "hl" : "" });
+    for (const c of cols) {
+      const v = typeof c.get === "function" ? c.get(r) : r[c.key];
+      const td = h("td", { class: c.num ? "num" : "" });
+      if (v instanceof Node) td.appendChild(v); else td.textContent = v == null ? "—" : String(v);
+      row.appendChild(td);
+    }
+    tb.appendChild(row);
+  }
+  t.appendChild(tb);
+  return t;
+}
+function badge(verdict) {
+  const [cls, text] = VERDICT[verdict] || ["neutral", verdict || "—"];
+  return h("span", { class: "status " + cls }, text);
+}
+function card(sec, parent, o) {
+  const fig = h("figure", { class: "card" + (o.wide ? " wide" : "") });
+  fig.appendChild(h("h3", {}, o.title));
+  if (o.sub) fig.appendChild(h("p", { class: "sub" }, o.sub));
+  if (o.legend && o.legend.length) {
+    const lg = h("div", { class: "legend" });
+    for (const it of o.legend) {
+      const i = h("span", { class: "lg-item" }), k = h("span", { class: "lg-key " + (it.kind || "line") });
+      if (it.slot) k.style.setProperty("--c", `var(--s${it.slot})`); else if (it.color) k.style.setProperty("--c", it.color);
+      i.append(k, document.createTextNode(it.name)); lg.appendChild(i);
+    }
+    fig.appendChild(lg);
+  }
+  const plot = h("div", { class: "plot" });
+  if (o.draw) fig.appendChild(plot);
+  if (o.body) fig.appendChild(o.body);
+  if (o.note) fig.appendChild(h("figcaption", {}, o.note));
+  if (o.table) {
+    const btn = h("button", { class: "tbtn", type: "button", "aria-expanded": "false" }, "Show table");
+    const wrap = h("div", { class: "tablewrap" }); wrap.hidden = true;
+    btn.addEventListener("click", () => {
+      wrap.hidden = !wrap.hidden; btn.textContent = wrap.hidden ? "Show table" : "Hide table"; btn.setAttribute("aria-expanded", String(!wrap.hidden));
+      if (!wrap.firstChild) wrap.appendChild(table(o.table.cols, o.table.rows, o.table.hl));
+    });
+    fig.append(btn, wrap);
+  }
+  parent.appendChild(fig);
+  if (o.draw) {
+    const render = () => {
+      const w = plot.clientWidth; if (!w) return;
+      plot.replaceChildren();
+      const svg = sv("svg", { width: w, height: 10, role: "img", "aria-label": o.title });
+      plot.appendChild(svg); o.draw(svg, w);
+    };
+    (REG[sec] = REG[sec] || []).push(render);
+  }
+  return fig;
+}
+function tableCard(parent, o) {
+  const fig = h("figure", { class: "card" + (o.wide ? " wide" : "") });
+  fig.appendChild(h("h3", {}, o.title));
+  if (o.sub) fig.appendChild(h("p", { class: "sub" }, o.sub));
+  const wrap = h("div", { class: "tablewrap" }); wrap.appendChild(table(o.cols, o.rows, o.hl)); fig.appendChild(wrap);
+  if (o.note) fig.appendChild(h("figcaption", {}, o.note));
+  parent.appendChild(fig);
+  return fig;
+}
+
+// ------------------------------------------------------------------ chart: intervals (dot + 95% CI per row)
+function forest(svg, w, rows, o = {}) {
+  const k = o.scale ?? 100, unit = o.unit ?? "%", dec = o.dec ?? 2;
+  const lab = Math.min(o.labelW || 240, Math.max(120, w * 0.4)), right = 64, rowH = 32, top = o.band ? 24 : 8, axisH = o.xlabel ? 40 : 24;
+  const H = top + rows.length * rowH + axisH;
+  svg.setAttribute("height", H);
+  const vals = [0];
+  rows.forEach(r => [r.est, r.lo, r.hi].forEach(v => { if (v != null) vals.push(v * k); }));
+  if (o.band) vals.push(o.band * k, -o.band * k);
+  const [d0, d1] = nice(Math.min(...vals), Math.max(...vals), Math.max(3, Math.floor((w - lab - right) / 90)));
+  const x = lin(d0, d1, lab, w - right), tk = ticks(d0, d1, Math.max(3, Math.floor((w - lab - right) / 90)));
+  const y0 = top - 4, y1 = H - axisH;
+  if (o.band) {
+    sv("rect", { x: x(-o.band * k), y: y0, width: x(o.band * k) - x(-o.band * k), height: y1 - y0, fill: css("--band") }, svg);
+    st(svg, x(-o.band * k), top - 10, o.bandLabel || `shaded: ±${o.band * k}${unit} equivalence margin`, { class: "ref-label" });
+  }
+  tk.t.forEach(t => {
+    sv("line", { x1: x(t), x2: x(t), y1: y0, y2: y1, stroke: css("--grid"), "stroke-width": 1 }, svg);
+    st(svg, x(t), y1 + 16, tickFmt(t, tk.step, unit), { class: "tick", "text-anchor": "middle" });
+  });
+  sv("line", { x1: lab, x2: w - right, y1: y1, y2: y1, stroke: css("--axis"), "stroke-width": 1 }, svg);
+  sv("line", { x1: x(0), x2: x(0), y1: y0, y2: y1, stroke: css("--text-2"), "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg);
+  if (o.zeroLabel) st(svg, x(0) + 4, y0 + 10, o.zeroLabel, { class: "ref-label" });
+  if (o.xlabel) st(svg, (lab + w - right) / 2, H - 4, o.xlabel, { class: "axis-title", "text-anchor": "middle" });
+  rows.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2;
+    fit(st(svg, lab - 12, cy + 4, r.label, { class: "row-label", "text-anchor": "end" }), lab - 16);
+    if (r.lo != null && r.hi != null)
+      sv("line", { x1: x(r.lo * k), x2: x(r.hi * k), y1: cy, y2: cy, stroke: css("--s1"), "stroke-width": 2, "stroke-linecap": "round" }, svg);
+    sv("circle", { cx: x(r.est * k), cy, r: 5, fill: css("--s1"), stroke: css("--surface"), "stroke-width": 2 }, svg);
+    const vtxt = (r.est >= 0 ? "+" : "−") + Math.abs(r.est * k).toFixed(dec) + unit;
+    const xl = Math.min(x(r.est * k), r.lo != null ? x(r.lo * k) : 1e9), xr = Math.max(x(r.est * k), r.hi != null ? x(r.hi * k) : -1e9);
+    if (r.est < 0 && xl - 9 - vtxt.length * 6.5 > lab) st(svg, xl - 9, cy + 4, vtxt, { class: "val", "text-anchor": "end" });
+    else st(svg, xr + 9, cy + 4, vtxt, { class: "val" });
+    const hit = sv("rect", { x: 0, y: cy - rowH / 2, width: w, height: rowH }, svg);
+    bindTip(hit, () => ({ title: r.label, lines: r.tip || [{ value: (r.est * k).toFixed(dec) + unit, label: "estimate" }] }), r.label);
+  });
+}
+
+// ------------------------------------------------------------------ chart: horizontal bars (one hue, optional emphasis)
+function hbars(svg, w, rows, o = {}) {
+  const lab = Math.min(o.labelW || 190, Math.max(110, w * 0.42)), right = 70, rowH = 26, thick = 14, top = 6, axisH = o.xlabel ? 38 : 22;
+  const H = top + rows.length * rowH + axisH;
+  svg.setAttribute("height", H);
+  const max = Math.max(...rows.map(r => r.value), 0) || 1, [, d1] = nice(0, max, 4);
+  const x = lin(0, d1, lab, w - right), tk = ticks(0, d1, Math.max(2, Math.floor((w - lab - right) / 80))), y1 = H - axisH;
+  tk.t.forEach(t => {
+    sv("line", { x1: x(t), x2: x(t), y1: top, y2: y1, stroke: css("--grid"), "stroke-width": 1 }, svg);
+    st(svg, x(t), y1 + 16, o.tick ? o.tick(t) : tickFmt(t, tk.step), { class: "tick", "text-anchor": "middle" });
+  });
+  if (o.xlabel) st(svg, (lab + w - right) / 2, H - 4, o.xlabel, { class: "axis-title", "text-anchor": "middle" });
+  rows.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2, x0 = x(0), len = Math.max(0, x(r.value) - x0), yb = cy - thick / 2, rr = Math.min(4, len);
+    fit(st(svg, lab - 10, cy + 4, r.label, { class: "row-label", "text-anchor": "end" }), lab - 14);
+    const d = `M${x0},${yb} h${len - rr} a${rr},${rr} 0 0 1 ${rr},${rr} v${thick - 2 * rr} a${rr},${rr} 0 0 1 ${-rr},${rr} h${-(len - rr)} z`;
+    sv("path", { d, fill: r.emph === false ? css("--deemph") : css("--s1") }, svg);
+    st(svg, x0 + len + 6, cy + 4, o.fmt ? o.fmt(r.value) : String(r.value), { class: "val" });
+    const hit = sv("rect", { x: 0, y: cy - rowH / 2, width: w, height: rowH }, svg);
+    bindTip(hit, () => ({ title: r.label, lines: r.tip || [{ value: o.fmt ? o.fmt(r.value) : String(r.value) }] }), r.label);
+  });
+  sv("line", { x1: x(0), x2: x(0), y1: top, y2: y1, stroke: css("--axis"), "stroke-width": 1 }, svg);
+}
+
+// ------------------------------------------------------------------ chart: dots per row (1-3 series), optional reference line
+function dots(svg, w, rows, o = {}) {
+  const k = o.scale ?? 1, unit = o.unit ?? "", dec = o.dec ?? 1;
+  const lab = Math.min(o.labelW || 190, Math.max(110, w * 0.4)), right = o.single ? 56 : 24, rowH = 30, top = o.ref ? 22 : 8, axisH = o.xlabel ? 40 : 24;
+  const H = top + rows.length * rowH + axisH;
+  svg.setAttribute("height", H);
+  const vals = rows.flatMap(r => r.pts.map(p => p.value * k)); if (o.ref) vals.push(o.ref.value * k);
+  const [d0, d1] = o.domain ? o.domain.map(v => v * k) : nice(Math.min(...vals), Math.max(...vals), 4);
+  const x = lin(d0, d1, lab, w - right), tk = ticks(d0, d1, Math.max(3, Math.floor((w - lab - right) / 80))), y0 = top - 4, y1 = H - axisH;
+  tk.t.forEach(t => {
+    sv("line", { x1: x(t), x2: x(t), y1: y0, y2: y1, stroke: css("--grid"), "stroke-width": 1 }, svg);
+    st(svg, x(t), y1 + 16, tickFmt(t, tk.step, unit), { class: "tick", "text-anchor": "middle" });
+  });
+  sv("line", { x1: lab, x2: w - right, y1: y1, y2: y1, stroke: css("--axis"), "stroke-width": 1 }, svg);
+  if (o.ref) {
+    sv("line", { x1: x(o.ref.value * k), x2: x(o.ref.value * k), y1: y0, y2: y1, stroke: css("--text-2"), "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg);
+    st(svg, x(o.ref.value * k) + 4, top - 10, o.ref.label, { class: "ref-label" });
+  }
+  if (o.xlabel) st(svg, (lab + w - right) / 2, H - 4, o.xlabel, { class: "axis-title", "text-anchor": "middle" });
+  rows.forEach((r, i) => {
+    const cy = top + i * rowH + rowH / 2, xs = r.pts.map(p => x(Math.min(Math.max(p.value * k, d0), d1)));
+    fit(st(svg, lab - 12, cy + 4, r.label, { class: "row-label", "text-anchor": "end" }), lab - 16);
+    if (xs.length > 1) sv("line", { x1: Math.min(...xs), x2: Math.max(...xs), y1: cy, y2: cy, stroke: css("--axis"), "stroke-width": 2 }, svg);
+    r.pts.forEach((p, j) => sv("circle", { cx: xs[j], cy, r: 5, fill: css(`--s${p.slot || 1}`), stroke: css("--surface"), "stroke-width": 2 }, svg));
+    if (o.single) st(svg, xs[0] + 9, cy + 4, (r.pts[0].value * k).toFixed(dec) + unit, { class: "val" });
+    const hit = sv("rect", { x: 0, y: cy - rowH / 2, width: w, height: rowH }, svg);
+    bindTip(hit, () => ({ title: r.label, lines: r.pts.map(p => ({ color: css(`--s${p.slot || 1}`), value: (p.value * k).toFixed(dec) + unit, label: p.name || "" })) }), r.label);
+  });
+}
+
+// ------------------------------------------------------------------ chart: lines over time with crosshair
+const SPLIT_LABEL = { train: "train", validation: "validation", calibration: "calibration", test: "test (unlocked once)" };
+function lines(svg, w, series, o = {}) {
+  const H = o.height || 230, L = 58, R = o.endLabels ? 132 : 18, T = o.partitions ? 22 : 12, B = 28;
+  svg.setAttribute("height", H);
+  const all = series.flatMap(s => s.pts);
+  if (!all.length) return;
+  const t0 = Math.min(...all.map(p => p.x)), t1 = Math.max(...all.map(p => p.x));
+  const ys = all.map(p => p.y); if (o.ref) ys.push(o.ref.y); if (o.y0 != null) ys.push(o.y0);
+  const [v0, v1] = nice(Math.min(...ys), Math.max(...ys), 4);
+  const x = lin(t0, t1, L, w - R), y = lin(v0, v1, H - B, T), yt = ticks(v0, v1, 4);
+  if (o.partitions && D.partitions.length) {
+    D.partitions.filter(p => p.partition !== "unassigned_unfrozen").forEach(p => {
+      const a = Math.max(t0, toT(p.first)), b = Math.min(t1, toT(p.last));
+      if (b <= a) return;
+      if (p.partition === "test") sv("rect", { x: x(a), y: T, width: x(b) - x(a), height: H - B - T, fill: css("--band") }, svg);
+      sv("line", { x1: x(a), x2: x(a), y1: T - 6, y2: H - B, stroke: css("--axis"), "stroke-width": 1 }, svg);
+      if (x(b) - x(a) > 54) { const t = st(svg, x(a) + 4, T - 8, SPLIT_LABEL[p.partition] || p.partition, { class: "ref-label" }); fit(t, x(b) - x(a) - 8); }
+    });
+  }
+  yt.t.forEach(v => {
+    sv("line", { x1: L, x2: w - R, y1: y(v), y2: y(v), stroke: css("--grid"), "stroke-width": 1 }, svg);
+    st(svg, L - 8, y(v) + 4, o.ytick ? o.ytick(v) : tickFmt(v, yt.step), { class: "tick", "text-anchor": "end" });
+  });
+  sv("line", { x1: L, x2: w - R, y1: H - B, y2: H - B, stroke: css("--axis"), "stroke-width": 1 }, svg);
+  timeTicks(t0, t1, w - L - R).forEach(tk => st(svg, x(tk.t), H - B + 16, tk.label, { class: "tick", "text-anchor": "middle" }));
+  if (o.ylabel) st(svg, 12, T + (H - B - T) / 2, o.ylabel, { class: "axis-title", "text-anchor": "middle", transform: `rotate(-90 12 ${T + (H - B - T) / 2})` });
+  if (o.ref) {
+    sv("line", { x1: L, x2: w - R, y1: y(o.ref.y), y2: y(o.ref.y), stroke: css("--text-2"), "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg);
+    st(svg, L + 6, y(o.ref.y) - 6, o.ref.label, { class: "ref-label" });
+  }
+  series.forEach(s => {
+    const pts = s.pts.slice().sort((a, b) => a.x - b.x);
+    if (!pts.length) return;
+    const d = pts.map((p, i) => (i ? "L" : "M") + x(p.x).toFixed(1) + "," + y(p.y).toFixed(1)).join("");
+    sv("path", { d, fill: "none", stroke: css(`--s${s.slot}`), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    const last = pts[pts.length - 1];
+    sv("circle", { cx: x(last.x), cy: y(last.y), r: 4, fill: css(`--s${s.slot}`), stroke: css("--surface"), "stroke-width": 2 }, svg);
+    s._sorted = pts;
+  });
+  if (o.endLabels) {
+    const ends = series.filter(s => s._sorted && s._sorted.length).map(s => ({ s, yy: y(s._sorted[s._sorted.length - 1].y) })).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 14) ends[i].yy = ends[i - 1].yy + 14;
+    ends.forEach(e => { const last = e.s._sorted[e.s._sorted.length - 1]; fit(st(svg, x(last.x) + 9, e.yy + 4, e.s.name, { class: "end-label" }), R - 14); });
+  }
+  (o.markers || []).forEach(m => {
+    const mx = x(m.x);
+    sv("line", { x1: mx, x2: mx, y1: H - B - 10, y2: H - B, stroke: css("--text-1"), "stroke-width": 2 }, svg);
+    sv("path", { d: `M${mx - 5},${H - B - 16} l5,6 l5,-6 z`, fill: css("--text-1") }, svg);
+    const hit = sv("rect", { x: mx - 10, y: H - B - 22, width: 20, height: 24 }, svg);
+    bindTip(hit, () => ({ title: fmtDate(m.x), lines: [{ value: m.label }] }), m.label);
+  });
+  const cross = sv("line", { y1: T, y2: H - B, stroke: css("--text-2"), "stroke-width": 1, visibility: "hidden" }, svg);
+  const dotsG = sv("g", { visibility: "hidden" }, svg);
+  const marks = series.map(s => sv("circle", { r: 4, fill: css(`--s${s.slot}`), stroke: css("--surface"), "stroke-width": 2 }, dotsG));
+  const xsAll = [...new Set(all.map(p => p.x))].sort((a, b) => a - b);
+  const overlay = sv("rect", { x: L, y: T, width: Math.max(1, w - R - L), height: H - B - T, fill: "transparent", tabindex: "0", "aria-label": (o.aria || "time series") + ": use arrow keys" }, svg);
+  overlay.style.outline = "none";
+  let idx = xsAll.length - 1;
+  const nearest = (arr, t) => { let lo = 0, hi = arr.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (arr[m].x < t) lo = m; else hi = m; } return Math.abs(arr[lo].x - t) <= Math.abs(arr[hi].x - t) ? arr[lo] : arr[hi]; };
+  const show = (t, cx, cy) => {
+    cross.setAttribute("x1", x(t)); cross.setAttribute("x2", x(t)); cross.setAttribute("visibility", "visible"); dotsG.setAttribute("visibility", "visible");
+    const lines_ = [];
+    series.forEach((s, i) => {
+      if (!s._sorted || !s._sorted.length) return;
+      const p = nearest(s._sorted, t);
+      const span = (t1 - t0) / Math.max(1, xsAll.length) * 3;
+      if (Math.abs(p.x - t) > Math.max(span, 40 * 864e5)) { marks[i].setAttribute("visibility", "hidden"); return; }
+      marks[i].setAttribute("visibility", "visible"); marks[i].setAttribute("cx", x(p.x)); marks[i].setAttribute("cy", y(p.y));
+      lines_.push({ color: css(`--s${s.slot}`), value: o.yfmt ? o.yfmt(p.y) : String(p.y), label: s.name + (p.note ? " · " + p.note : "") });
+    });
+    showTip(cx, cy, (o.xfmt || fmtDate)(t), lines_);
+  };
+  const hide = () => { cross.setAttribute("visibility", "hidden"); dotsG.setAttribute("visibility", "hidden"); hideTip(); };
+  overlay.addEventListener("pointermove", e => {
+    const b = svg.getBoundingClientRect(), t = x.inv(e.clientX - b.left);
+    let best = 0; for (let i = 1; i < xsAll.length; i++) if (Math.abs(xsAll[i] - t) < Math.abs(xsAll[best] - t)) best = i;
+    idx = best; show(xsAll[best], e.clientX, e.clientY);
+  });
+  overlay.addEventListener("pointerleave", hide);
+  overlay.addEventListener("blur", hide);
+  overlay.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); idx = Math.min(xsAll.length - 1, Math.max(0, idx + (e.key === "ArrowRight" ? 1 : -1)));
+    const b = svg.getBoundingClientRect(); show(xsAll[idx], b.left + x(xsAll[idx]), b.top + T + 20);
+  });
+  overlay.addEventListener("focus", () => { const b = svg.getBoundingClientRect(); show(xsAll[idx], b.left + x(xsAll[idx]), b.top + T + 20); });
+  // markers sit above the overlay so their own tooltips win
+  svg.querySelectorAll("rect.hit").forEach(n => svg.appendChild(n));
+}
+
+// ------------------------------------------------------------------ chart: reliability diagram
+function reliability(svg, w, series, o = {}) {
+  const size = Math.min(w, 420), L = 54, R = 16, T = 12, B = 40, H = Math.round(size * 0.86);
+  svg.setAttribute("height", H);
+  const all = series.flatMap(s => s.pts), mx = Math.max(...all.map(p => Math.max(p.x, p.y)));
+  const [, d1] = nice(0, mx * 1.04, 5), x = lin(0, d1, L, size - R), y = lin(0, d1, H - B, T), tk = ticks(0, d1, 5);
+  tk.t.forEach(v => {
+    sv("line", { x1: x(v), x2: x(v), y1: T, y2: H - B, stroke: css("--grid"), "stroke-width": 1 }, svg);
+    sv("line", { x1: L, x2: size - R, y1: y(v), y2: y(v), stroke: css("--grid"), "stroke-width": 1 }, svg);
+    st(svg, x(v), H - B + 16, tickFmt(v * 100, tk.step * 100, "%"), { class: "tick", "text-anchor": "middle" });
+    st(svg, L - 8, y(v) + 4, tickFmt(v * 100, tk.step * 100, "%"), { class: "tick", "text-anchor": "end" });
+  });
+  sv("line", { x1: x(0), y1: y(0), x2: x(d1), y2: y(d1), stroke: css("--text-2"), "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg);
+  { const ang = -Math.atan2(y(0) - y(d1), x(d1) - x(0)) * 180 / Math.PI, px = x(d1 * 0.97), py = y(d1 * 0.97) + 14;
+    st(svg, px, py, "perfect calibration", { class: "ref-label", "text-anchor": "end", transform: `rotate(${ang} ${px} ${py})` }); }
+  st(svg, (L + size - R) / 2, H - 6, "predicted probability (bin mean)", { class: "axis-title", "text-anchor": "middle" });
+  st(svg, 12, (T + H - B) / 2, "observed event rate", { class: "axis-title", "text-anchor": "middle", transform: `rotate(-90 12 ${(T + H - B) / 2})` });
+  series.forEach(s => {
+    const pts = s.pts.slice().sort((a, b) => a.x - b.x);
+    sv("path", { d: pts.map((p, i) => (i ? "L" : "M") + x(p.x) + "," + y(p.y)).join(""), fill: "none", stroke: css(`--s${s.slot}`), "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+    pts.forEach(p => sv("circle", { cx: x(p.x), cy: y(p.y), r: 4, fill: css(`--s${s.slot}`), stroke: css("--surface"), "stroke-width": 2 }, svg));
+  });
+  series.forEach(s => s.pts.forEach(p => {
+    const hit = sv("circle", { cx: x(p.x), cy: y(p.y), r: 12 }, svg);
+    bindTip(hit, () => ({ title: `${s.name} · bin ${p.bin + 1} of 10 (${int(p.n)} forecasts)`,
+      lines: [{ color: css(`--s${s.slot}`), value: pct1(p.x), label: "mean predicted" }, { value: pct1(p.y), label: "observed rate" }] }), `${s.name} bin ${p.bin + 1}`);
+  }));
+}
+
+// ------------------------------------------------------------------ data helpers
+const by = (arr, f) => arr.filter(f);
+const one = (arr, f) => arr.find(f);
+const P5 = D.p5, P6 = D.p6, P7 = D.p7;
+const sel = t => (one(P5.validation, r => r.task === t) || {}).selected || "M2_F2";
+const ref = t => (one(P5.validation, r => r.task === t) || {}).reference;
+const relTip = r => [
+  { value: pct(r.rel_improvement), label: "relative improvement" },
+  { value: ci(r.rel_ci95_lo, r.rel_ci95_hi), label: "95% CI" },
+  { value: num(r.loss_model, 6), label: "loss, model" }, { value: num(r.loss_reference, 6), label: "loss, reference" },
+  ...(r.p_holm != null ? [{ value: pv(r.p_holm), label: "Holm p" }] : [{ value: pv(r.dm_p_two_sided), label: "DM p (uncorrected)" }]),
+  ...(r.verdict ? [{ value: (VERDICT[r.verdict] || [0, r.verdict])[1], label: "verdict" }] : [])];
+const cmpCols = (first) => [
+  ...first,
+  { label: "Improvement", num: true, get: r => pct(r.rel_improvement) },
+  { label: "95% CI", num: true, get: r => ci(r.rel_ci95_lo, r.rel_ci95_hi) },
+  { label: "Loss model", num: true, get: r => num(r.loss_model, 6) },
+  { label: "Loss reference", num: true, get: r => num(r.loss_reference, 6) },
+  { label: "DM p", num: true, get: r => pv(r.dm_p_two_sided) }];
+
+// ------------------------------------------------------------------ sections
+const SECTIONS = [
+  ["overview", "Overview"], ["ml", "ML vs baselines"], ["news", "News value"], ["reliability", "Reliability & intervals"],
+  ["drift", "Drift & shift"], ["method", "Data, method & provenance"]];
+const BUILD = {};
+
+BUILD.overview = (root, S) => {
+  const unlock = D.meta.unlock;
+  root.appendChild(h("p", { class: "lede" }, "MarketPulse forecasts how much a large US stock will move in the next trading session: the intraday range and the overnight gap, plus the chance of an unusually big move for each. It does not predict direction. Models were built on 2010–2021 data and tested once, on 2022–2023 data none of them had seen."));
+  const p5 = P5.primary, p6 = P6.primary, hp = P7.primary;
+  const nBetter = p5.filter(r => r.verdict === "improvement").length;
+  const nNews = p6.filter(r => r.rel_improvement > 0 && r.verdict === "improvement").length;
+  const nEquiv = p6.filter(r => r.verdict === "equivalent_within_delta").length;
+  const nH = hp.filter(r => r.holm_reject === true || r.holm_reject === "True").length;
+  const aci = t => (one(P7.intervals, r => r.task === t && r.method === "aci_online") || {}).coverage;
+  const k = document.createElement("div"); k.className = "kpis";
+  const tile = (label, value, small, note) => { const d = h0("div", "kpi"); d.append(h0("div", "label", label)); const v = h0("div", "value", value); if (small) { v.append(" "); v.appendChild(h0("small", "", small)); } d.append(v, h0("div", "note", note)); k.appendChild(d); };
+  tile("ML beats its strongest baseline", `${nBetter} of ${p5.length}`, "tasks", "Range events: inconclusive. On range size ML still trails C4 (see ML tab).");
+  tile("News adds predictive value", `${nNews} of ${p6.length}`, "tasks", `${nEquiv} equivalent within ±2%; range size very slightly worse.`);
+  tile("Calibration hypotheses confirmed", `${nH} of ${hp.length}`, "tests", "H4 (regime) and H5 (online updating), after Holm correction.");
+  tile("90% risk bound, adaptive method", `${pct1(aci("RANGE_CONT"))} · ${pct1(aci("GAP_CONT"))}`, "", "Share of days at or below the bound: range · gap (target 90%).");
+  root.appendChild(k);
+  const g = h0("div", "grid"); root.appendChild(g);
+  card(S, g, { title: "Machine learning vs the strongest simple baseline", sub: "Test 2022–2023 · relative improvement in forecast error · right of 0 = ML better",
+    draw: (svg, w) => forest(svg, w, p5.map(r => ({ label: `${TASK[r.task]} vs ${mname(r.reference)}`, est: r.rel_improvement, lo: r.rel_ci95_lo, hi: r.rel_ci95_hi, tip: relTip(r) }))),
+    note: "Dot = estimate; line = 95% bootstrap confidence interval. Baselines were chosen on 2019–2020 validation data before the test.",
+    table: { cols: cmpCols([{ label: "Task", get: r => TASK[r.task] }, { label: "Baseline", get: r => mname(r.reference) }]).concat([{ label: "Holm p", num: true, get: r => pv(r.p_holm) }, { label: "Verdict", get: r => badge(r.verdict) }]), rows: p5 } });
+  card(S, g, { title: "Adding news to the market model", sub: "Test 2022–2023 · market + news (C) vs market only (A) · right of 0 = news helps",
+    draw: (svg, w) => forest(svg, w, p6.map(r => ({ label: `${r.p_id} · ${TASK[r.task]}`, est: r.rel_improvement, lo: r.rel_ci95_lo, hi: r.rel_ci95_hi, tip: relTip(r) })), { band: 0.02, dec: 3 }),
+    note: "Shaded band = ±2% equivalence margin (D-017). News here is FNSPID date-only headline activity, usable one session late.",
+    table: { cols: cmpCols([{ label: "Test", key: "p_id" }, { label: "Task", get: r => TASK[r.task] }]).concat([{ label: "Holm p", num: true, get: r => pv(r.p_holm) }, { label: "Equivalence p", num: true, get: r => pv(r.tost_p_tost) }, { label: "Verdict", get: r => badge(r.verdict) }]), rows: p6 } });
+  const c = h0("div", "callout");
+  c.append(h0("b", "", "What this does not show. "), document.createTextNode("Timely (intraday-timestamped) news, article content and sentiment could not be tested. The universe still under-represents firms that later failed or were acquired. 2022–2023 is a single, volatile two-year window with no calm period. This is historical research under a non-commercial data licence: not a live forecast and not advice."));
+  root.appendChild(c);
+  root.appendChild(h0("h2", "", "How the test was protected"));
+  root.appendChild(h0("p", "lede small", "Everything was chosen and frozen on earlier data first. The 2022–2023 labels were then opened exactly once, for all three phases together, and every evaluation ran on a clean, recorded revision."));
+  const tl = h0("ul", "timeline");
+  const ev = D.meta.evaluations || {};
+  [["Phase 5 frozen", D.meta.freeze_utc["5"], "ML model selected on rolling folds (no test rows), fitted on 2010–2018, compared on 2019–2020."],
+   ["Phase 6 frozen", D.meta.freeze_utc["6"], "News configurations A, B, C fitted and compared on validation."],
+   ["Phase 7 frozen", D.meta.freeze_utc["7"], "Calibrators and conformal offsets fitted on 2020-07 to 2021-12 only."],
+   ["Joint test unlock", unlock.utc, `One log entry per phase (${D.meta.unlock_phases.join(", ")}), revision ${String(unlock.revision).slice(0, 7)}, clean tree: ${unlock.dirty === false ? "yes" : "no"}.`],
+   ["Evaluations", "", `Phase 5 on ${String((ev["5"] || {}).revision || "").slice(0, 7)}, Phase 6 on ${String((ev["6"] || {}).revision || "").slice(0, 7)}, Phase 7 on ${String((ev["7"] || {}).revision || "").slice(0, 7)} (each clean).`]
+  ].forEach(([a, t, b]) => { const li = h0("li", ""); li.append(h0("span", "when", t ? String(t).replace("T", " ").replace(/(\+00:00|Z)$/, " UTC") : "after the unlock"), (() => { const d = h0("span", ""); d.append(h0("b", "", a + ". "), document.createTextNode(b)); return d; })()); tl.appendChild(li); });
+  root.appendChild(tl);
+};
+
+BUILD.ml = (root, S) => {
+  root.appendChild(h0("h2", "", "Machine learning vs simple baselines (Phase 5)"));
+  root.appendChild(h0("p", "lede", "A gradient-boosted model (LightGBM, full market feature set) was selected for all four tasks on rolling-origin folds, without touching test data. Each task is compared with the simple baseline that had the lowest error on 2019–2020 validation data."));
+  let g = h0("div", "grid"); root.appendChild(g);
+  card(S, g, { title: "Primary comparisons (pre-registered, Holm-corrected)", sub: "Relative improvement in test error · right of 0 = ML better",
+    draw: (svg, w) => forest(svg, w, P5.primary.map(r => ({ label: `${TASK[r.task]} vs ${mname(r.reference)}`, est: r.rel_improvement, lo: r.rel_ci95_lo, hi: r.rel_ci95_hi, tip: relTip(r) }))),
+    note: "Losses: MAE for size, Brier for event probabilities. Inference: Diebold–Mariano with HAC variance and stationary block bootstrap (D-016). Equivalence was not attainable for any Phase 5 task (D-046).",
+    table: { cols: cmpCols([{ label: "Task", get: r => TASK[r.task] }, { label: "Baseline", get: r => mname(r.reference) }]).concat([{ label: "Holm p", num: true, get: r => pv(r.p_holm) }, { label: "Verdict", get: r => badge(r.verdict) }]), rows: P5.primary } });
+  const val = P5.validation.map(v => ({ ...v, test: (one(P5.primary, r => r.task === v.task) || {}).rel_improvement }));
+  card(S, g, { title: "Validation (2019–2020) vs test (2022–2023)", sub: "Same comparison, before and after the unlock · right of 0 = ML better",
+    legend: [{ name: "Validation", slot: 2, kind: "dot" }, { name: "Test", slot: 1, kind: "dot" }],
+    draw: (svg, w) => dots(svg, w, val.map(v => ({ label: TASK[v.task], pts: [{ value: v.rel_improvement, slot: 2, name: "validation" }, { value: v.test, slot: 1, name: "test" }] })),
+      { scale: 100, unit: "%", dec: 2, ref: { value: 0, label: "0 = no difference" } }),
+    note: "Validation contains the 2020 COVID shock; test does not. Range size moved from slightly negative to clearly positive.",
+    table: { cols: [{ label: "Task", get: r => TASK[r.task] }, { label: "Validation", num: true, get: r => pct(r.rel_improvement) }, { label: "Test", num: true, get: r => pct(r.test) }, { label: "Validation CI half-width", num: true, get: r => pct(r.half_width, 2, false) }], rows: val } });
+  const s5 = P5.secondary.map(r => ({ ...r, group: r.model === sel(r.task) ? "sel" : "m1" }));
+  card(S, g, { title: "Selected model vs other baselines", sub: "Secondary, not multiplicity-corrected · right of 0 = ML better",
+    draw: (svg, w) => forest(svg, w, s5.filter(r => r.group === "sel").map(r => ({ label: `${TASK[r.task]} vs ${mname(r.reference)}`, est: r.rel_improvement, lo: r.rel_ci95_lo, hi: r.rel_ci95_hi, tip: relTip(r) }))),
+    note: "Range size: the HAR-inspired baseline C4 beats the ML model on test. C4 was not the pre-registered target because C3 had the lower validation error.",
+    table: { cols: cmpCols([{ label: "Task", get: r => TASK[r.task] }, { label: "Model", get: r => mname(r.model) }, { label: "Baseline", get: r => mname(r.reference) }]), rows: s5.filter(r => r.group === "sel") } });
+  card(S, g, { title: "Other candidates (ridge / logistic) vs the primary baseline", sub: "Secondary · right of 0 = candidate better",
+    draw: (svg, w) => forest(svg, w, s5.filter(r => r.group === "m1").map(r => ({ label: `${TASK[r.task]} · ${mname(r.model)}`, est: r.rel_improvement, lo: r.rel_ci95_lo, hi: r.rel_ci95_hi, tip: relTip(r) })), { labelW: 300 }),
+    note: "Linear models are far worse for size but on par for event probabilities; for range events they edge out LightGBM. M1 gap-size fold scores were numerically unstable in selection (D-056).",
+    table: { cols: cmpCols([{ label: "Task", get: r => TASK[r.task] }, { label: "Model", get: r => mname(r.model) }, { label: "Baseline", get: r => mname(r.reference) }]), rows: s5.filter(r => r.group === "m1") } });
+
+  root.appendChild(h0("h2", "", "Test error by model"));
+  root.appendChild(h0("p", "lede small", "Every model is scored on the same 99,881 forecasts. Lower is better. Blue = the selected ML model and its pre-registered baseline; gray = everything else."));
+  g = h0("div", "grid g4"); root.appendChild(g);
+  TASKS.forEach(t => {
+    const ev = t.endsWith("EVENT"), key = ev ? "brier" : "mae";
+    const rows = P5.metrics.filter(r => r.task === t && r[key] != null).sort((a, b) => a[key] - b[key]);
+    card(S, g, { title: TASK[t], sub: `${LOSS[t]} on test · ${TASK_DEF[t]}`,
+      draw: (svg, w) => hbars(svg, w, rows.map(r => ({ label: mname(r.model), value: r[key], emph: r.model === sel(t) || r.model === ref(t),
+        tip: ev ? [{ value: num(r.brier, 5), label: "Brier" }, { value: num(r.roc_auc, 3), label: "ROC-AUC" }, { value: num(r.pr_auc, 3), label: "PR-AUC" }]
+                : [{ value: num(r.mae, 5), label: "MAE" }, { value: num(r.rmse, 5), label: "RMSE" }] })), { fmt: v => v.toFixed(ev ? 4 : 5), labelW: 170 }),
+      table: { cols: ev ? [{ label: "Model", get: r => mname(r.model) }, { label: "Brier", num: true, get: r => num(r.brier, 5) }, { label: "Log loss", num: true, get: r => num(r.log_loss, 4) }, { label: "ROC-AUC", num: true, get: r => num(r.roc_auc, 3) }, { label: "PR-AUC", num: true, get: r => num(r.pr_auc, 3) }]
+                         : [{ label: "Model", get: r => mname(r.model) }, { label: "MAE", num: true, get: r => num(r.mae, 5) }, { label: "RMSE", num: true, get: r => num(r.rmse, 5) }, { label: "Pinball 0.5", num: true, get: r => num(r.pinball_q50, 5) }],
+               rows, hl: r => r.model === sel(t) } });
+  });
+
+  root.appendChild(h0("h2", "", "Where the gains come from"));
+  root.appendChild(h0("p", "lede small", "Relative improvement of the ML model over its primary baseline in each slice of the test window. Regimes use the cross-sectional volatility proxy frozen on 2010–2018 (D-027); no test session fell in the low regime."));
+  g = h0("div", "grid g4"); root.appendChild(g);
+  TASKS.forEach(t => {
+    const rows = P5.slices.filter(r => r.task === t);
+    card(S, g, { title: TASK[t], sub: `vs ${mname(ref(t))} · right of 0 = ML better`,
+      draw: (svg, w) => forest(svg, w, rows.map(r => ({ label: `${r.slice === "regime" ? "Regime" : "Year"} ${r.value}`, est: r.rel_improvement, lo: null, hi: null,
+        tip: [{ value: pct(r.rel_improvement), label: "relative improvement" }, { value: int(r.rows), label: "forecasts" }, { value: num(r.loss_model, 6), label: "loss, ML" }, { value: num(r.loss_reference, 6), label: "loss, baseline" }] })), { labelW: 110 }),
+      table: { cols: [{ label: "Slice", get: r => `${r.slice} ${r.value}` }, { label: "Forecasts", num: true, get: r => int(r.rows) }, { label: "Improvement", num: true, get: r => pct(r.rel_improvement) }, { label: "Loss ML", num: true, get: r => num(r.loss_model, 6) }, { label: "Loss baseline", num: true, get: r => num(r.loss_reference, 6) }], rows } });
+  });
+
+  root.appendChild(h0("h2", "", "Upper bound: the 90th-percentile forecast"));
+  g = h0("div", "grid"); root.appendChild(g);
+  card(S, g, { title: "ML q90 vs trailing-year empirical q90", sub: "Pinball loss at τ = 0.9 · right of 0 = ML better",
+    draw: (svg, w) => forest(svg, w, P5.q90.map(r => ({ label: TASK[r.task], est: r.rel_improvement, lo: r.rel_ci95_lo, hi: r.rel_ci95_hi,
+      tip: [...relTip(r), { value: pct1(r.coverage_model), label: "coverage, ML" }, { value: pct1(r.coverage_reference), label: "coverage, Q0" }] }))),
+    note: "Post-unlock correction D-057: the original evaluator compared Q0 with itself. This is the pre-registered comparison recomputed on the frozen predictions; nothing else changed.",
+    table: { cols: cmpCols([{ label: "Task", get: r => TASK[r.task] }]).concat([{ label: "Coverage ML", num: true, get: r => pct1(r.coverage_model) }, { label: "Coverage Q0", num: true, get: r => pct1(r.coverage_reference) }, { label: "Mean width q90−q50", num: true, get: r => num(r.mean_width_q90_minus_q50, 4) }]), rows: P5.q90 } });
+
+  root.appendChild(h0("h2", "", "What the model leans on (validation data)"));
+  root.appendChild(h0("p", "lede small", "Increase in validation loss when one feature is randomly shuffled: an association measure, not causation. Top 12 per task."));
+  g = h0("div", "grid g4"); root.appendChild(g);
+  TASKS.forEach(t => {
+    const rows = P5.importance.filter(r => r.task === t);
+    card(S, g, { title: TASK[t], sub: `loss increase (${LOSS[t]})`,
+      draw: (svg, w) => hbars(svg, w, rows.map(r => ({ label: r.feature, value: Math.max(0, r.increase), tip: [{ value: r.increase.toExponential(2), label: "loss increase" }, { value: pct(r.increase / r.base_loss, 1), label: "relative to base loss" }] })),
+        { fmt: v => v.toExponential(1), tick: v => v === 0 ? "0" : v.toExponential(0), labelW: 200 }),
+      table: { cols: [{ label: "Feature", key: "feature" }, { label: "Loss increase", num: true, get: r => r.increase.toExponential(3) }, { label: "Relative", num: true, get: r => pct(r.increase / r.base_loss, 2) }], rows } });
+  });
+  const selRows = P5.selection;
+  tableCard(root, { wide: true, title: "Model selection (rolling-origin folds + validation fold; no test rows)", sub: "Best configuration per model family and feature set. The selected candidate is highlighted.",
+    cols: [{ label: "Task", get: r => TASK[r.task] }, { label: "Model", get: r => `${r.model}_${r.feature_set}` }, { label: "Config", key: "config_id" },
+      { label: "Median fold loss", num: true, get: r => r.score > 1 ? r.score.toExponential(2) + " (unstable, D-056)" : num(r.score, 6) },
+      { label: "Validation-fold loss", num: true, get: r => num(r.val_loss, 6) }, { label: "Boosting rounds", num: true, get: r => r.median_best_iteration == null ? "—" : int(r.median_best_iteration) }],
+    rows: selRows, hl: r => `${r.model}_${r.feature_set}` === sel(r.task) && selRows.filter(x => x.task === r.task && `${x.model}_${x.feature_set}` === sel(r.task))[0] === r });
+};
+
+BUILD.news = (root, S) => {
+  root.appendChild(h0("h2", "", "Does news add predictive value? (Phase 6)"));
+  root.appendChild(h0("p", "lede", "Three configurations share one learner, so only the inputs differ: A = the frozen market-only model, B = news + calendar features with no price history, C = A plus 13 news-activity features (article counts, distinct publishers and duplicate groups over 1, 5 and 20 sessions; recency; activity ratio)."));
+  const c = h0("div", "callout info"); c.append(h0("b", "", "Scope. "), document.createTextNode("98.6% of FNSPID ticker-tagged news has a date but no time, so an article is only usable from the next session's cutoff. Verified-time news is NO-GO (Phase 3 gate) and sentiment was infeasible (torch blocked, D-050). A null result here says nothing about timely news.")); root.appendChild(c);
+  let g = h0("div", "grid"); root.appendChild(g);
+  card(S, g, { title: "P1–P4: market + news (C) vs market only (A)", sub: "Test 2022–2023 · relative improvement · right of 0 = news helps",
+    draw: (svg, w) => forest(svg, w, P6.primary.map(r => ({ label: `${r.p_id} · ${TASK[r.task]}`, est: r.rel_improvement, lo: r.rel_ci95_lo, hi: r.rel_ci95_hi,
+      tip: [...relTip(r), { value: pv(r.tost_p_tost), label: "equivalence p (±2%)" }] })), { band: 0.02, dec: 3 }),
+    note: "Every estimate is ≤ 0 and every interval lies inside ±0.4%. P1 is statistically worse but about one-eighth of the margin.",
+    table: { cols: cmpCols([{ label: "Test", key: "p_id" }, { label: "Task", get: r => TASK[r.task] }]).concat([{ label: "Holm p", num: true, get: r => pv(r.p_holm) }, { label: "Equivalence p", num: true, get: r => pv(r.tost_p_tost) }, { label: "Verdict", get: r => badge(r.verdict) }]), rows: P6.primary } });
+  const B = P6.secondary.filter(r => r.comparison === "B_vs_A"), N = P6.secondary.filter(r => r.comparison === "C_vs_A_news_days_only");
+  card(S, g, { title: "News on its own (B) vs market only (A)", sub: "Test · right of 0 = news-only better",
+    draw: (svg, w) => forest(svg, w, B.map(r => ({ label: TASK[r.task], est: r.rel_improvement, lo: r.rel_ci95_lo, hi: r.rel_ci95_hi, tip: relTip(r) })), { dec: 1 }),
+    note: "Without price history, lagged headline counts and calendar effects lose 7–73%.",
+    table: { cols: cmpCols([{ label: "Task", get: r => TASK[r.task] }]), rows: B } });
+  card(S, g, { title: "Only days that had news", sub: `C vs A on the ${int((N[0] || {}).rows)} test forecasts with at least one article · right of 0 = news helps`,
+    draw: (svg, w) => forest(svg, w, N.map(r => ({ label: TASK[r.task], est: r.rel_improvement, lo: r.rel_ci95_lo, hi: r.rel_ci95_hi, tip: relTip(r) })), { band: 0.02, dec: 3 }),
+    note: "Restricting to rows with news does not reveal a hidden gain.",
+    table: { cols: cmpCols([{ label: "Task", get: r => TASK[r.task] }]), rows: N } });
+  const val6 = P6.validation.map(v => ({ ...v, test: (one(P6.primary, r => r.task === v.task) || {}).rel_improvement }));
+  card(S, g, { title: "Validation vs test for C vs A", sub: "right of 0 = news helps",
+    legend: [{ name: "Validation (2019–2020)", slot: 2, kind: "dot" }, { name: "Test (2022–2023)", slot: 1, kind: "dot" }],
+    draw: (svg, w) => dots(svg, w, val6.map(v => ({ label: TASK[v.task], pts: [{ value: v.C, slot: 2, name: "validation" }, { value: v.test, slot: 1, name: "test" }] })), { scale: 100, unit: "%", dec: 3, ref: { value: 0, label: "0 = no difference" } }),
+    note: "The pre-unlock validation result already pointed to no value; test agrees in sign and size.",
+    table: { cols: [{ label: "Task", get: r => TASK[r.task] }, { label: "C vs A, validation", num: true, get: r => pct(r.C, 3) }, { label: "C vs A, test", num: true, get: r => pct(r.test, 3) }, { label: "B vs A, validation", num: true, get: r => pct(r.B, 1) }, { label: "Validation CI half-width", num: true, get: r => pct(r.half_width, 2, false) }], rows: val6 } });
+  root.appendChild(h0("h2", "", "Error by configuration"));
+  g = h0("div", "grid g4"); root.appendChild(g);
+  TASKS.forEach(t => {
+    const ev = t.endsWith("EVENT"), key = ev ? "brier" : "mae", rows = P6.metrics.filter(r => r.task === t);
+    card(S, g, { title: TASK[t], sub: `${LOSS[t]} on test · lower is better`,
+      draw: (svg, w) => hbars(svg, w, rows.map(r => ({ label: mname(r.model), value: r[key], emph: r.model !== "B_news_calendar",
+        tip: ev ? [{ value: num(r.brier, 5), label: "Brier" }, { value: num(r.roc_auc, 3), label: "ROC-AUC" }, { value: num(r.pr_auc, 3), label: "PR-AUC" }] : [{ value: num(r.mae, 5), label: "MAE" }] })), { fmt: v => v.toFixed(ev ? 4 : 5), labelW: 150 }),
+      table: { cols: [{ label: "Configuration", get: r => mname(r.model) }, ...(ev ? [{ label: "Brier", num: true, get: r => num(r.brier, 5) }, { label: "ROC-AUC", num: true, get: r => num(r.roc_auc, 3) }, { label: "PR-AUC", num: true, get: r => num(r.pr_auc, 3) }] : [{ label: "MAE", num: true, get: r => num(r.mae, 5) }, { label: "Pinball 0.5", num: true, get: r => num(r.pinball_q50, 5) }])], rows } });
+  });
+  root.appendChild(h0("h2", "", "C vs A by slice"));
+  g = h0("div", "grid g4"); root.appendChild(g);
+  TASKS.forEach(t => {
+    const rows = P6.slices.filter(r => r.task === t);
+    card(S, g, { title: TASK[t], sub: "right of 0 = news helps",
+      draw: (svg, w) => forest(svg, w, rows.map(r => ({ label: `${r.slice === "regime" ? "Regime" : "Year"} ${r.value}`, est: r.rel_improvement_C_vs_A, lo: null, hi: null,
+        tip: [{ value: pct(r.rel_improvement_C_vs_A, 3), label: "C vs A" }, { value: int(r.rows), label: "forecasts" }] })), { labelW: 110, dec: 2 }),
+      table: { cols: [{ label: "Slice", get: r => `${r.slice} ${r.value}` }, { label: "Forecasts", num: true, get: r => int(r.rows) }, { label: "C vs A", num: true, get: r => pct(r.rel_improvement_C_vs_A, 3) }], rows } });
+  });
+  const h3 = P6.h3 || {};
+  root.appendChild(h0("h2", "", "Is any effect range- or gap-specific? (H3)"));
+  root.appendChild(h0("p", "lede small", `Range effect ${pct(h3.rel_effect_range, 3)} minus gap effect ${pct(h3.rel_effect_gap, 3)} = ${pct(h3.difference, 3)}, 95% CI ${ci(h3.boot_ci95_lo, h3.boot_ci95_hi, v => pct(v, 3))}. News hurts range slightly more than gap; neither is a gain, so this is not evidence of useful target-specific value.`));
+  root.appendChild(h0("h2", "", "News coverage over time"));
+  g = h0("div", "grid"); root.appendChild(g);
+  const news = P7.news.map(r => ({ x: toT(r.month), share: r.news_day_share, arts: r.mean_articles_1 }));
+  card(S, g, { title: "Share of forecasts with at least one article", sub: "Monthly, 1-session window, all partitions",
+    draw: (svg, w) => lines(svg, w, [{ name: "share with news", slot: 1, pts: news.map(p => ({ x: p.x, y: p.share * 100 })) }], { partitions: true, yfmt: v => v.toFixed(1) + "%", ytick: v => v + "%", xfmt: fmtMonth, aria: "news coverage" }),
+    note: "Coverage triples from 2010 to 2023 and dips in 2021: the news input itself drifts.",
+    table: { cols: [{ label: "Month", get: r => fmtMonth(r.x) }, { label: "Share with news", num: true, get: r => pct1(r.share) }, { label: "Mean articles", num: true, get: r => r.arts.toFixed(2) }], rows: news } });
+  card(S, g, { title: "Mean articles per forecast", sub: "Monthly, 1-session window",
+    draw: (svg, w) => lines(svg, w, [{ name: "articles", slot: 1, pts: news.map(p => ({ x: p.x, y: p.arts })) }], { partitions: true, yfmt: v => v.toFixed(2), xfmt: fmtMonth, y0: 0, aria: "articles per forecast" }),
+    table: { cols: [{ label: "Month", get: r => fmtMonth(r.x) }, { label: "Mean articles", num: true, get: r => r.arts.toFixed(3) }], rows: news } });
+  tableCard(root, { wide: true, title: "Per timestamp class (D-013, D-039)", cols: [{ label: "News class", key: "c" }, { label: "Status", key: "s" }, { label: "Result", key: "r" }],
+    rows: [{ c: "Date-only, lagged to the next session's cutoff", s: "Tested", r: "No incremental value" }, { c: "Verified-time, inside the cutoff window (Class A)", s: "NO-GO: no verified timestamps", r: "Not testable" },
+      { c: "Inferred-time (Class B)", s: "Not admissible as point-in-time evidence", r: "Not testable" }, { c: "Sentiment / content (N2)", s: "Infeasible: torch blocked by Application Control (D-050)", r: "Not tested" }] });
+};
+
+BUILD.reliability = (root, S) => {
+  root.appendChild(h0("h2", "", "Reliability: calibration, risk bounds and regimes (Phase 7)"));
+  root.appendChild(h0("p", "lede", "Probability calibrators and conformal offsets were fitted on July 2020 – December 2021 only, then frozen. Online arms update from outcomes already known at each forecast date. Two pre-registered families, four tests each, Holm-corrected."));
+  const H5 = P7.primary.filter(r => r.family === "H5"), H4 = P7.primary.filter(r => r.family === "H4");
+  const hCols = [{ label: "Test", key: "id" }, { label: "What", get: r => r.comparison || r.statistic }, { label: "Raw p", num: true, get: r => pv(r.p_family ?? r.p_boot) }, { label: "Holm p", num: true, get: r => pv(r.p_holm) }, { label: "Verdict", get: r => badge(r.verdict) }];
+  let g = h0("div", "grid g3"); root.appendChild(g);
+  const h5e = H5.filter(r => r.id.includes("EVENT"));
+  card(S, g, { title: "H5 · online vs static Platt (event probabilities)", sub: "Relative Brier improvement · right of 0 = online better",
+    draw: (svg, w) => forest(svg, w, h5e.map(r => ({ label: TASK[r.id.replace("H5_", "")] || r.id, est: r.rel_improvement, lo: r.rel_ci95_lo, hi: r.rel_ci95_hi,
+      tip: [{ value: pct(r.rel_improvement), label: "relative Brier improvement" }, { value: ci(r.rel_ci95_lo, r.rel_ci95_hi), label: "95% CI" }, { value: pv(r.p_holm), label: "Holm p" }] })), { labelW: 160 }),
+    table: { cols: hCols.concat([{ label: "Improvement", num: true, get: r => pct(r.rel_improvement) }]), rows: h5e } });
+  const h5q = H5.filter(r => r.id.includes("_q90"));
+  card(S, g, { title: "H5 · adaptive vs static conformal (risk bound)", sub: "Reduction in |coverage − 90%| · percentage points · right of 0 = adaptive better",
+    draw: (svg, w) => forest(svg, w, h5q.map(r => ({ label: TASK[r.id.replace("H5_", "").replace("_q90", "")], est: r.diff, lo: r.boot_ci95_lo, hi: r.boot_ci95_hi,
+      tip: [{ value: (r.diff * 100).toFixed(2) + " pp", label: "estimate" }, { value: pct1(r.coverage_static), label: "coverage, static" }, { value: pct1(r.coverage_aci), label: "coverage, adaptive" }, { value: pv(r.p_holm), label: "Holm p" }] })), { unit: " pp", labelW: 120 }),
+    table: { cols: hCols.concat([{ label: "Coverage static", num: true, get: r => pct1(r.coverage_static) }, { label: "Coverage adaptive", num: true, get: r => pct1(r.coverage_aci) }]), rows: h5q } });
+  card(S, g, { title: "H4 · calibration in high- vs mid-volatility sessions", sub: "Static-Platt slope and intercept, high minus mid · 0 = same calibration",
+    draw: (svg, w) => forest(svg, w, H4.map(r => ({ label: `${TASK[r.task].replace(" probability", "")} · ${r.statistic.startsWith("slope") ? "slope" : "intercept"}`, est: r.estimate, lo: r.boot_ci95_lo, hi: r.boot_ci95_hi,
+      tip: [{ value: sgn(r.estimate), label: "high − mid" }, { value: `${(r.statistic.startsWith("slope") ? r.high_slope : r.high_intercept).toFixed(3)} vs ${(r.statistic.startsWith("slope") ? r.other_slope : r.other_intercept).toFixed(3)}`, label: "high vs mid" }, { value: pv(r.p_boot), label: "raw p" }, { value: pv(r.p_holm), label: "Holm p" }] })), { scale: 1, unit: "", dec: 2, labelW: 170 }),
+    note: "Range events: raw p 0.038 and 0.024, not significant after Holm. No low-volatility session occurred in 2022–2023.",
+    table: { cols: hCols.concat([{ label: "Estimate", num: true, get: r => sgn(r.estimate) }, { label: "95% CI", num: true, get: r => ci(r.boot_ci95_lo, r.boot_ci95_hi, v => sgn(v)) }]), rows: H4 } });
+
+  root.appendChild(h0("h2", "", "Do the probabilities mean what they say?"));
+  root.appendChild(h0("p", "lede small", "Forecasts sorted into 10 equal-size bins; each point is a bin's mean predicted probability against how often the event actually happened. On the dashed line, a 20% forecast comes true 20% of the time."));
+  g = h0("div", "grid"); root.appendChild(g);
+  const RM = [["platt_static", 1], ["uncalibrated", 2], ["platt_online", 3]];
+  ["RANGE_EVENT", "GAP_EVENT"].forEach(t => {
+    const ser = RM.map(([m, slot]) => ({ name: METHOD[m], slot, pts: P7.reliability.filter(r => r.task === t && r.method === m).map(r => ({ x: r.mean_p, y: r.event_rate, n: r.n, bin: r.bin })) }));
+    const cal = P7.calibration.filter(r => r.task === t);
+    card(S, g, { title: TASK[t], sub: t === "RANGE_EVENT" ? "Static Platt fixes most of the over-prediction." : "Already well calibrated raw; static Platt adds a little error.",
+      legend: RM.map(([m, slot]) => ({ name: METHOD[m], slot, kind: "line" })),
+      draw: (svg, w) => reliability(svg, w, ser),
+      table: { cols: [{ label: "Method", get: r => METHOD[r.method] }, { label: "Brier", num: true, get: r => num(r.brier, 5) }, { label: "ECE (10 bins)", num: true, get: r => num(r.ece_10, 4) }, { label: "Slope", num: true, get: r => num(r.slope, 3) }, { label: "Intercept", num: true, get: r => sgn(r.intercept) }], rows: cal } });
+  });
+  g = h0("div", "grid"); root.appendChild(g);
+  ["RANGE_EVENT", "GAP_EVENT"].forEach(t => {
+    const cal = P7.calibration.filter(r => r.task === t);
+    card(S, g, { title: `${TASK[t]} · calibration error by method`, sub: "Expected calibration error (10 bins) on test · lower is better",
+      draw: (svg, w) => hbars(svg, w, cal.map(r => ({ label: METHOD[r.method], value: r.ece_10, tip: [{ value: num(r.ece_10, 4), label: "ECE" }, { value: num(r.brier, 5), label: "Brier" }, { value: num(r.slope, 3), label: "slope" }] })), { fmt: v => v.toFixed(4), labelW: 140 }),
+      table: { cols: [{ label: "Method", get: r => METHOD[r.method] }, { label: "ECE", num: true, get: r => num(r.ece_10, 4) }, { label: "Brier", num: true, get: r => num(r.brier, 5) }, { label: "Slope", num: true, get: r => num(r.slope, 3) }, { label: "Intercept", num: true, get: r => sgn(r.intercept) }], rows: cal } });
+  });
+  g = h0("div", "grid"); root.appendChild(g);
+  ["RANGE_EVENT", "GAP_EVENT"].forEach(t => {
+    const ser = [["platt_static", 1], ["uncalibrated", 2]].map(([m, slot]) => ({ name: METHOD[m], slot, pts: P7.cal_drift.filter(r => r.task === t && r.method === m).map(r => ({ x: toT(r.window_last), y: r.slope, note: `window from ${r.window_first}` })) }));
+    card(S, g, { title: `${TASK[t]} · calibration slope over the test window`, sub: "Rolling 63-session windows · 1 = ideal; below 1 = forecasts too spread out",
+      legend: ser.map(s => ({ name: s.name, slot: s.slot })),
+      draw: (svg, w) => lines(svg, w, ser, { ref: { y: 1, label: "ideal slope 1" }, yfmt: v => v.toFixed(3), endLabels: true, aria: "calibration slope" }),
+      table: { cols: [{ label: "Window end", get: r => r.window_last }, { label: "Method", get: r => METHOD[r.method] }, { label: "Slope", num: true, get: r => num(r.slope, 3) }, { label: "Intercept", num: true, get: r => sgn(r.intercept) }, { label: "Brier", num: true, get: r => num(r.brier, 5) }], rows: P7.cal_drift.filter(r => r.task === t) } });
+  });
+
+  root.appendChild(h0("h2", "", "The 90% risk bound"));
+  root.appendChild(h0("p", "lede small", "Each method gives an upper bound that the next session's move should stay under on 90% of days. Coverage is the share of days it did."));
+  g = h0("div", "grid"); root.appendChild(g);
+  const IM = ["aci_online", "conformal_static", "q90_raw", "Q0_trailing252"];
+  ["RANGE_CONT", "GAP_CONT"].forEach(t => {
+    const rows = IM.map(m => one(P7.intervals, r => r.task === t && r.method === m)).filter(Boolean);
+    card(S, g, { title: `${TASK[t]} · coverage on test`, sub: "Target 90% · closer to the line is better",
+      draw: (svg, w) => dots(svg, w, rows.map(r => ({ label: METHOD[r.method], pts: [{ value: r.coverage, slot: 1, name: "coverage" }] })), { scale: 100, unit: "%", dec: 1, single: true, domain: [0.86, 0.94], ref: { value: 0.9, label: "target 90%" } }),
+      table: { cols: [{ label: "Method", get: r => METHOD[r.method] }, { label: "Coverage", num: true, get: r => pct1(r.coverage) }, { label: "|error|", num: true, get: r => pct(r.abs_coverage_error, 2, false) }, { label: "Mean width above q50", num: true, get: r => num(r.mean_width_vs_q50, 4) }, { label: "Pinball 0.9", num: true, get: r => num(r.pinball_q90, 6) }], rows } });
+  });
+  g = h0("div", "grid g4"); root.appendChild(g);
+  [["RANGE_CONT", "year"], ["GAP_CONT", "year"], ["RANGE_CONT", "regime"], ["GAP_CONT", "regime"]].forEach(([t, sl]) => {
+    const vals = sl === "year" ? ["2022", "2023"] : ["high", "mid"];
+    const rows = IM.map(m => ({ m, pts: vals.map((v, i) => { const r = one(P7.slices_int, x => x.task === t && x.slice === sl && String(x.value) === v && x.method === m); return r ? { value: r.coverage, slot: i + 1, name: sl === "year" ? v : `${v} volatility` } : null; }).filter(Boolean) }));
+    card(S, g, { title: `${TASK[t]} · by ${sl}`, sub: "Coverage on test · target 90%",
+      legend: vals.map((v, i) => ({ name: sl === "year" ? v : `${v} volatility`, slot: i + 1, kind: "dot" })),
+      draw: (svg, w) => dots(svg, w, rows.map(r => ({ label: METHOD[r.m], pts: r.pts })), { scale: 100, unit: "%", dec: 1, domain: [0.82, 0.96], ref: { value: 0.9, label: "90%" }, labelW: 150 }),
+      table: { cols: [{ label: "Method", get: r => METHOD[r.m] }, ...vals.map((v, i) => ({ label: v, num: true, get: r => pct1((r.pts[i] || {}).value) }))], rows } });
+  });
+  g = h0("div", "grid"); root.appendChild(g);
+  ["RANGE_CONT", "GAP_CONT"].forEach(t => {
+    const a = (P7.aci || {})[t] || [];
+    card(S, g, { title: `${TASK[t]} · adaptive conformal level over time`, sub: "Working miss rate α(t), updated from realised misses · nominal 0.10",
+      draw: (svg, w) => lines(svg, w, [{ name: "α(t)", slot: 1, pts: a.map(r => ({ x: toT(r.origin), y: r.alpha_t, note: `recent miss rate ${pct1(r.err)}` })) }], { ref: { y: 0.1, label: "nominal α = 0.10" }, yfmt: v => v.toFixed(4), aria: "ACI alpha" }),
+      note: "Below 0.10 the method widens the bound after recent misses; above 0.10 it narrows it.",
+      table: { cols: [{ label: "Origin", key: "origin" }, { label: "α(t)", num: true, get: r => num(r.alpha_t, 4) }, { label: "Recent miss rate", num: true, get: r => pct1(r.err) }, { label: "Offset", num: true, get: r => num(r.adjustment, 5) }], rows: a } });
+  });
+  const c = h0("div", "callout"); c.append(h0("b", "", "Caveat. "), document.createTextNode(P7.caveat || "")); root.appendChild(c);
+  tableCard(root, { wide: true, title: "Event calibration by slice", sub: "Phase 5 model on test, by volatility regime and year",
+    cols: [{ label: "Task", get: r => TASK[r.task] }, { label: "Slice", get: r => `${r.slice} ${r.value}` }, { label: "Method", get: r => METHOD[r.method] }, { label: "Forecasts", num: true, get: r => int(r.rows) }, { label: "Event rate", num: true, get: r => pct1(r.prevalence) }, { label: "Brier", num: true, get: r => num(r.brier, 5) }, { label: "ECE", num: true, get: r => num(r.ece_10, 4) }, { label: "Slope", num: true, get: r => num(r.slope, 3) }, { label: "Intercept", num: true, get: r => sgn(r.intercept) }],
+    rows: P7.slices_ev.filter(r => r.method === "uncalibrated" || r.method === "platt_static") });
+};
+
+BUILD.drift = (root, S) => {
+  root.appendChild(h0("h2", "", "How the test period differs (distribution shift)"));
+  root.appendChild(h0("p", "lede", "The test window is not like the training years: price swings were bigger, and the calibration period just before it was unusually calm. These charts are descriptive; the shaded area is the test window."));
+  let g = h0("div", "grid"); root.appendChild(g);
+  const td = P7.target_drift;
+  [["RANGE_CONT", "Mean intraday range", v => (v * 100).toFixed(2) + "%", "log range, shown as %"], ["GAP_CONT", "Mean overnight gap", v => (v * 100).toFixed(2) + "%", "absolute log gap, shown as %"],
+   ["RANGE_EVENT", "Range-event rate", v => (v * 100).toFixed(1) + "%", "share of forecasts with an unusually big range"], ["GAP_EVENT", "Gap-event rate", v => (v * 100).toFixed(1) + "%", "share with an unusually big gap"]].forEach(([t, title, f, sub]) => {
+    const pts = td.filter(r => r.task === t && r.partition !== "unassigned_unfrozen").map(r => ({ x: toT(r.month), y: r.mean * 100, raw: r.mean, rows: r.rows, part: r.partition }));
+    card(S, g, { title, sub: `Monthly · ${sub}`,
+      draw: (svg, w) => lines(svg, w, [{ name: title, slot: 1, pts: pts.map(p => ({ x: p.x, y: p.y, note: p.part })) }], { partitions: true, yfmt: v => v.toFixed(t.endsWith("EVENT") ? 1 : 2) + "%", ytick: v => v + "%", xfmt: fmtMonth, y0: 0, aria: title }),
+      table: { cols: [{ label: "Month", get: r => fmtMonth(r.x) }, { label: "Partition", key: "part" }, { label: "Value", num: true, get: r => f(r.raw) }, { label: "Forecasts", num: true, get: r => int(r.rows) }], rows: pts } });
+  });
+  root.appendChild(h0("h2", "", "Error drift and change detection"));
+  root.appendChild(h0("p", "lede small", "Rolling 63-session mean loss of the ML model and its primary baseline, sampled at month ends. Black ticks on the axis mark CUSUM alarms (k = 0.5, h = 5) on the daily loss gap, standardised on validation."));
+  g = h0("div", "grid"); root.appendChild(g);
+  TASKS.forEach(t => {
+    const ed = P7.error_drift.filter(r => r.task === t), cu = (P7.cusum || []).find(c => c.task === t) || { alarms: [] };
+    const ser = [{ name: "ML (LightGBM)", slot: 1, pts: ed.map(r => ({ x: toT(r.target_session), y: r.roll_model })) }, { name: mname(ref(t)), slot: 2, pts: ed.map(r => ({ x: toT(r.target_session), y: r.roll_ref })) }];
+    card(S, g, { title: TASK[t], sub: `${LOSS[t]}, rolling 63 sessions · ${cu.alarms.length} CUSUM alarm${cu.alarms.length === 1 ? "" : "s"}`,
+      legend: ser.map(s => ({ name: s.name, slot: s.slot })),
+      draw: (svg, w) => lines(svg, w, ser, { partitions: true, endLabels: true, yfmt: v => v.toFixed(t.endsWith("EVENT") ? 4 : 5), xfmt: fmtDate, aria: TASK[t] + " error drift",
+        markers: cu.alarms.map(a => ({ x: toT(a.date), label: `CUSUM alarm, ${a.side === "up" ? "ML advantage rose above" : "ML advantage fell below"} its validation level` })) }),
+      table: { cols: [{ label: "Month end", key: "target_session" }, { label: "Partition", key: "partition" }, { label: "ML", num: true, get: r => num(r.roll_model, 6) }, { label: "Baseline", num: true, get: r => num(r.roll_ref, 6) }], rows: ed } });
+  });
+  g = h0("div", "grid"); root.appendChild(g);
+  const ft = P7.feature_top.slice(0, 15);
+  card(S, g, { title: "Features that drifted most (top 15)", sub: "Mean population stability index (PSI) against train, over rolling windows · higher = bigger shift",
+    draw: (svg, w) => hbars(svg, w, ft.map(r => ({ label: r.feature, value: r.mean_psi, tip: [{ value: r.mean_psi.toFixed(2), label: "mean PSI" }, { value: r.max_psi.toFixed(2), label: "max PSI" }, { value: r.mean_w1_scaled.toFixed(2), label: "scaled Wasserstein" }] })), { fmt: v => v.toFixed(2), labelW: 170 }),
+    note: "n_valid_sessions drifts mechanically (history length grows with time). The long-window range levels drift because 2022–2023 was more volatile.",
+    table: { cols: [{ label: "Feature", key: "feature" }, { label: "Mean PSI", num: true, get: r => r.mean_psi.toFixed(3) }, { label: "Max PSI", num: true, get: r => r.max_psi.toFixed(3) }, { label: "Scaled Wasserstein", num: true, get: r => r.mean_w1_scaled.toFixed(3) }], rows: ft } });
+  tableCard(g, { title: "CUSUM summary", sub: "Daily loss gap (baseline − ML), standardised on validation; monitored over calibration + test",
+    cols: [{ label: "Task", get: r => TASK[r.task] }, { label: "Alarms", num: true, get: r => r.alarms.length }, { label: "Dates", get: r => r.alarms.map(a => `${a.date} (${a.side})`).join(", ") || "none" }, { label: "Max up", num: true, get: r => num(r.max_up, 2) }, { label: "Max down", num: true, get: r => num(r.max_down, 2) }],
+    rows: P7.cusum || [] });
+};
+
+BUILD.method = (root, S) => {
+  root.appendChild(h0("h2", "", "What was forecast"));
+  tableCard(root, { wide: true, title: "Targets (range and gap are modelled, scored and shown separately)", cols: [{ label: "Task", get: r => TASK[r] }, { label: "Definition", get: r => TASK_DEF[r] }, { label: "Loss", get: r => LOSS[r] }, { label: "Primary baseline (chosen on validation)", get: r => mname(ref(r)) }], rows: TASKS });
+  root.appendChild(h0("h2", "", "Data and splits"));
+  root.appendChild(h0("p", "lede small", "FNSPID daily bars and headlines, 2010–2023; universe v2 (D-014v2): the 200 most liquid US operating companies per year, 413 issues in total. Splits are chronological by target session (D-015). Forecast cutoff 20:00 New York time; an input is used only if it was available by then."));
+  tableCard(root, { wide: true, title: "Partitions (range task, LightGBM rows)", cols: [{ label: "Partition", key: "partition" }, { label: "First target", key: "first" }, { label: "Last target", key: "last" }, { label: "Forecasts", num: true, get: r => int(r.rows) }, { label: "Issues", num: true, get: r => int(r.issues) }, { label: "Used for", get: r => ({ train: "fitting", validation: "selection, freeze comparisons, precision rule", calibration: "calibrators and conformal offsets only", test: "opened once (D-052)", unassigned_unfrozen: "between partitions; unused" })[r.partition] || "" }], rows: D.partitions });
+  root.appendChild(h0("h2", "", "How comparisons were tested"));
+  const ul = h0("ul", "plain");
+  ["Per-date loss differential, averaged across stocks first, so each of the 500 test days counts once.",
+   "Diebold–Mariano test with Newey–West HAC variance, Harvey–Leybourne–Newbold correction, Student t with 499 df.",
+   "Stationary block bootstrap (mean block 20 days, 1,000 draws, seed 20261216) for confidence intervals.",
+   "Holm correction within each pre-registered family of four tests, α = 0.05.",
+   "Equivalence (TOST) at ±2% only where validation showed the interval could be that narrow (D-017, D-046): none of Phase 5, all of Phase 6.",
+   "Regimes: terciles of the cross-sectional median 20-day range, cut-points frozen on train " + (D.meta.regime_cutpoints ? `(${D.meta.regime_cutpoints.q33.toFixed(5)} and ${D.meta.regime_cutpoints.q67.toFixed(5)}).` : ".")
+  ].forEach(t => ul.appendChild(h0("li", "", t)));
+  root.appendChild(ul);
+  root.appendChild(h0("h2", "", "Limitations"));
+  const lim = h0("ul", "plain");
+  ["Survivorship: firms that later failed or were acquired remain under-represented, even in universe v2.",
+   "News is date-only and at least one session old; timely news and content were not testable.",
+   "FNSPID is used under CC BY-NC 4.0 (non-commercial research only); article text is never shown.",
+   "No live data source is licensed, so there is no live forecasting mode; the 20:00 cutoff is provisional.",
+   "Bar finalisation and corporate actions are not independently verified; gap targets are voided at data seams.",
+   "One two-year, high-volatility test window, now spent. Any further change is a new experiment needing unseen data.",
+   "Many method decisions were made by delegation; they are binding for this study and recorded in the decision log."
+  ].forEach(t => lim.appendChild(h0("li", "", t)));
+  root.appendChild(lim);
+  root.appendChild(h0("h2", "", "Provenance"));
+  const m = D.meta;
+  root.appendChild(h0("p", "lede small", `Built ${m.generated_utc} from branch ${m.branch} at ${m.head}. Evaluation code version ${String(m.code_version).slice(0, 12)}…. Evidence: ${m.evidence}. Every number on this page is copied from the files below; nothing is recomputed in the browser beyond counting verdicts.`));
+  tableCard(root, { wide: true, title: "Source files and their SHA-256 at build time", cols: [{ label: "File", key: "f" }, { label: "SHA-256", get: r => { const c = h0("code", "", r.h.length === 64 ? r.h.slice(0, 16) + "…" : r.h); c.title = r.h; return c; } }],
+    rows: Object.entries(D.sources).map(([f, hh]) => ({ f, h: hh })) });
+  root.appendChild(h0("h2", "", "Rebuild this page"));
+  root.appendChild(h0("pre", "", ".venv\\Scripts\\python scripts/report/build_results_dashboard.py\n# writes reports/dashboard/marketpulse_results.html (refuses unless the joint unlock is logged)"));
+};
+
+function h0(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+// ------------------------------------------------------------------ shell
+const main = document.getElementById("main"), tabs = document.getElementById("tabs"), built = {};
+document.getElementById("hdr-meta").textContent = `Test window 2022–2023 · unlocked once on ${String(D.meta.unlock.utc).slice(0, 10)} · built from ${D.meta.head}`;
+document.getElementById("foot").textContent = "Historical research on FNSPID data (CC BY-NC 4.0). Not a forecast, not trading advice. Range and gap are always shown separately. Full write-up: docs/FINAL_REPORT.md.";
+SECTIONS.forEach(([id, label]) => {
+  const b = h("button", { role: "tab", id: "tab-" + id, "aria-controls": "view-" + id, "aria-selected": "false", type: "button" }, label);
+  b.addEventListener("click", () => { location.hash = id; });
+  tabs.appendChild(b);
+  const sec = h("section", { class: "view", id: "view-" + id, role: "tabpanel", "aria-labelledby": "tab-" + id }); sec.hidden = true; main.appendChild(sec);
+});
+function renderSection(id) { (REG[id] || []).forEach(f => f()); }
+function show(id) {
+  if (!BUILD[id]) id = "overview";
+  SECTIONS.forEach(([s]) => { document.getElementById("view-" + s).hidden = s !== id; document.getElementById("tab-" + s).setAttribute("aria-selected", String(s === id)); });
+  if (!built[id]) { BUILD[id](document.getElementById("view-" + id), id); built[id] = true; }
+  CURRENT = id; hideTip(); renderSection(id);
+}
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => renderSection(CURRENT), 120); });
+const THEMES = ["auto", "light", "dark"]; let theme = 0;
+document.getElementById("theme-btn").addEventListener("click", e => {
+  theme = (theme + 1) % 3; const t = THEMES[theme];
+  if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+  e.currentTarget.textContent = "Theme: " + t; renderSection(CURRENT);
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => renderSection(CURRENT));
+window.addEventListener("beforeprint", () => { SECTIONS.forEach(([s]) => { if (!built[s]) { BUILD[s](document.getElementById("view-" + s), s); built[s] = true; } document.getElementById("view-" + s).hidden = false; }); SECTIONS.forEach(([s]) => renderSection(s)); });
+show(location.hash.slice(1) || "overview");
+</script>
+</body>
+</html>
