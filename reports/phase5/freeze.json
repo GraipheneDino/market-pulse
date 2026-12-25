@@ -1,0 +1,401 @@
+{
+ "code_version": "897137aafbdbece95792a529d3446162d3e8abe808ba4e9d8c4f23b67ad942ac",
+ "config_sha256": "6c53b4601beccb743ee6b1700f7a65d7e1373a612be7eb2e4e05a3b3ddc95558",
+ "evidence_status": "REAL - FNSPID Track R universe v2, non-commercial research (see docs/PHASE_5_GATE_DECISION.md)",
+ "frozen_utc": "2026-12-25T10:51:50Z",
+ "phase": "5",
+ "phase3_lineage_sha256": "49d0815103175edefa45fe91a06c3d94067aa242fea179867127fb0ddc1e5a44",
+ "phase4_run_content_sha256": "bce2471f24df6d9ea890a297c7e3159444d843919d58d2721080baa8920adf46",
+ "prediction_hashes": {
+  "final_fit": "da2569bc33af8e618a3173e8f086609b2aa100864c60dc71a3ae73183916283e",
+  "permutation_importance": "c8f0fe24fbb49e441857bed914cf1c145e2058d9304c187b7f51f5c06e33b449",
+  "predictions/GAP_CONT": "b2ddee4e6f3edb5437b367940333cefe16d22789ff051c0ece6725531c23a12d",
+  "predictions/GAP_EVENT": "859cc76c62554a3dfb4f01d91927d1c0915f8bf621f50522cb648ad0fce2131b",
+  "predictions/RANGE_CONT": "431c2e1a653caccda16649733807eb40ce9afd758bd9a7b3b7a523d54d41462b",
+  "predictions/RANGE_EVENT": "14e310857b51ed192d2bf65cf24abb30ddf557426ef526edc3c390e47b17f849"
+ },
+ "preregistration": "experiments/preregistrations/phase5_v1.md",
+ "preregistration_sha256": "e56b82698309138efd4f12e8e6d68c913eb388a2b8234c64ea5fad3efb3230be",
+ "regime_cutpoints": {
+  "fit_dates": 2262,
+  "fit_partition": "train",
+  "q33": 0.017365027665462416,
+  "q67": 0.020686748629331942,
+  "variable": "cross-sectional median of range_log_mean_20 at the origin"
+ },
+ "selection": {
+  "GAP_CONT": {
+   "candidates": {
+    "M1_F1": {
+     "config_id": "lam=1",
+     "feature_set": "F1",
+     "median_best_iteration": null,
+     "model": "M1",
+     "n_folds": 5,
+     "score": 2.3412843896351283e+104,
+     "task": "GAP_CONT",
+     "val_loss": 0.007146164116393499
+    },
+    "M1_F2": {
+     "config_id": "lam=1",
+     "feature_set": "F2",
+     "median_best_iteration": null,
+     "model": "M1",
+     "n_folds": 5,
+     "score": 1.221638248513266e+82,
+     "task": "GAP_CONT",
+     "val_loss": 0.007187457847941583
+    },
+    "M2_F2": {
+     "config_id": "g07",
+     "feature_set": "F2",
+     "median_best_iteration": 322.0,
+     "model": "M2",
+     "n_folds": 5,
+     "score": 0.0065765964070564915,
+     "task": "GAP_CONT",
+     "val_loss": 0.006598305509096517
+    }
+   },
+   "selected": "M2_F2"
+  },
+  "GAP_EVENT": {
+   "candidates": {
+    "M1_F1": {
+     "config_id": "lam=0.01",
+     "feature_set": "F1",
+     "median_best_iteration": null,
+     "model": "M1",
+     "n_folds": 5,
+     "score": 0.10105349858033483,
+     "task": "GAP_EVENT",
+     "val_loss": 0.11294051807753103
+    },
+    "M1_F2": {
+     "config_id": "lam=0.01",
+     "feature_set": "F2",
+     "median_best_iteration": null,
+     "model": "M1",
+     "n_folds": 5,
+     "score": 0.10008955620035406,
+     "task": "GAP_EVENT",
+     "val_loss": 0.11219275853380012
+    },
+    "M2_F2": {
+     "config_id": "g06",
+     "feature_set": "F2",
+     "median_best_iteration": 256.0,
+     "model": "M2",
+     "n_folds": 5,
+     "score": 0.09770591655535055,
+     "task": "GAP_EVENT",
+     "val_loss": 0.10841811221369008
+    }
+   },
+   "selected": "M2_F2"
+  },
+  "RANGE_CONT": {
+   "candidates": {
+    "M1_F1": {
+     "config_id": "lam=0.01",
+     "feature_set": "F1",
+     "median_best_iteration": null,
+     "model": "M1",
+     "n_folds": 5,
+     "score": 0.008284079833532205,
+     "task": "RANGE_CONT",
+     "val_loss": 0.010527676819996506
+    },
+    "M1_F2": {
+     "config_id": "lam=0.1",
+     "feature_set": "F2",
+     "median_best_iteration": null,
+     "model": "M1",
+     "n_folds": 5,
+     "score": 0.007975059713166071,
+     "task": "RANGE_CONT",
+     "val_loss": 0.009808967158459823
+    },
+    "M2_F2": {
+     "config_id": "g02",
+     "feature_set": "F2",
+     "median_best_iteration": 83.0,
+     "model": "M2",
+     "n_folds": 5,
+     "score": 0.007302552340054916,
+     "task": "RANGE_CONT",
+     "val_loss": 0.008958380027027077
+    }
+   },
+   "selected": "M2_F2"
+  },
+  "RANGE_EVENT": {
+   "candidates": {
+    "M1_F1": {
+     "config_id": "lam=0.001",
+     "feature_set": "F1",
+     "median_best_iteration": null,
+     "model": "M1",
+     "n_folds": 5,
+     "score": 0.08949318803683284,
+     "task": "RANGE_EVENT",
+     "val_loss": 0.06927711699239868
+    },
+    "M1_F2": {
+     "config_id": "lam=0.001",
+     "feature_set": "F2",
+     "median_best_iteration": null,
+     "model": "M1",
+     "n_folds": 5,
+     "score": 0.08936625895652774,
+     "task": "RANGE_EVENT",
+     "val_loss": 0.06952963979265199
+    },
+    "M2_F2": {
+     "config_id": "g00",
+     "feature_set": "F2",
+     "median_best_iteration": 177.0,
+     "model": "M2",
+     "n_folds": 5,
+     "score": 0.0889851017311621,
+     "task": "RANGE_EVENT",
+     "val_loss": 0.07170063257422402
+    }
+   },
+   "selected": "M2_F2"
+  }
+ },
+ "source_revision": {
+  "dirty": false,
+  "revision": "cac02b0ac6c83f96d614489c6251738855a264eb"
+ },
+ "tasks": {
+  "GAP_CONT": {
+   "precision_rule": {
+    "delta": 0.02,
+    "equivalence_attainable": false,
+    "validation_ci95_half_width_rel": 0.026924235034645746
+   },
+   "primary_reference": "C2_median_20",
+   "selected": "M2_F2",
+   "validation_metrics": [
+    {
+     "loss": 0.008978554341830765,
+     "model": "C0_persistence",
+     "partition": "validation",
+     "rows": 73579,
+     "task": "GAP_CONT"
+    },
+    {
+     "loss": 0.006896355844870891,
+     "model": "C2_median_20",
+     "partition": "validation",
+     "rows": 74008,
+     "task": "GAP_CONT"
+    },
+    {
+     "loss": 0.007146164116393499,
+     "model": "M1_F1",
+     "partition": "validation",
+     "rows": 74008,
+     "task": "GAP_CONT"
+    },
+    {
+     "loss": 0.007187457847941583,
+     "model": "M1_F2",
+     "partition": "validation",
+     "rows": 74008,
+     "task": "GAP_CONT"
+    },
+    {
+     "loss": 0.006611733509589532,
+     "model": "M2_F2",
+     "partition": "validation",
+     "rows": 74008,
+     "task": "GAP_CONT"
+    }
+   ],
+   "validation_primary_comparison": {
+    "boot_ci95_hi": 0.0005099718238509407,
+    "boot_ci95_lo": 0.00013861361255122713,
+    "dates": 374,
+    "loss_model": 0.006611733509589532,
+    "loss_reference": 0.00689635584487089,
+    "rel_improvement": 0.04182236775109621,
+    "rows": 74008
+   }
+  },
+  "GAP_EVENT": {
+   "precision_rule": {
+    "delta": 0.02,
+    "equivalence_attainable": false,
+    "validation_ci95_half_width_rel": 0.12353499176567712
+   },
+   "primary_reference": "E1_logistic",
+   "selected": "M2_F2",
+   "validation_metrics": [
+    {
+     "loss": 0.13171277453164282,
+     "model": "E0_smoothed",
+     "partition": "validation",
+     "rows": 74008,
+     "task": "GAP_EVENT"
+    },
+    {
+     "loss": 0.12199245182839806,
+     "model": "E1_logistic",
+     "partition": "validation",
+     "rows": 74008,
+     "task": "GAP_EVENT"
+    },
+    {
+     "loss": 0.11294051807753103,
+     "model": "M1_F1",
+     "partition": "validation",
+     "rows": 74008,
+     "task": "GAP_EVENT"
+    },
+    {
+     "loss": 0.11219275853380012,
+     "model": "M1_F2",
+     "partition": "validation",
+     "rows": 74008,
+     "task": "GAP_EVENT"
+    },
+    {
+     "loss": 0.10848331388514013,
+     "model": "M2_F2",
+     "partition": "validation",
+     "rows": 74008,
+     "task": "GAP_EVENT"
+    }
+   ],
+   "validation_primary_comparison": {
+    "boot_ci95_hi": 0.03202403644917625,
+    "boot_ci95_lo": 0.0018833633849844181,
+    "dates": 374,
+    "loss_model": 0.10848331388514014,
+    "loss_reference": 0.12199245182839806,
+    "rel_improvement": 0.11166865615583109,
+    "rows": 74008
+   }
+  },
+  "RANGE_CONT": {
+   "precision_rule": {
+    "delta": 0.02,
+    "equivalence_attainable": false,
+    "validation_ci95_half_width_rel": 0.08158165793826398
+   },
+   "primary_reference": "C3_ewma_5",
+   "selected": "M2_F2",
+   "validation_metrics": [
+    {
+     "loss": 0.010321530254712767,
+     "model": "C0_persistence",
+     "partition": "validation",
+     "rows": 74374,
+     "task": "RANGE_CONT"
+    },
+    {
+     "loss": 0.008923140623869267,
+     "model": "C3_ewma_5",
+     "partition": "validation",
+     "rows": 74374,
+     "task": "RANGE_CONT"
+    },
+    {
+     "loss": 0.008972748746365146,
+     "model": "C4_har_inspired",
+     "partition": "validation",
+     "rows": 74374,
+     "task": "RANGE_CONT"
+    },
+    {
+     "loss": 0.010527676819996506,
+     "model": "M1_F1",
+     "partition": "validation",
+     "rows": 74374,
+     "task": "RANGE_CONT"
+    },
+    {
+     "loss": 0.009808967158459823,
+     "model": "M1_F2",
+     "partition": "validation",
+     "rows": 74374,
+     "task": "RANGE_CONT"
+    },
+    {
+     "loss": 0.008980637087383538,
+     "model": "M2_F2",
+     "partition": "validation",
+     "rows": 74374,
+     "task": "RANGE_CONT"
+    }
+   ],
+   "validation_primary_comparison": {
+    "boot_ci95_hi": 0.0004856288658152816,
+    "boot_ci95_lo": -0.0009703003464077784,
+    "dates": 376,
+    "loss_model": 0.00898063708738354,
+    "loss_reference": 0.008923140623869267,
+    "rel_improvement": -0.006794174916234087,
+    "rows": 74374
+   }
+  },
+  "RANGE_EVENT": {
+   "precision_rule": {
+    "delta": 0.02,
+    "equivalence_attainable": false,
+    "validation_ci95_half_width_rel": 0.05895989202170178
+   },
+   "primary_reference": "E1_logistic",
+   "selected": "M2_F2",
+   "validation_metrics": [
+    {
+     "loss": 0.11778540673250054,
+     "model": "E0_smoothed",
+     "partition": "validation",
+     "rows": 74374,
+     "task": "RANGE_EVENT"
+    },
+    {
+     "loss": 0.06866904203716916,
+     "model": "E1_logistic",
+     "partition": "validation",
+     "rows": 74374,
+     "task": "RANGE_EVENT"
+    },
+    {
+     "loss": 0.06927711699239868,
+     "model": "M1_F1",
+     "partition": "validation",
+     "rows": 74374,
+     "task": "RANGE_EVENT"
+    },
+    {
+     "loss": 0.06952963979265199,
+     "model": "M1_F2",
+     "partition": "validation",
+     "rows": 74374,
+     "task": "RANGE_EVENT"
+    },
+    {
+     "loss": 0.07188616118463642,
+     "model": "M2_F2",
+     "partition": "validation",
+     "rows": 74374,
+     "task": "RANGE_EVENT"
+    }
+   ],
+   "validation_primary_comparison": {
+    "boot_ci95_hi": 0.0009018995165728578,
+    "boot_ci95_lo": -0.0071955390909175295,
+    "dates": 376,
+    "loss_model": 0.07188616118463642,
+    "loss_reference": 0.06866904203716916,
+    "rel_improvement": -0.046848915227463754,
+    "rows": 74374
+   }
+  }
+ }
+}
