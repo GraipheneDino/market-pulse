@@ -1,0 +1,35 @@
+{
+ "code_version": "897137aafbdbece95792a529d3446162d3e8abe808ba4e9d8c4f23b67ad942ac",
+ "evidence_status": "REAL - FNSPID Track R universe v2, non-commercial research (see docs/PHASE_7_GATE_DECISION.md)",
+ "freeze_sha256": "3696f371a94ba914ea34df16fd8ecafc67c7021f4c6a6b9dfda22d4b2d84740e",
+ "output_hashes": {
+  "calibration_drift": "bdd81e51678170490e1379ecc67a04a2798997ea078693159e5120c01dc60302",
+  "calibration_metrics": "d5cd2c770999faa03a6a9f1bf950a146636d153f6c71714bfe5b55062248a48b",
+  "error_drift": "ea442a8a89d50b4d99c52062a423bf6fbbbc2d7035162e907918ab41f888c687",
+  "feature_drift": "3c076315a69e720808d870a05fd70567b01af506b1a41d237b04b83b174678e3",
+  "feature_drift_top": "2c0730d3abaf3fd8da3b1dc334afefc37ae4ff805040090be9d0efda83c2f373",
+  "interval_metrics": "696f95d0a5bd1941119b5e3a2a01ff770dc2dda674c815e8d9f3df4aa8268ab3",
+  "news_coverage_drift": "bd49b41026e6ccf53d6d9fcc77ae7d8572cc1ec290c81b930ca120c23872c461",
+  "primary": "06d8ccb01d4284e5f3297a2ac695d1a8ff2d120220c85a00deaf24dc5d01e109",
+  "reliability": "8cddf2aa23bd955af62082b4fce9164355b6f7a0b1e76d6607fbd1bdfd1b8a34",
+  "results": "4c512b36503844b2f6ad6a1ee5cc1d65172d2a88e2579339d1a21b18c58217c9",
+  "slices_events": "a3b2942a93fd28baf22f076a8e40ea7605a30b2e1236112d7f1e4a61cf6da96a",
+  "slices_intervals": "873b5016bec15be1b762239305fd4e8d0124f6f80fc6db0e0437440e140486d7",
+  "target_drift": "6682dd0885764f500a517d78b8d04dd3ee5872fb80476ae233ed835032fcb0ca"
+ },
+ "source_revision": {
+  "dirty": false,
+  "revision": "38ccff04d9bf26994ab8111121df73f14840af96"
+ },
+ "stage": "evaluate",
+ "unlock": {
+  "dirty": false,
+  "phase": "7",
+  "preregistration": "experiments/preregistrations/phase7_v1.md",
+  "preregistration_commit": "e401753ea8869b253127ce7fe8ec8703c0c6fc5d",
+  "preregistration_sha256": "74ecc4afb63608c6a35b38a22b1915b488392deef8ec0c566839b1cea19de348",
+  "purpose": "joint test unlock for Phases 5-7 (D-052)",
+  "revision": "0d639900a07fe13e1559f70a91b417f31a5ad243",
+  "utc": "2026-12-25T10:56:13+00:00"
+ }
+}
