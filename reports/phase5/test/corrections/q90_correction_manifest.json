@@ -1,0 +1,36 @@
+{
+ "code_version": "ca8f432e6e10f3eed2e56f231f580d4747c1981d7f969168ec0a67926e637c65",
+ "config_sha256": "6c53b4601beccb743ee6b1700f7a65d7e1373a612be7eb2e4e05a3b3ddc95558",
+ "decision": "D-057",
+ "dependencies": {
+  "lightgbm": "4.7.0",
+  "numpy": "2.4.6",
+  "polars": "2.2.0",
+  "python": "3.11.9"
+ },
+ "evidence_status": "REAL - FNSPID Track R universe v2, non-commercial research (see docs/PHASE_5_GATE_DECISION.md)",
+ "freeze_sha256": "ae57ed012a3322939f3c821a63bcdb0ff9f2749c51bf5f58d60d272ce797d562",
+ "label": "POST-UNLOCK CORRECTION D-057 (reporting defect fix; no model, prediction or primary result changed)",
+ "output_hashes": {
+  "q90_corrected": "7f34aaf277a97405a709e5cfb3b30a1ee9471f8d88a0926892edbb5d9a115bff"
+ },
+ "phase3_lineage_sha256": "49d0815103175edefa45fe91a06c3d94067aa242fea179867127fb0ddc1e5a44",
+ "preregistration": "experiments/preregistrations/phase5_v1.md",
+ "source_revision": {
+  "dirty": false,
+  "revision": "0ce34a6545520eb9091645a9de931bd7c8532212"
+ },
+ "split_sha256": "21045f6e9e6716543c1fd3892bea092ece49b14d2e0ca88be003063cdc3c7b85",
+ "stage": "post_unlock_correction",
+ "superseded_output": "reports/phase5/test/q90.csv (kept unchanged)",
+ "unlock": {
+  "dirty": false,
+  "phase": "5",
+  "preregistration": "experiments/preregistrations/phase5_v1.md",
+  "preregistration_commit": "d6fcfaa2471941b30d459c1d4ce5495d29bd1a62",
+  "preregistration_sha256": "e56b82698309138efd4f12e8e6d68c913eb388a2b8234c64ea5fad3efb3230be",
+  "purpose": "joint test unlock for Phases 5-7 (D-052)",
+  "revision": "0d639900a07fe13e1559f70a91b417f31a5ad243",
+  "utc": "2026-12-25T10:56:13+00:00"
+ }
+}
