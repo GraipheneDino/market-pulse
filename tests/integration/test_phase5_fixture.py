@@ -46,6 +46,16 @@ def test_fixture_pipeline_outputs_and_stamp(runs: tuple[dict, dict, Path]) -> No
     freeze = json.loads((out / "reports" / "freeze.json").read_text(encoding="utf-8"))
     assert {"precision_rule", "validation_primary_comparison"} <= set(freeze["tasks"]["GAP_CONT"])
     assert freeze["regime_cutpoints"]["fit_partition"] == "train"
+    q90 = pl.read_csv(out / "reports" / "test" / "q90.csv")          # D-057: never Q0 against itself
+    assert (q90["model"] != q90["reference"]).all()
+    assert not any(m.startswith("Q0") for m in q90["model"].to_list())
+
+
+def test_ml_q90_model_excludes_q0() -> None:
+    from marketpulse.ml.phase5 import ml_q90_model
+    assert ml_q90_model(["C3_ewma_5", "M2_F2", "M2_F2_q90", "Q0_trailing252_q90"]) == "M2_F2_q90"
+    assert ml_q90_model(["Q0_trailing252_q90", "M2_F2_q90"]) == "M2_F2_q90"
+    assert ml_q90_model(["Q0_trailing252_q90", "M2_F2"]) is None
 
 
 def test_fixture_runs_are_deterministic(runs: tuple[dict, dict, Path]) -> None:

@@ -304,6 +304,11 @@ def labelled(frame: pl.DataFrame, task: Task) -> pl.DataFrame:
                         pl.col("range_log_mean_20").alias("_regime_input"))
 
 
+def ml_q90_model(models: list[str]) -> str | None:
+    """The ML q90 model (e.g. M2_F2_q90). Q0_trailing252_q90 also ends in "_q90" and must be excluded (D-057)."""
+    return next((m for m in sorted(models) if m.endswith("_q90") and not m.startswith("Q0")), None)
+
+
 def all_predictions(spec: Spec, task: Task, ml: pl.DataFrame, refs: list[str]) -> pl.DataFrame:
     r = reference_predictions(spec, task, refs)
     parts = [ml.select("sample_id", "model", "value").with_columns(reason=pl.lit(None, pl.Utf8)),
@@ -404,6 +409,21 @@ def regime_cutpoints(spec: Spec, feats: pl.DataFrame) -> dict[str, Any]:
 
 
 # ----------------------------------------------------------------------------- evaluation
+def q90_comparison(preds: pl.DataFrame, test: pl.DataFrame, sel: str, boot: dict[str, Any]) -> dict[str, Any] | None:
+    """Pre-registered secondary: ML q90 vs Q0 (pinball 0.9, DM and bootstrap), coverage, mean width q90 - q50."""
+    qn = ml_q90_model(preds["model"].unique().to_list())
+    if not qn:
+        return None
+    jq = paired(preds, test, qn, "Q0_trailing252_q90", "pinball90")
+    q90 = {"model": qn, "reference": "Q0_trailing252_q90", **compare(jq, boot, None, None),
+           "coverage_model": IV.coverage(jq["y"].to_numpy(), jq["va"].to_numpy()),
+           "coverage_reference": IV.coverage(jq["y"].to_numpy(), jq["vb"].to_numpy())}
+    q50 = preds.filter(pl.col("model") == sel).select("sample_id", pl.col("value").alias("q50"))
+    w = jq.join(q50, on="sample_id")
+    q90["mean_width_q90_minus_q50"] = float((w["va"] - w["q50"]).mean()) if w.height else None
+    return q90
+
+
 def evaluate_task(spec: Spec, task: Task, frame: pl.DataFrame, ml: pl.DataFrame, freeze: dict[str, Any],
                   cut: dict[str, Any]) -> dict[str, Any]:
     ev = spec.cfg["evaluation"]
@@ -442,17 +462,7 @@ def evaluate_task(spec: Spec, task: Task, frame: pl.DataFrame, ml: pl.DataFrame,
         if cand != sel:
             secondary.append({"model": cand, "reference": refs_cfg["primary"],
                               **compare(paired(preds, test, cand, refs_cfg["primary"], kind), boot, None, None)})
-    q90 = None
-    if kind == "continuous":
-        qn = next((m for m in preds["model"].unique().to_list() if m.endswith("_q90")), None)
-        if qn:
-            jq = paired(preds, test, qn, "Q0_trailing252_q90", "pinball90")
-            q90 = {"model": qn, "reference": "Q0_trailing252_q90", **compare(jq, boot, None, None),
-                   "coverage_model": IV.coverage(jq["y"].to_numpy(), jq["va"].to_numpy()),
-                   "coverage_reference": IV.coverage(jq["y"].to_numpy(), jq["vb"].to_numpy())}
-            q50 = preds.filter(pl.col("model") == sel).select("sample_id", pl.col("value").alias("q50"))
-            w = jq.join(q50, on="sample_id")
-            q90["mean_width_q90_minus_q50"] = float((w["va"] - w["q50"]).mean()) if w.height else None
+    q90 = q90_comparison(preds, test, sel, boot) if kind == "continuous" else None
     # slices of the primary pair: regime and year
     jp = paired(preds, test, sel, refs_cfg["primary"], kind)
     daily = RG.daily_regime_variable(rows_all.select("forecast_origin_session", "partition",
