@@ -1,0 +1,27 @@
+{
+ "code_version": "897137aafbdbece95792a529d3446162d3e8abe808ba4e9d8c4f23b67ad942ac",
+ "evidence_status": "REAL - FNSPID Track R universe v2, date-only lagged news (CONDITIONAL), non-commercial research",
+ "freeze_sha256": "31a93d35f697da172246822d4e9fb138e198ee1b5e52aafea8a277c4b7927493",
+ "output_hashes": {
+  "metrics": "7f9fc2367579291560e33ebf2f7c022b705264c94688f994adf53a5a83f54fa4",
+  "primary": "556ee33d90d7872044c004c7bd19fb4907470b8babe03c203699d722e83d5378",
+  "results": "22ae04688b045edd866e438628daeb1eb0d0da71454d6aa135311ae83f194366",
+  "secondary": "35babef6f1754671753022037cb6b94a0cc03c16c4228b020e085ed42b1d75ba",
+  "slices": "728998caafbe03ecc0c8b79f47665b42f34013bc1d21b1cddb3c14e09f558225"
+ },
+ "source_revision": {
+  "dirty": false,
+  "revision": "e0090d4edd8de3523bc4f4a113d48833962ce7b7"
+ },
+ "stage": "evaluate",
+ "unlock": {
+  "dirty": false,
+  "phase": "6",
+  "preregistration": "experiments/preregistrations/phase6_v1.md",
+  "preregistration_commit": "753ab27ca85f54f98e72a3b420d12e7e7a36a408",
+  "preregistration_sha256": "f48c4dbf2679beb417798e5e2fab9098a9e195d0f424197a27c954ae19f44536",
+  "purpose": "joint test unlock for Phases 5-7 (D-052)",
+  "revision": "0d639900a07fe13e1559f70a91b417f31a5ad243",
+  "utc": "2026-12-25T10:56:13+00:00"
+ }
+}
