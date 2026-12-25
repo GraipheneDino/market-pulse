@@ -24,7 +24,7 @@
 7. [Phase 2: canonical tables and the research universe](#7-phase-2-canonical-tables-and-the-research-universe)
 8. [Phase 3: the forecasting dataset](#8-phase-3-the-forecasting-dataset)
 9. [Phase 4: statistical baselines](#9-phase-4-statistical-baselines)
-10. [Phase 5 (planned): market-only machine learning](#10-phase-5-planned-market-only-machine-learning)
+10. [Phases 5–7: ML, news value and reliability (done)](#10-phases-57-ml-news-value-and-reliability-done)
 11. [Phase 8a: the dashboard and API](#11-phase-8a-the-dashboard-and-api)
 12. [Leakage prevention, lineage and reproducibility](#12-leakage-prevention-lineage-and-reproducibility)
 13. [A single forecast traced end to end](#13-a-single-forecast-traced-end-to-end)
@@ -585,16 +585,21 @@ Every output carries an `evidence_status` stamp. Model cards are in [docs/phase4
 
 ---
 
-## 10. Phase 5 (planned): market-only machine learning
+## 10. Phases 5–7: ML, news value and reliability (done)
 
-[PHASE_5_SPECIFICATION.md](PHASE_5_SPECIFICATION.md) is PROPOSED, not yet accepted. In brief:
+Specifications: [PHASE_5_SPECIFICATION.md](PHASE_5_SPECIFICATION.md) v1.1, [PHASE_6_SPECIFICATION.md](PHASE_6_SPECIFICATION.md) and [PHASE_7_SPECIFICATION.md](PHASE_7_SPECIFICATION.md), all ACCEPTED by delegation. Results: the three gate documents and [FINAL_REPORT.md](FINAL_REPORT.md).
 
-- **Question:** does a market-only ML model beat the **strongest** baseline (not persistence) on the locked 2022–2023 test window?
-- **References**, chosen on validation only: range C3 EWMA-5 (C4 as co-reference), gap C2 median-20, events E1.
-- **Candidates:** regularised linear models (M1), LightGBM (M2, primary), optionally XGBoost and random forest.
-- **Selection:** rolling-origin folds inside train plus the frozen validation fold; at most 30 random configurations per model × task × feature set; seed 20261217.
-- **Test access:** exactly once, through `mp5.py evaluate --unlock-test`, logged to `reports/phase5/test_access_log.jsonl` with time, revision and pre-registration hash. That log entry is also what unlocks the dashboard's hidden test window (§11.5).
-- **Entry gates** include owner decisions on D-014v2 and D-046, a clean committed revision, and a committed pre-registration.
+- **Phase 5:** M1 (ridge / logistic, NumPy) and M2 (LightGBM) on feature sets F1 and F2. Selection used rolling-origin folds plus VAL, with no test rows; it chose M2_F2 for every task. The model is compared with the validation-chosen references C3, C2 and E1.
+- **Phase 6:**
+  - A = the frozen Phase 5 model; B = news + calendar; C = A + 13 N1 news-activity features.
+  - B and C use the same learner as A.
+  - P1–P4 test C vs A with Holm and TOST at δ = 2%.
+- **Phase 7:**
+  - Static Platt and isotonic calibration, plus a split-conformal q90 offset, all fitted on the calibration partition.
+  - Online arms: online Platt and ACI.
+  - H5 (online vs static) and H4 (high vs other regime), plus shift reports.
+- **Test access:** once, jointly for the three phases (D-052), through `scripts/research/unlock_test.py`. It was used on 2026-12-25 and logged to `reports/phase5/test_access_log.jsonl`. That entry also permits the dashboard's test window (§11.5).
+- **Pipeline:** `mp5.py precheck` → `select` → `scripts/research/run_to_freeze.py` → `unlock_test.py`. Each stage commits its outputs, so every manifest records `dirty: false`.
 
 ---
 
@@ -1132,6 +1137,16 @@ All numbers are real-data results on universe v1, from [PHASE_4_GATE_DECISION.md
 
 **What this means:** simple adaptive baselines beat "same as yesterday" by roughly 18–29%. Range is more predictable than gap. The validation-best models are the comparison targets for Phase 5. No result yet says anything about news.
 
+### 23.1 Final results, Phases 5–7 (universe v2, test 2022–2023)
+
+Full tables and sources: [FINAL_REPORT.md](FINAL_REPORT.md).
+
+| Question | Result |
+|---|---|
+| ML vs strongest validation-chosen baseline | Range size +3.6%, gap size +3.0%, gap event +3.8% (all improvements); range event −1.8% (inconclusive). The ML model is 1.9% worse than C4 on range size. |
+| News (date-only, lagged) on top of market data | No value: P2–P4 equivalent within ±2%; P1 (range size) −0.26%. Verified-time news is not testable. |
+| Calibration (H4, H5) | Both null after Holm. Static Platt helps range events and hurts gap events. ACI q90 coverage is 0.902 / 0.904. |
+
 ## 24. Limitations
 
 1. **Survivorship bias.** The v1 universe excludes companies no longer in today's EDGAR map. Results describe large, liquid US operating companies that still file with the SEC, not the whole historical market.
@@ -1147,14 +1162,14 @@ All numbers are real-data results on universe v1, from [PHASE_4_GATE_DECISION.md
 
 ## 25. Open decisions and next steps
 
+D-014v2, D-046 and the Phase 5–7 specifications were accepted by delegation, and the clean Phase 4 rerun is done. The research programme is complete, and the test window is spent.
+
 | Item | Owner action |
 |---|---|
-| D-014v2 deny-list universe | Accept or reject; if accepted, rebuild Phases 2–4 (§20.6) |
-| D-046 precision rule for equivalence claims | Accept or reject |
-| Phase 5 specification | Accept, amend or reject |
-| Clean Phase 4 rerun | Run `mp4.py run` on a committed tree; expect identical metrics and `dirty: false` |
 | D-003 cutoff, D-022 live providers, D-035 Massive training | Need provider credentials, latency measurements and written licence answers |
 | D-002 Phase 0 documents | Recover or formally retire `docs/phase-0/` |
+| New experiments (`*_v2`) | Verified-time news, content features, C4 as the range reference, a survivorship-free universe; each needs unseen data ([FINAL_REPORT.md](FINAL_REPORT.md) §10) |
+| Optional product work | Phase 8 full dashboard (the test window may now be shown) and Phase 9 local Docker |
 
 ## 26. Known stale statements in other documents
 

@@ -4,19 +4,29 @@ A research platform that forecasts **next-session intraday range risk** and **ov
 
 MarketPulse is a risk-forecasting and research project. It does not predict stock direction, issue trading signals or give investment advice.
 
-## Status (2026-12-17)
+## Status (2026-12-25): research complete
 
 | Phase | State |
 |---|---|
 | 0 Specification | Pilot adopted; its supporting `docs/phase-0/` files are **missing** (D-002) |
 | 1 Data feasibility | **CONDITIONAL GO**, historical research only. See [DATA_SOURCE_DECISION_LOG.md](reports/DATA_SOURCE_DECISION_LOG.md) |
-| 2 Data engineering | **CONDITIONAL GO**: canonical FNSPID tables, 388-issue liquid-equity universe 2010–2023. See [PHASE_2_GATE_DECISION.md](docs/PHASE_2_GATE_DECISION.md) |
-| 3 Dataset construction | **CONDITIONAL GO**: 697,107 real samples; market-only and date-lagged news views. See [PHASE_3_GATE_DECISION.md](docs/PHASE_3_GATE_DECISION.md) |
-| 4 Statistical baselines | Run on real data (C0–C4, E0–E1). See [PHASE_4_GATE_DECISION.md](docs/PHASE_4_GATE_DECISION.md) |
-| 5–7 ML models, news value, calibration | Not started ([Phase 5 specification](docs/PHASE_5_SPECIFICATION.md) drafted) |
+| 2 Data engineering | **CONDITIONAL GO**: canonical FNSPID tables. Universe v1 (388 issues), then v2 (413 issues, D-014v2; primary from Phase 5). See [PHASE_2_GATE_DECISION.md](docs/PHASE_2_GATE_DECISION.md) |
+| 3 Dataset construction | **CONDITIONAL GO**: market-only and date-lagged news views; verified-time news NO-GO. See [PHASE_3_GATE_DECISION.md](docs/PHASE_3_GATE_DECISION.md) |
+| 4 Statistical baselines | C0–C4, E0–E1 on v1 and v2. See [PHASE_4_GATE_DECISION.md](docs/PHASE_4_GATE_DECISION.md), [PHASE_4_V2_GATE_NOTE.md](docs/PHASE_4_V2_GATE_NOTE.md) |
+| 5 Market-only ML | **CONDITIONAL GO**. See [PHASE_5_GATE_DECISION.md](docs/PHASE_5_GATE_DECISION.md) |
+| 6 News value | **CONDITIONAL GO** (date-lagged news: no value); verified-time news NO-GO. See [PHASE_6_GATE_DECISION.md](docs/PHASE_6_GATE_DECISION.md) |
+| 7 Reliability | **CONDITIONAL GO**; H4 and H5 null. See [PHASE_7_GATE_DECISION.md](docs/PHASE_7_GATE_DECISION.md) |
 | 8a Dashboard (early) | Historical-replay dashboard on the Phase 4 baselines, data visible through 2021-12-30. See [PHASE_8A_DASHBOARD.md](docs/PHASE_8A_DASHBOARD.md) |
+| 10 Final report | [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) |
 
-Phase 4 baseline results on real data exist (`reports/phase4/`). No ML model (Phase 5) has been trained, and the news-value question (Phase 6) is untested.
+**Results, in short** (2022–2023 test window, opened once for Phases 5–7, D-052):
+
+- **ML vs baselines.** LightGBM (M2_F2) beats the validation-chosen baselines on three tasks: gap size +3.0%, range size +3.6% and gap-event Brier +3.8%. Range events are inconclusive (−1.8%). On range size, it is 1.9% *worse* than the HAR-inspired baseline C4.
+- **News value.** Date-only FNSPID headline activity, lagged one session, adds **no** predictive value. Gap size and both event tasks are equivalent within ±2%, and range size is −0.26%. Timely news could not be tested.
+- **Calibration and intervals.**
+  - Static Platt helps range events (ECE 0.042 → 0.013) but hurts gap events.
+  - ACI q90 bounds reach coverage of 0.902 (range) and 0.904 (gap).
+  - The regime and online-updating hypotheses (H4, H5) are null after Holm.
 
 ## What it forecasts
 
@@ -79,6 +89,17 @@ Exit codes: 0 ok, 2 contract or config error, 3 BLOCKED, 4 check failed. All com
 .venv\Scripts\python scripts/phase4/mp4.py run --fixture   # synthetic fixture only; outputs stamped NOT performance evidence
 ```
 
+### Phases 5–7 (`scripts/phase5/mp5.py`, `phase6/mp6.py`, `phase7/mp7.py`)
+
+```powershell
+.venv\Scripts\python scripts/phase5/mp5.py precheck ; .venv\Scripts\python scripts/phase5/mp5.py select
+.venv\Scripts\python scripts/research/run_to_freeze.py      # P5 fit/freeze, P6 and P7 precheck/fit/freeze; commits each stage
+.venv\Scripts\python scripts/research/unlock_test.py --check  # the joint test unlock (D-052) is one-time and already used
+.venv\Scripts\python scripts/phase5/mp5.py fixture          # synthetic end-to-end run (also mp6.py / mp7.py fixture)
+```
+
+`evaluate` refuses to run without the logged unlock. Outputs are in `reports/phase5/`, `reports/phase6/` and `reports/phase7/`, with test results under `test/`.
+
 ### Dashboard (Phase 8a, historical replay)
 
 ```powershell
@@ -87,7 +108,7 @@ Exit codes: 0 ok, 2 contract or config error, 3 BLOCKED, 4 check failed. All com
 .venv\Scripts\python scripts/phase8/run_dashboard.py          # API 127.0.0.1:8765, UI http://127.0.0.1:8501
 ```
 
-Read-only FastAPI under `/api/v1` and a Streamlit UI that talks only to the API. Everything after 2021-12-30 is withheld until the Phase 5 test unlock (D-048). Owner-only, local use: the licences do not permit a public dashboard. Details: [PHASE_8A_DASHBOARD.md](docs/PHASE_8A_DASHBOARD.md).
+Read-only FastAPI under `/api/v1` and a Streamlit UI that talks only to the API. Everything after 2021-12-30 is withheld (D-048). The joint unlock is now logged, so `build_serving_store.py --unlock-test` may show it. Owner-only, local use: the licences do not permit a public dashboard. Details: [PHASE_8A_DASHBOARD.md](docs/PHASE_8A_DASHBOARD.md).
 
 ### Live project monitor
 
@@ -152,6 +173,9 @@ Details: [FNSPID_AUDIT_REPORT.md](reports/FNSPID_AUDIT_REPORT.md), [FNSPID_PRICE
 | [docs/PHASE_3_LEAKAGE_AUDIT.md](docs/PHASE_3_LEAKAGE_AUDIT.md) | Leakage controls and test evidence |
 | [docs/AGENT_SKILLS_README.md](docs/AGENT_SKILLS_README.md) | The earlier Codex skill pack |
 | [docs/PHASE_8A_DASHBOARD.md](docs/PHASE_8A_DASHBOARD.md) | Dashboard: running it, pages, API, visibility policy, limits |
+| [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md) | **Final research report**: results, limitations, reproducibility |
+| [docs/PHASE_5_GATE_DECISION.md](docs/PHASE_5_GATE_DECISION.md), [6](docs/PHASE_6_GATE_DECISION.md), [7](docs/PHASE_7_GATE_DECISION.md) | Gate decisions for ML, news value and reliability |
+| [docs/PROJECT_TODO.md](docs/PROJECT_TODO.md) | What is done and what remains |
 | [CLAUDE.md](CLAUDE.md) | Project instructions for Claude Code |
 
 ## Licensing and data use
@@ -160,7 +184,8 @@ FNSPID is treated as CC BY-NC 4.0 (non-commercial; its sources conflict, D-025).
 
 ## Next steps
 
-1. Owner decisions: D-014v2 (deny-list universe), D-046 (precision rule), and the [Phase 5 specification](docs/PHASE_5_SPECIFICATION.md).
-2. Commit, then rerun `mp4.py run` on the clean revision (the published Phase 4 run recorded a dirty tree).
-3. If D-014v2 is accepted, rebuild Phases 2–4 and the serving store on the v2 universe.
-4. Phase 5: pre-register, then run market-only ML against the strongest baselines.
+The pre-registered research programme is finished, and the test window is spent. Further work is either a new, separately pre-registered experiment on unseen data or product work:
+
+1. Owner actions: a licensed live data provider (D-022), licence answers (D-035, D-025), the news-latency measurement (D-003), and pushing the branch.
+2. Product, optional: Phase 8 full dashboard on the frozen models (the test window may now be shown), and Phase 9 local Docker (Mode A).
+3. New experiments, `*_v2`: verified-time news, content features, C4 as the range reference, a survivorship-free universe. See [FINAL_REPORT.md §10](docs/FINAL_REPORT.md).

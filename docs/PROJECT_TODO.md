@@ -1,6 +1,6 @@
 # MarketPulse to-do list
 
-**Updated:** 2026-12-20. Phase plan: [07_IMPLEMENTATION_CHECKLIST.md](planning/07_IMPLEMENTATION_CHECKLIST.md). Methods: [05_RESEARCH_IMPLEMENTATION_PLAN.md](planning/05_RESEARCH_IMPLEMENTATION_PLAN.md). Live view: `scripts/monitor/run_monitor.py` → http://127.0.0.1:8502.
+**Updated:** 2026-12-25 (research complete through the final report: [FINAL_REPORT.md](FINAL_REPORT.md)). Phase plan: [07_IMPLEMENTATION_CHECKLIST.md](planning/07_IMPLEMENTATION_CHECKLIST.md). Methods: [05_RESEARCH_IMPLEMENTATION_PLAN.md](planning/05_RESEARCH_IMPLEMENTATION_PLAN.md). Live view: `scripts/monitor/run_monitor.py` → http://127.0.0.1:8502.
 
 Legend:
 
@@ -24,7 +24,10 @@ Work happens on branch `finish-research`. It is not pushed.
 | Phase 4 | Baselines C0–C4, E0–E1. v1 clean rerun gives identical outputs (14/14). v2 run on a clean revision | `docs/PHASE_4_GATE_DECISION.md` §12, `docs/PHASE_4_V2_GATE_NOTE.md` |
 | Decisions | All method decisions for Phases 5–7 made by delegation (2026-12-20) | Decision log D-016 … D-053 |
 | Phase 5 | Specification v1.1, ML and evaluation packages, pre-registration, precheck READY | `docs/PHASE_5_SPECIFICATION.md`, `experiments/preregistrations/phase5_v1.md`, `reports/phase5/precheck.json` |
-| Phase 6 | Specification v1, runner, pre-registration (written before the Phase 5 models were known) | `docs/PHASE_6_SPECIFICATION.md`, `experiments/preregistrations/phase6_v1.md` |
+| Phase 5 | Selection, fit, freeze, joint unlock, test evaluation: ML beats the references on 3 of 4 tasks; loses to C4 on range | `docs/PHASE_5_GATE_DECISION.md` (CONDITIONAL GO) |
+| Phase 6 | A/B/C fit, freeze, test evaluation: no value from date-lagged news (P2–P4 equivalent within ±2%, P1 −0.26%) | `docs/PHASE_6_GATE_DECISION.md` (CONDITIONAL GO; verified-time NO-GO) |
+| Phase 7 | Calibration, conformal and ACI intervals, H4/H5 (all null after Holm), shift analysis | `docs/PHASE_7_GATE_DECISION.md` (CONDITIONAL GO) |
+| Phase 10 | Final report; every number traced to a committed output | `docs/FINAL_REPORT.md` |
 | Phase 8a | Historical-replay dashboard and read-only API; test window hidden | `docs/PHASE_8A_DASHBOARD.md` |
 | Tools | Live project monitor | `app/monitor/Monitor.py`, D-054 |
 
@@ -59,31 +62,31 @@ Work happens on branch `finish-research`. It is not pushed.
 - [x] D1. LightGBM 4.7.0 in `.venv`; Application Control import test passed (D-049).
 - [x] D2. `src/marketpulse/ml/`: rolling-origin folds, feature sets F1/F2, M1 ridge/logistic (NumPy), M2 LightGBM, q90 quantile model.
 - [x] D3. Pre-registration committed before any real fit.
-- [~] D4. Selection on folds (running; no test access), then final fit on train and freeze with the validation comparison.
+- [x] D4. Selection on folds (clean `6cd3f9c`, M2_F2 for all tasks), final fit (`cac02b0`) and freeze (`reports/phase5/freeze.json`).
 - [~] D5. Tests: fixture end-to-end, determinism, fold isolation, truncation invariance, look-ahead mutation. Label-shuffle sanity still to add.
-- [~] D6. Precheck READY (P5-G1 … G7). Gate document after the joint unlock.
+- [x] D6. Precheck READY (P5-G1 … G7); test evaluation after the joint unlock; gate document `docs/PHASE_5_GATE_DECISION.md`. q90 reporting defect fixed and corrected, labelled (D-057).
 
 ### E. Phase 6: news value (the research question)
 
 - [x] E1. Specification v1 and pre-registration: configurations A (market), B (news + calendar), C (market + news); ladder N1 (D-053).
 - [x] E2. N2 sentiment: decided infeasible. torch is blocked by Application Control (D-023, D-050).
-- [ ] E3. Fit A/B/C and freeze on validation (after the Phase 5 freeze).
-- [ ] E4. **Single joint test unlock** (D-052): P1–P4 (C vs A) and the Phase 5 comparisons, with DM-HAC, bootstrap CIs, Holm and equivalence.
-- [ ] E5. Incremental-value report with negative results in full; gate document.
+- [x] E3. Fit A/B/C (`1a3f79c`; A refit identical to Phase 5) and freeze on validation (`reports/phase6/freeze.json`).
+- [x] E4. **Single joint test unlock** (D-052) done once: 2026-12-25T10:56:13Z, revision `0d63990`, log commit `cbca4e9`.
+- [x] E5. Incremental-value report with negative results in full: `docs/PHASE_6_GATE_DECISION.md`.
 
 ### F. Phase 7: reliability and robustness
 
-- [~] F1. Probability calibration: Platt, isotonic and online Platt are implemented (`evaluation/calibration.py`). Runner, fit on the calibration partition and freeze still to do (H5).
-- [~] F2. q90 coverage, width, pinball and ACI implemented (`evaluation/intervals.py`). Runner per regime and per year still to do.
-- [~] F3. Regime proxy (D-027) implemented, with cut-points frozen on train at the Phase 5 freeze. H4 test still to do.
-- [~] F4. Shift analysis: PSI, Wasserstein and CUSUM implemented (`evaluation/shift.py`). Feature, target, error and news-coverage drift reports still to do.
-- [ ] F5. Specification, pre-registration, freeze, reliability report and gate document.
+- [x] F1. Probability calibration: static Platt and isotonic fitted on the calibration partition, online Platt; H5 tested (`reports/phase7/test/`).
+- [x] F2. q90 coverage, width and pinball for raw, static conformal, ACI and Q0, per regime and per year (`interval_metrics.csv`, `slices_intervals.csv`).
+- [x] F3. Regime proxy (D-027), cut-points frozen on train; H4 tested (no regime difference after Holm).
+- [x] F4. Feature, target, error (CUSUM) and news-coverage drift reports (`reports/phase7/test/*_drift.csv`).
+- [x] F5. Specification, pre-registration, freeze, reliability report and gate document `docs/PHASE_7_GATE_DECISION.md`.
 
 ### G. Phase 8: full dashboard
 
 - [ ] G1. Serve the frozen Phase 5–7 models on universe v2 (prediction-record schema, D-029).
 - [ ] G2. Coherence policy (D-024), calibrated probabilities, q90 on cards, news `used_in_forecast` for configuration C.
-- [ ] G3. Unlock the test window in the dashboard after the joint unlock.
+- [ ] G3. Unlock the test window in the dashboard (allowed now: the joint unlock is logged; `build_serving_store.py --unlock-test`).
 - [ ] G4. Tests.
 
 ### H. Phase 9: deployment and monitoring (Mode A only)
@@ -94,7 +97,7 @@ Work happens on branch `finish-research`. It is not pushed.
 
 ### I. Phase 10: final report
 
-- [ ] I1. Final report: comparisons, news contribution, reliability, limitations, reproducibility; every number traced to a manifest.
+- [x] I1. Final report `docs/FINAL_REPORT.md`: comparisons, news contribution, reliability, limitations, reproducibility; every number traced to a committed output.
 
 ### J. Only the owner can do these
 
