@@ -1,0 +1,47 @@
+{
+ "status": "READY",
+ "checks": [
+  {
+   "id": "P6-G1",
+   "requirement": "Phase 5 frozen and committed (selection, final fit, freeze)",
+   "status": "PASS",
+   "evidence": "reports\\phase5\\freeze.json",
+   "critical": true
+  },
+  {
+   "id": "P6-G2",
+   "requirement": "News decisions recorded (D-023 sentiment disposition, D-030 dedup, D-039 date-only lag, D-052 unlock)",
+   "status": "PASS",
+   "evidence": "{\"D-023\": \"ACCEPTED 2026-12-20 by delegat\", \"D-030\": \"ACCEPTED 2026-12-20 by delegat\", \"D-039\": \"CONDITIONAL (Phase 1 gate, 202\", \"D-050\": \"ACCEPTED 2026-12-20 (record of\", \"D-052\": \"ACCEPTED 2026-12-20 by delegat\"}",
+   "critical": true
+  },
+  {
+   "id": "P6-G3",
+   "requirement": "Clean source revision",
+   "status": "PASS",
+   "evidence": "HEAD 2327ec71a393dde6521ad4519ab9876120a19455 dirty=False",
+   "critical": true
+  },
+  {
+   "id": "P6-G4",
+   "requirement": "News features present (Phase 3 v2, date_only_lagged)",
+   "status": "PASS",
+   "evidence": "C:\\Essentials\\market-pulse\\data\\processed\\phase3_v2\\features\\news_date_only_lagged.parquet",
+   "critical": true
+  },
+  {
+   "id": "P6-G5",
+   "requirement": "Pre-registration committed",
+   "status": "PASS",
+   "evidence": "experiments/preregistrations/phase6_v1.md",
+   "critical": true
+  },
+  {
+   "id": "P6-G6",
+   "requirement": "Test window untouched for this pre-registration",
+   "status": "PASS",
+   "evidence": "no unlock entry",
+   "critical": true
+  }
+ ]
+}
