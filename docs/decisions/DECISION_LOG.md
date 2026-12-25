@@ -422,3 +422,17 @@ See [DELEGATED_DECISIONS_REVIEW_2026-12-17.md](DELEGATED_DECISIONS_REVIEW_2026-1
   - Test-window results appear only after the logged joint unlock (D-052, D-048). News text is never read (D-025). Other programs' processes are never listed.
   - No new dependency: Streamlit, Altair and pandas are already installed (D-047).
 - **Live market data is out of scope:** there is no licensed live feed, and Mode B is blocked (D-022).
+
+### D-055 · Phase 7 specification v1 (reliability and robustness)
+- **Status:** ACCEPTED 2026-12-20 by delegation (owner, 2026-12-20: "Decide by delegation").
+- **Decision:** `docs/PHASE_7_SPECIFICATION.md` v1, pre-registered in `experiments/preregistrations/phase7_v1.md`.
+  - Static Platt (primary) and isotonic calibrators are fitted on the calibration partition only (D-028). The q90 static arm is a split-conformal offset fitted on the calibration partition.
+  - **H5:** online Platt vs static Platt (Brier, DM-HAC), and ACI vs static conformal (absolute coverage error, stationary bootstrap). Holm over the four tests.
+  - **H4:** slope and intercept in the high-volatility regime minus the other regimes (D-027 proxy), stationary bootstrap. Holm over the four tests.
+  - No equivalence claims. The shift analysis follows research plan §10 and is descriptive.
+  - The joint unlock script commits the unlock log and then each phase's test outputs, so every evaluation runs on a clean, recorded revision (D-052).
+
+### D-056 · Phase 5 M1 numerical blow-up on GAP_CONT fold Y2017 (recorded, selection kept)
+- **Status:** ACCEPTED 2026-12-20 by delegation (engineering record).
+- **Finding:** in Phase 5 selection (`reports/phase5/select_manifest.json`, clean revision `6cd3f9c`), every M1 ridge configuration for GAP_CONT has an astronomically large loss on fold Y2017 (1e82 to 1e291). Standardised features in that year fall far outside the fit range, and the log-target retransform `exp(z) − ε` explodes. No other task or fold is affected. The M1 GAP_CONT fold scores are therefore not meaningful.
+- **Decision:** the pre-registered selection stands unchanged. The selected model is M2_F2 for all four tasks; for GAP_CONT, M2 also has the lowest VAL-fold loss (0.00660 vs 0.00715 for the best M1). No test data had been accessed. The code is not patched mid-protocol. Every Phase 5 report flags M1 GAP_CONT results as numerically unstable. Bounding the linear predictor (or clipping standardised features) is a candidate fix for any later `phase5_v2` experiment.

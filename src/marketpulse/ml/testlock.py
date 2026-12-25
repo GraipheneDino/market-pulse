@@ -78,8 +78,10 @@ def unlock_ready(root: Path, preregs: list[str], freezes: list[str]) -> list[str
     return problems
 
 
-def append_unlock(root: Path, phase: str, prereg: str, purpose: str) -> dict[str, Any]:
-    st = git_state(root)
+def append_unlock(root: Path, phase: str, prereg: str, purpose: str, state: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Append one unlock entry. `state` (git state captured before the first entry) lets a joint unlock record the
+    same clean revision for every entry, although each append modifies the log."""
+    st = state if state is not None else git_state(root)
     entry = {"utc": datetime.now(timezone.utc).isoformat(timespec="seconds"), "revision": st["revision"],
              "dirty": st["dirty"], "phase": phase, "preregistration": prereg,
              "preregistration_sha256": sha256_file(root / prereg),

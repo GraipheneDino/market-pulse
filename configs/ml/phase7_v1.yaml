@@ -1,0 +1,48 @@
+# MarketPulse Phase 7: reliability and robustness. PHASE_7_SPECIFICATION v1, ACCEPTED 2026-12-20 by delegation.
+id: mp-ml-phase7
+version: 1
+status: ACCEPTED
+universe: mp-universe-liquid200-v2
+phase5: {config: configs/ml/phase5_v1.yaml, reports: reports/phase5, predictions: data/processed/phase5_v2/predictions}
+phase6: {config: configs/ml/phase6_v1.yaml, reports: reports/phase6, predictions: data/processed/phase6_v2/predictions}
+outputs: {reports: reports/phase7}
+
+calibration:                                        # D-028
+  partition: calibration                            # 2020-07-01 .. 2021-12-30; never test
+  tasks: [RANGE_EVENT, GAP_EVENT]
+  models: {phase5_primary: "selected model (reports/phase5/freeze.json)", phase6_C: C_market_news}
+  static_primary: platt                             # the H5 static arm; isotonic is reported as secondary
+  static_secondary: isotonic
+  online: {method: platt, refit_every_origins: 21, window_rows: null}   # expanding: calibration rows + outcomes with target <= origin
+  diagnostics: {bins: 10, bins_sensitivity: 15}
+
+intervals:
+  tasks: [RANGE_CONT, GAP_CONT]
+  model: "Phase 5 q90 (LightGBM quantile, alpha 0.9); q50 = the Phase 5 selected model"
+  alpha: 0.10
+  static: split_conformal_offset_on_calibration     # q90 + Quantile_ceil((n+1)(1-alpha))/n (y - q90)
+  online: {method: aci, gamma: 0.005, window_sessions: 252}   # D-028
+  reference: Q0_trailing252_q90
+
+regimes: {source: reports/phase5/freeze.json, variable: D-027 proxy, contrast: high_vs_other}
+
+evaluation:
+  family_H5: [H5_RANGE_EVENT, H5_GAP_EVENT, H5_RANGE_CONT_q90, H5_GAP_CONT_q90]
+  family_H4: [H4_RANGE_EVENT_slope, H4_RANGE_EVENT_intercept, H4_GAP_EVENT_slope, H4_GAP_EVENT_intercept]
+  h5_events: "d_t = mean_i (L_static - L_online), L = Brier; DM-HAC (Newey-West Bartlett, HLN, t n-1)"
+  h5_intervals: "|coverage_static - 0.9| - |coverage_aci - 0.9|; stationary bootstrap over dates, percentile p-value"
+  h4: "slope and intercept of y ~ a + b logit(p_static_platt): high regime minus low+mid; stationary bootstrap over dates"
+  bootstrap: {type: stationary_block_over_dates, mean_block_length: 20, draws: 1000, seed: 20261216}
+  holm_alpha: 0.05                                  # Holm within H5 and within H4
+  equivalence: none                                 # no equivalence claims in Phase 7
+
+shift:                                              # research plan §10; descriptive
+  windows: {sessions: 63, step: 21}
+  feature_reference: train
+  reference_rows: 50000                             # random train rows, seed = bootstrap seed
+  psi_bins: 10
+  cusum: {k: 0.5, h: 5.0, standardise_on: validation, monitor: [calibration, test]}
+
+unlock:
+  preregistration: experiments/preregistrations/phase7_v1.md
+  requires_frozen: [reports/phase5/freeze.json, reports/phase6/freeze.json, reports/phase7/freeze.json]
